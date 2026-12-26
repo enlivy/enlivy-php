@@ -106,12 +106,10 @@ Start with `dry_run => true`. It runs the same validation and produces the same 
 
 Each multilingual field also accepts a plain `field_position_{field}` for a single-locale file.
 
-> **The unit column changed.** The unit used to be one of the multilingual fields,
-> so a `Unit` column reading `hour`, `ore` or `buc` imported as written. It is now
-> `unit_code` and is validated as a UN/ECE code, and the import passes your column
-> through unchanged — it does **not** translate a label into a code. A row whose
-> unit column holds a label now fails validation and is logged as a failed row, and
-> enough of them in a row can stop the import on `consecutive_failures`.
+> **The unit column takes codes.** `unit_code` is validated as a UN/ECE code and your
+> column passes through unchanged: a label such as `hour` or `buc` is not translated.
+> A row with a label is logged as a failed row, and enough of them in a row can stop
+> the import on `consecutive_failures`.
 >
 > Map `field_position_unit_code` to a column of codes (`HUR`, `DAY`, `MON`, `ANN`,
 > `H87`), or leave the column unmapped and let each product take the `H87` default.

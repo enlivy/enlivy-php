@@ -26,7 +26,7 @@ User roles determine what an organization user can do:
 | `can_use_backoffice` | User can access the backoffice |
 | `has_full_backoffice_access` | Role holds every ability, present and future |
 | `can_be_payrolled` | User can receive payslips |
-| `is_business_entity` | User is a company (vs individual) |
+| `is_business_entity` | The role is for companies (vs people) |
 
 #### Full Back-Office Access
 
@@ -75,13 +75,58 @@ role returns the whole ability list rather than an empty set. Those stand-in
 entries carry `id => null` because no row backs them — which is also why removal
 addresses abilities by name.
 
+### Kind and Parent
+
+`kind` says what a contact is (`Enlivy\Enums\User\Kinds`), and `parent_organization_user_id` whom it
+sits under:
+
+| Kind | What it is | Sits under |
+|------|------------|------------|
+| `individual` | A person | A company, or nobody |
+| `organization` | A company | Nobody |
+| `agent` | An assistant that works through API keys, never signs in and is never emailed | A company, a person or another agent, always |
+
+```php
+<?php
+
+use Enlivy\Enums\User\Kinds;
+
+// A person at a company
+$person = $client->organizationUsers->create([
+    'organization_user_role_id' => $customerRole->id,
+    'kind' => Kinds::INDIVIDUAL->value,
+    'parent_organization_user_id' => $company->id,
+    'first_name' => 'John',
+    'last_name' => 'Doe',
+    'country_code' => 'RO',
+]);
+
+// Everyone right under the company
+$people = $client->organizationUsers->list([
+    'kind' => Kinds::INDIVIDUAL->value,
+    'parent_organization_user_id' => $company->id,
+]);
+
+$person = $client->organizationUsers->retrieve($person->id, ['include' => 'parent_organization_user']);
+```
+
+- Leave `kind` out and the role suggests it: `organization` where the role's `is_business_entity` is
+  true, `individual` otherwise.
+- A role's `is_business_entity` cannot change while a contact holds the role, the trash included.
+- A contact with others under it keeps its kind.
+- An agent is created, moved and given its role by the organization's owner alone, needs a role that
+  opens the backoffice, stays an agent, and is no customer, supplier, employee or signer. Its API keys
+  are issued in the Enlivy app: the endpoints that manage them accept only a dashboard sign-in.
+- A contact with a live agent right under it is not deleted: `409` `organization_user_in_use`.
+- The customer portal does not serve `kind` or `parent_organization_user_id`.
+
 ### Business Entity vs Individual
 
-The `is_business_entity` flag on a user role controls how the user is treated across the system. It is **not** a field on the user itself — it is set on the `OrganizationUserRole` and exposed as a read-only `is_business_entity` boolean on each user response.
+`is_business_entity` on a contact is read only and true when its `kind` is `organization`.
 
 This affects:
 
-1. **Required billing fields** — the API validates different fields depending on `is_business_entity`:
+1. **Required billing fields**, by what the contact is (an agent takes the individual's):
 
    | Field | Individual (`false`) | Business (`true`) |
    |-------|---------------------|-------------------|
@@ -209,11 +254,6 @@ $customer = $client->organizationUsers->create([
     'locale' => 'ro',
     'timezone' => 'Europe/Bucharest',
     'birthdate' => '1990-05-15',
-
-    // Country-specific information (JSON object)
-    'information' => [
-        'cnp' => '1900515123456', // Romanian personal ID
-    ],
 ]);
 
 echo "Created customer: {$customer->id}\n";
@@ -380,9 +420,9 @@ $users = $client->organizationUsers->list([
     'email' => 'john@example.com',
 ]);
 
-// Business entities only
+// Companies only
 $companies = $client->organizationUsers->list([
-    'role.is_business_entity' => true,
+    'kind' => 'organization',
 ]);
 
 // By country
@@ -564,6 +604,42 @@ $client->organizationUsers->recapEmail('org_user_xxx', [
 
 Recaps keep no send history.
 
+## Email Notifications
+
+Which emails about the organization's work a person receives, each on until they turn it off. Only the
+person themselves reads and changes them, with their own API key or an app they connected. A contact
+with no account, and an agent, have none (`403`).
+
+```php
+<?php
+
+use Enlivy\Enums\User\EmailNotifications;
+
+$emails = $client->organizationUsers->emailNotifications('org_user_xxx');
+$emails->weekly_recap; // true
+
+// Only the emails sent change; the answer holds all of them
+$client->organizationUsers->updateEmailNotifications('org_user_xxx', [
+    EmailNotifications::WEEKLY_RECAP->value => false,
+    EmailNotifications::TASKS_DUE_DIGEST->value => false,
+]);
+```
+
+| Email | Sent |
+|-------|------|
+| `weekly_recap` | On Monday, in a week when something happened or needs them |
+| `task_assigned` | When someone gives them a task |
+| `task_completed` | When someone else completes a task they are on |
+| `tasks_due_digest` | In the morning, with their tasks that are overdue, due today or on records that have closed |
+| `proposal_viewed` | When the customer opens a proposal of theirs for the first time |
+| `proposal_accepted` | When the customer accepts a proposal of theirs |
+| `proposal_rejected` | When the customer declines a proposal of theirs |
+| `proposal_expired` | When the customer accepted a proposal of theirs but did not pay in time |
+| `proposal_contract_generated` | When a contract is generated from a proposal of theirs |
+
+The caller's own contact in an organization is the include `own_organization_user_id` on
+`organizations`.
+
 ## Portal Access
 
 What a person may do in the customer portal, flattened from every grant that reaches them. See
@@ -638,6 +714,64 @@ $address = $client->userAddresses->create('org_user_xxx', [
 $addresses = $client->userAddresses->list('org_user_xxx');
 ```
 
+## Identity Documents
+
+A person's identity is kept as documents, one record each: a `national_identifier`, an
+`identity_card` or a `passport` (`Enlivy\Enums\User\IdentityDocumentKinds`), issued by a country.
+A contact carries no identity map of its own; sending `information` with a value on a contact is
+refused with `422`. A company states its numbers in `organization_information` and holds no identity
+document.
+
+Which fields a kind takes in a country, and whether it takes dates, is read from
+`$client->frontend->informationSchema('RO')` under `identity_documents`. The values go in
+`information`; the days go in `issued_on` and `expiration_date` (`Y-m-d`), which a
+`national_identifier` never takes.
+
+```php
+<?php
+
+use Enlivy\Enums\User\IdentityDocumentKinds;
+
+$card = $client->userIdentityDocuments->create('org_user_xxx', [
+    'kind' => IdentityDocumentKinds::IDENTITY_CARD->value,
+    'country_code' => 'RO',
+    'information' => [
+        'nid_serial' => 'XX',
+        'nid_number' => '000000',
+        'nid_issued_by' => 'Example authority',
+    ],
+    'issued_on' => '2020-01-01',
+    'expiration_date' => '2030-01-01',
+]);
+
+// The current documents only
+$documents = $client->userIdentityDocuments->list('org_user_xxx', ['is_current' => true]);
+
+// Or with the contact
+$customer = $client->organizationUsers->retrieve('org_user_xxx', [
+    'include' => ['identity_documents'],
+]);
+
+// Correct the document in place; kind and country_code cannot change
+$client->userIdentityDocuments->update('org_user_xxx', $card->id, [
+    'expiration_date' => '2031-01-01',
+]);
+
+$client->userIdentityDocuments->delete('org_user_xxx', $card->id);
+$client->userIdentityDocuments->restore('org_user_xxx', $card->id);
+```
+
+- A new document of the same kind and country replaces the older one, which stays as history:
+  `is_current` is true only on the one in force. `is_expired` and `is_complete` are the API's answer;
+  read them rather than computing them again.
+- `create()` answers `201` with a new document, or `200` with the current one when it already holds
+  the values sent.
+- The include `identity_documents` on a contact answers its current documents.
+- Filters on `list()`: `kind`, `country_code`, `is_current`.
+- A customer reads and adds their own documents through the portal:
+  `$portal->profile->identityDocuments()` and `$portal->profile->createIdentityDocument([...])`. A
+  correction there is a new document; the portal neither edits nor removes one.
+
 ## Field Reference
 
 ### Required Fields
@@ -654,13 +788,15 @@ $addresses = $client->userAddresses->list('org_user_xxx');
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `is_business_entity` | bool | Whether the user's role is a business entity. Derived from the assigned `OrganizationUserRole` |
+| `is_business_entity` | bool | Whether `kind` is `organization` |
 | `avatar_url` | string\|null | Avatar URL (uploaded image, Gravatar fallback, or null) |
 
 ### Optional Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `kind` | string | `individual`, `organization` or `agent`; the role suggests it when left out |
+| `parent_organization_user_id` | string\|null | The contact this one sits under |
 | `avatar` | file (CURLFile) | Avatar image (JPEG/PNG/GIF/WebP, max 10 MB). Set to `null` to remove |
 | `email` | string | Email address (unique per org) |
 | `phone_number` | string | Phone number |
@@ -679,7 +815,6 @@ $addresses = $client->userAddresses->list('org_user_xxx');
 | `birthplace` | string | Place of birth |
 | `citizenship` | string | Citizenship, as a 2-letter country code |
 | `organization_type` | string | Company type (SRL, SA, etc.) |
-| `information` | object | Country-specific personal info (JSON) |
 | `organization_information` | object | Company info (tax ID, etc.) (JSON) |
 | `bank_account_bank_name` | string | Bank name |
 | `bank_account_type` | string | 'standard' or 'stripe_external' |
@@ -701,14 +836,7 @@ organization has since dropped may keep it.
 `address_iso_3166` is validated against whichever of the two applies.
 
 The whole address block is optional for every organization user, whatever their role says, and
-`address_line_1` accepts an explicit `null` as well as being omitted. Sending `null` to clear a
-stored street is therefore safe — before 2.8.1 the field rejected an explicit null while accepting
-an absent key, which only ever surfaced for callers that did not strip empty values before posting.
-
-> **2.8.0 only.** That release briefly required `address_line_1` and `address_city` of users whose
-> role can be invoiced. It broke integrations that create a customer before it has an address and was
-> reverted in 2.8.1. If you added address fields to satisfy it, you can drop them again; if you
-> skipped 2.8.0, nothing changed for you.
+`address_line_1` may be left out or sent as `null`, which clears a stored street.
 
 `birthplace` and `citizenship` sit alongside `birthdate`. They are what a company registry asks for
 when a contract has to identify a person by civil-registry data — see

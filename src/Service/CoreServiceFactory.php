@@ -5,16 +5,38 @@ declare(strict_types=1);
 namespace Enlivy\Service;
 
 use Enlivy\Service\OAuth\OAuthTokenService;
+use Enlivy\Service\Organization\Accounting\AccountantService;
+use Enlivy\Service\Organization\Accounting\AccountingAccountService;
+use Enlivy\Service\Organization\Accounting\AccountingAssetCostService;
+use Enlivy\Service\Organization\Accounting\AccountingAssetService;
+use Enlivy\Service\Organization\Accounting\AccountingBookFileService;
+use Enlivy\Service\Organization\Accounting\AccountingBookService;
+use Enlivy\Service\Organization\Accounting\AccountingEntryService;
+use Enlivy\Service\Organization\Accounting\AccountingFiscalYearService;
+use Enlivy\Service\Organization\Accounting\AccountingJournalService;
+use Enlivy\Service\Organization\Accounting\AccountingOpeningImportService;
+use Enlivy\Service\Organization\Accounting\AccountingPeriodService;
+use Enlivy\Service\Organization\Accounting\AccountingPostingRuleService;
+use Enlivy\Service\Organization\Accounting\AccountingProfitTaxAdjustmentService;
+use Enlivy\Service\Organization\Accounting\AccountingProfitTaxCarryforwardService;
+use Enlivy\Service\Organization\Accounting\AccountingSpreadService;
 use Enlivy\Service\Organization\AnalyticsService;
 use Enlivy\Service\Organization\ApiCredentialService;
 use Enlivy\Service\Organization\Apps\AppInstallationService;
 use Enlivy\Service\Organization\Apps\AppInstallRequestService;
+use Enlivy\Service\Organization\Asset\AssetCountService;
+use Enlivy\Service\Organization\Asset\AssetMovementService;
+use Enlivy\Service\Organization\Asset\AssetPlaceService;
+use Enlivy\Service\Organization\Asset\AssetService;
+use Enlivy\Service\Organization\Asset\AssetTypeService;
 use Enlivy\Service\Organization\BankAccount\BankAccountDataService;
 use Enlivy\Service\Organization\BankAccount\BankAccountService;
 use Enlivy\Service\Organization\BankAccount\BankTransactionCostTypeService;
 use Enlivy\Service\Organization\BlockedIdentifierService;
 use Enlivy\Service\Organization\BankAccount\BankTransactionService;
 use Enlivy\Service\Organization\BillingScheduleService;
+use Enlivy\Service\Organization\CashRegister\CashRegisterService;
+use Enlivy\Service\Organization\CashRegister\CashRegisterZReportService;
 use Enlivy\Service\Organization\CheckoutSessionService;
 use Enlivy\Service\Organization\Contract\ContractPrefixService;
 use Enlivy\Service\Organization\Contract\ContractService;
@@ -22,8 +44,12 @@ use Enlivy\Service\Organization\Contract\ContractSignatureNotificationLogService
 use Enlivy\Service\Organization\Contract\ContractSignatureService;
 use Enlivy\Service\Organization\Contract\ContractStatusService;
 use Enlivy\Service\Organization\EmailPreviewService;
+use Enlivy\Service\Organization\Engagement\EngagementEmailService;
+use Enlivy\Service\Organization\Engagement\EngagementListService;
+use Enlivy\Service\Organization\Engagement\EngagementOptOutService;
+use Enlivy\Service\Organization\Engagement\EngagementSequenceService;
 use Enlivy\Service\Organization\EventDestinationService;
-use Enlivy\Service\Organization\ExportDataService;
+use Enlivy\Service\Organization\DataExportService;
 use Enlivy\Service\Organization\FileService;
 use Enlivy\Service\Organization\GuidelineService;
 use Enlivy\Service\Organization\Invoice\InvoiceChargeLogService;
@@ -33,6 +59,8 @@ use Enlivy\Service\Organization\Invoice\InvoicePrefixService;
 use Enlivy\Service\Organization\Invoice\InvoiceScheduledReminderService;
 use Enlivy\Service\Organization\Invoice\InvoiceService;
 use Enlivy\Service\Organization\MatchService;
+use Enlivy\Service\Organization\MessageDelivery\MessageDeliveryService;
+use Enlivy\Service\Organization\MessageDelivery\MessageSuppressionService;
 use Enlivy\Service\Organization\MiscService;
 use Enlivy\Service\Organization\NotificationService;
 use Enlivy\Service\Organization\BillingPackage\BillingPackageService;
@@ -63,6 +91,9 @@ use Enlivy\Service\Organization\Prospect\ProspectService;
 use Enlivy\Service\Organization\Employment\EmploymentService;
 use Enlivy\Service\Organization\Prospect\ProspectPipelineService;
 use Enlivy\Service\Organization\Prospect\ProspectStageService;
+use Enlivy\Service\Organization\Tax\TaxFilingService;
+use Enlivy\Service\Organization\Tax\TaxReturnCorrectionService;
+use Enlivy\Service\Organization\Tax\TaxReturnFileService;
 use Enlivy\Service\Organization\WorkingTime\WorkingTimeDayService;
 use Enlivy\Service\Organization\WorkingTime\WorkingTimeTermService;
 use Enlivy\Service\Organization\Receipt\ReceiptPrefixService;
@@ -104,6 +135,7 @@ use Enlivy\Service\Organization\Tax\TaxTypeService;
 use Enlivy\Service\Organization\UserAddressService;
 use Enlivy\Service\Organization\UserBankAccountService;
 use Enlivy\Service\Organization\UserClientPortalSessionService;
+use Enlivy\Service\Organization\UserIdentityDocumentService;
 use Enlivy\Service\Organization\UserPaymentMethodService;
 use Enlivy\Service\Organization\UserOrganizationSettingService;
 use Enlivy\Service\Organization\UserPortalDomainService;
@@ -152,6 +184,7 @@ class CoreServiceFactory extends AbstractServiceFactory
             'userAddresses' => UserAddressService::class,
             'userPaymentMethods' => UserPaymentMethodService::class,
             'userBankAccounts' => UserBankAccountService::class,
+            'userIdentityDocuments' => UserIdentityDocumentService::class,
 
             // Org-scoped: Accounting
             'invoices' => InvoiceService::class,
@@ -202,6 +235,43 @@ class CoreServiceFactory extends AbstractServiceFactory
             'taxEvents' => TaxEventService::class,
             'taxFilingPeriods' => TaxFilingPeriodService::class,
             'taxFilingPeriodPayments' => TaxFilingPeriodPaymentService::class,
+            'taxFilings' => TaxFilingService::class,
+            'taxReturnCorrections' => TaxReturnCorrectionService::class,
+            'taxReturnFiles' => TaxReturnFileService::class,
+
+            // Organization-scoped: Books
+            'accountants' => AccountantService::class,
+            'accountingAccounts' => AccountingAccountService::class,
+            'accountingAssets' => AccountingAssetService::class,
+            'accountingAssetCosts' => AccountingAssetCostService::class,
+            'accountingBooks' => AccountingBookService::class,
+            'accountingBookFiles' => AccountingBookFileService::class,
+            'accountingEntries' => AccountingEntryService::class,
+            'accountingFiscalYears' => AccountingFiscalYearService::class,
+            'accountingJournals' => AccountingJournalService::class,
+            'accountingOpeningImports' => AccountingOpeningImportService::class,
+            'accountingPeriods' => AccountingPeriodService::class,
+            'accountingPostingRules' => AccountingPostingRuleService::class,
+            'accountingProfitTaxAdjustments' => AccountingProfitTaxAdjustmentService::class,
+            'accountingProfitTaxCarryforwards' => AccountingProfitTaxCarryforwardService::class,
+            'accountingSpreads' => AccountingSpreadService::class,
+
+            // Organization-scoped: Assets & Cash Registers
+            'assets' => AssetService::class,
+            'assetCounts' => AssetCountService::class,
+            'assetMovements' => AssetMovementService::class,
+            'assetPlaces' => AssetPlaceService::class,
+            'assetTypes' => AssetTypeService::class,
+            'cashRegisters' => CashRegisterService::class,
+            'cashRegisterZReports' => CashRegisterZReportService::class,
+
+            // Organization-scoped: Engagement & Message Delivery
+            'engagementEmails' => EngagementEmailService::class,
+            'engagementLists' => EngagementListService::class,
+            'engagementOptOuts' => EngagementOptOutService::class,
+            'engagementSequences' => EngagementSequenceService::class,
+            'messageDeliveries' => MessageDeliveryService::class,
+            'messageSuppressions' => MessageSuppressionService::class,
 
             // Org-scoped: Payroll
             'payslips' => PayslipService::class,
@@ -237,7 +307,7 @@ class CoreServiceFactory extends AbstractServiceFactory
 
             // Org-scoped: Event Delivery & Export
             'eventDestinations' => EventDestinationService::class,
-            'exportData' => ExportDataService::class,
+            'dataExports' => DataExportService::class,
 
             // Org-scoped: Portal
             'userClientPortalSessions' => UserClientPortalSessionService::class,

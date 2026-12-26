@@ -371,12 +371,7 @@ $invoice = $client->invoices->create([
 |-------|-------------|
 | `classification_identifier_cpv` | EU Common Procurement Vocabulary code |
 
-`unit_code` used to live in this map as `peppol_billing_unit_code`. It is its own
-field now, and the old key is neither accepted on write nor returned on read.
-Products that existed before the change were migrated — each kept the code it had
-recorded, or got one recovered from its unit label — so no backfill is needed on
-your side. A product created without a `unit_code` reads back `H87` (piece)
-rather than `null`.
+The billing unit is the product's own `unit_code`; a product created without one reads back `H87` (piece).
 
 ### Include Options
 

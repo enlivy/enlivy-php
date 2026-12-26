@@ -537,6 +537,17 @@ $client->reportNotificationLogs->delete('org_rep_n_log_xxx');
 $client->reportNotificationLogs->restore('org_rep_n_log_xxx');
 ```
 
+Email up to 100 reports in one call. Each is answered on its own:
+
+```php
+<?php
+
+$client->reports->bulk([
+    'action' => 'email',
+    'ids' => ['org_rep_xxx', 'org_rep_yyy'],
+]);
+```
+
 ## In the Customer Portal
 
 A portal reader sees their own reports and others' as their [access grants](portal-access.md) allow,

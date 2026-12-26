@@ -7,6 +7,7 @@ namespace Enlivy\Service\Organization\BankAccount;
 use Enlivy\Collection;
 use Enlivy\Organization\BankTransaction;
 use Enlivy\Service\AbstractService;
+use Enlivy\Service\Concern\HasEventTrails;
 use Enlivy\Service\Concern\HasImports;
 use Enlivy\Service\Concern\HasResumableImports;
 use Enlivy\Service\Concern\HasRestore;
@@ -20,6 +21,7 @@ use Enlivy\Util\RequestOptions;
  */
 class BankTransactionService extends AbstractService
 {
+    use HasEventTrails;
     use HasRestore;
     use HasTagging;
     use HasImports;
@@ -37,6 +39,23 @@ class BankTransactionService extends AbstractService
         'cost_type',
         'deleted_by_user',
         'tag_ids',
+        'tax_filing_period_payments',
+        'connection_entities.created_by_user',
+        'connection_entities.deleted_by_user',
+        'books',
+        'payment_candidates',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'organization',
+        'bank_account',
+        'connection_entities',
+        'cost_type',
+        'deleted_by_user',
+        'tag_ids',
+        'tax_filing_period_payments',
+        'connection_entities.created_by_user',
+        'connection_entities.deleted_by_user',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -57,7 +76,7 @@ class BankTransactionService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 

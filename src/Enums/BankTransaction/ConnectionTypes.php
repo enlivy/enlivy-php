@@ -15,4 +15,6 @@ enum ConnectionTypes: string
     case BANK_TRANSACTION = 'bank_transaction';
     case USER = 'user';
     case PAYSLIP = 'payslip';
+    case TAX_FILING_PERIOD = 'tax_filing_period';
+    case CASH_REGISTER_Z_REPORT = 'cash_register_z_report';
 }

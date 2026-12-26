@@ -111,6 +111,31 @@ $file = $client->files->create([
 echo "Upload complete: {$file->id}\n";
 ```
 
+## Upload Links for Other Records
+
+A record that keeps a file of its own takes it the same way: ask for a link, send the file to it, then name
+it by `source_file_name` on the record.
+
+```php
+<?php
+
+$link = $client->misc->createUploadLink(['model' => 'receipt', 'extension' => 'pdf']);
+
+$curl = curl_init($link->url);
+curl_setopt_array($curl, [
+    CURLOPT_CUSTOMREQUEST => $link->method,
+    CURLOPT_POSTFIELDS => file_get_contents('/path/to/receipt.pdf'),
+    CURLOPT_RETURNTRANSFER => true,
+]);
+curl_exec($curl);
+
+$client->receipts->update('org_rcpt_xxx', ['source_file_name' => $link->file_name]);
+```
+
+The models are `invoice`, `receipt`, `contract`, `bank_account_statement`, `file`, `accounting_book_file`,
+`accounting_opening_import`, `asset_movement`, `asset_count` and `cash_register_z_report`. A link expires at
+its `expires_at`, and a file no record names is removed after a day.
+
 ## Listing Files
 
 ```php

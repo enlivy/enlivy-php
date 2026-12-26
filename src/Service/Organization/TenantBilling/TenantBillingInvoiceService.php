@@ -26,24 +26,16 @@ class TenantBillingInvoiceService extends AbstractService
     protected const ?string RESOURCE_CLASS = Invoice::class;
 
     public const array AVAILABLE_INCLUDES = [
-        'bank_account',
-        'invoice_prefix',
-        'sender_user',
         'receiver_user',
         'receiver_user_address',
         'line_items',
         'receipts',
-        'deleted_by_user',
         'party_locales',
-        'tag_ids',
         'taxes',
-        'last_peppol_exchange',
-        'contract',
         'charge_logs',
         'latest_charge_log',
         'reversal_invoices',
         'parent_invoice',
-        'organization_tasks',
     ];
 
     public const array AVAILABLE_FILTERS = [];

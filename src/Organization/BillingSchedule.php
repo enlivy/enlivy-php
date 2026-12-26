@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -39,6 +40,10 @@ use Enlivy\ApiResource;
  * @property bool $customer_can_pause
  * @property string|null $email_notifications_to
  * @property array|null $email_notifications_cc
+ * @property EnlivyObject $effective_email_notifications_preferences
+ * @property EnlivyObject|null $email_notifications_preferences
+ * @property int|null $proforma_days_before
+ * @property string $renewal_policy
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

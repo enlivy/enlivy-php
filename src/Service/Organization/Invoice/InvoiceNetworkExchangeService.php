@@ -48,6 +48,9 @@ class InvoiceNetworkExchangeService extends AbstractService
         'created_at_to',
         'updated_at_from',
         'updated_at_to',
+        'kind',
+        'response',
+        'resolution',
     ];
 
     /**
@@ -140,5 +143,30 @@ class InvoiceNetworkExchangeService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/tax-mapping"), $params, $opts);
+    }
+
+    /**
+     * Answer a received e-invoice through its network: `response`, `response_reason` and `response_note`. An
+     * objection sent to ANAF cannot be withdrawn. Read `status` on the answer: the network may have refused it.
+     */
+    public function respond(string $id, array $params, ?RequestOptions $opts = null): InvoiceNetworkExchange
+    {
+        $this->validateIncludes($params, self::LIST_INCLUDES);
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var InvoiceNetworkExchange */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/responses"), $params, $opts);
+    }
+
+    /**
+     * Close an open objection that was settled outside the network.
+     */
+    public function resolve(string $id, array $params = [], ?RequestOptions $opts = null): InvoiceNetworkExchange
+    {
+        $this->validateIncludes($params, self::LIST_INCLUDES);
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var InvoiceNetworkExchange */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/resolve"), $params, $opts);
     }
 }

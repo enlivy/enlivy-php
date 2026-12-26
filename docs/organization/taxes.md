@@ -363,9 +363,27 @@ $events = $client->taxEvents->list([
 `source_type` is set only at creation. Events, like the other tax records,
 support soft delete and `restore()`.
 
+### Documents from before
+
+`extract()` gives the documents of a span the tax treatment and the tax events they miss. It is a dry run
+unless you send `apply`, which also needs the ability `invoices.manage`. A call writes 200 documents and
+examines 1,000 at most, always from the span's first day, so ask for one month at a time:
+
+```php
+<?php
+
+$month = ['date_from' => '2026-01-01', 'date_to' => '2026-01-31'];
+
+$found = $client->taxEvents->extract($month); // what it would do, by outcome
+
+$done = $client->taxEvents->extract($month + ['apply' => true]);
+echo "{$done->document_count} read, {$done->remaining} not reached\n";
+```
+
 ## Tax Filing Periods
 
-Per-jurisdiction filing periods. The server computes figures from the subledger;
+Per-jurisdiction filing periods. Reading them needs no pack; every write on a period, its payments and its
+return files needs the Accounting pack (`402` `tenant_feature_required` without it). Enlivy computes the figures from the subledger;
 `acceptComputed()` adopts them as the declared figures (only while the period is
 open), and `returnView()` returns the mapped tax-return box figures.
 
@@ -403,6 +421,102 @@ $periods = $client->taxFilingPeriods->list([
     'is_liability_cleared' => false,
 ]);
 ```
+
+### Return Files
+
+Where Enlivy writes the return for a country, preview it, confirm what nobody stated, then write the file the
+tax authority takes. A person signs and submits it: Enlivy never files.
+
+```php
+<?php
+
+$id = 'org_tax_filing_period_xxx';
+
+$asked = $client->taxFilingPeriods->returnFileInputs($id); // who signs, the bank account of a refund, …
+$inputs = [];                                              // your answers, by input
+
+$preview = $client->taxFilingPeriods->previewReturnFile($id, ['inputs' => $inputs]);
+echo $preview->state; // Tax\ReturnPreviewStates: ready, unconfirmed, incomplete, refused
+
+if ($preview->state === 'refused') {
+    print_r($preview->findings); // fix each one first: writing would answer 409 return_file_refused
+    exit;
+}
+
+// incomplete: documents of the period have no tax on it yet, listed in the preview
+
+if ($preview->state === 'unconfirmed') {
+    $client->taxFilingPeriods->confirmReturnFile($id, [
+        'inputs' => $inputs,
+        'content_hash' => $preview->unstated->content_hash,
+    ]);
+}
+
+$written = $client->taxFilingPeriods->writeReturnFile($id, ['inputs' => $inputs]);
+```
+
+`salesJournal()` and `purchaseJournal()` list the documents the return reads.
+
+Every file stays in `taxReturnFiles`, those written elsewhere too:
+
+```php
+<?php
+
+// An XML states its return, country and days itself. For a PDF send them.
+$file = $client->taxReturnFiles->create([
+    'file' => new \CURLFile('/path/to/d300.xml', 'application/xml', 'd300.xml'),
+]);
+
+// It was filed on this day
+$client->taxReturnFiles->createFiling($file->id, [
+    'status' => 'filed',
+    'filed_on' => '2026-08-25',
+    'authority_reference' => '1050234117',
+]);
+
+// What changed in the records since a file Enlivy wrote was filed, and one correction a changed line
+$changes = $client->taxReturnFiles->changes('org_tax_rfile_written');
+$client->taxReturnFiles->proposeChanges('org_tax_rfile_written');
+$client->taxReturnCorrections->approve('org_tax_rcorr_xxx', ['reason' => 'Bill received late']);
+```
+
+An approved correction is stated by the next return.
+
+### Check a Return
+
+Set a return beside what Enlivy works out for it today, the documents it lists and the other returns it must
+agree with. It writes nothing and needs no pack. A file made elsewhere is compared the same way once it is
+uploaded.
+
+```php
+<?php
+
+$one = $client->taxFilingPeriods->reconciliations('org_tax_filing_period_xxx');
+
+// Every return that starts in a span, 12 months at most
+$year = $client->taxFilings->reconciliations([
+    'period_start_from' => '2026-01-01',
+    'period_start_to' => '2026-12-31',
+]);
+
+foreach ($year->returns as $return) {
+    foreach ($return['reconciliations'] as $check) {
+        // Tax\ReturnReconciliationStates: agrees, differs, not_compared
+        echo "{$return['return_key']} {$return['period_start']}: {$check['state']}\n";
+
+        if (($check['tax_payable']['state'] ?? null) === 'differs') {
+            echo "  tax to pay differs by {$check['tax_payable']['difference']}\n";
+        }
+    }
+}
+```
+
+`tax_payable` says whether the tax to pay itself changes, `tax_payable_difference` what one document changes
+of it, and `filing_due_date` when the return is due. `inconsistencies` lists what the files contradict in
+themselves (`Tax\ReturnInconsistencies`); it is null for a caller who may not view invoices.
+
+`$client->taxFilings->coverage()` answers what Enlivy does for each return of the country, and
+`$client->frontend->taxCoverage('DE')` the same for any country.
 
 ### Filing Period Payments
 
@@ -461,6 +575,24 @@ $result->needs_attention;  // bool — the seller's setup may need review (e.g. 
 `reason` explains the outcome — `domestic`, `eu_reverse_charge`, `eu_consumer`,
 `eu_business_without_vat_id`, `outside_scope` or `seller_not_registered` (see
 [enums](../enums.md)).
+
+## Which Tax Treatment?
+
+`determineTaxTreatment()` answers the treatment a document would take before you save it, and the include
+`tax_treatment` the one an invoice or bill has. A person states or confirms it with `updateTaxTreatment()`:
+
+```php
+<?php
+
+$treatment = $client->misc->determineTaxTreatment([
+    'direction' => 'inbound',
+    'organization_user_id' => 'org_user_xxx',
+    'tax_total' => 0,
+]);
+
+$bill = $client->invoices->retrieve('org_inv_xxx', ['include' => ['tax_treatment']]);
+$client->invoices->updateTaxTreatment('org_inv_xxx', ['confirm' => true]);
+```
 
 ## Tax Monitors
 
@@ -609,4 +741,5 @@ echo "Total: {$invoice->total}\n";
 
 - [Products](products.md) — assign tax classes to products
 - [Invoices](invoices.md) — tax calculation on invoices
+- [Accounting](accounting.md): the books a return is written from
 - [Enums](../enums.md) — the full set of tax enums

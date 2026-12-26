@@ -338,9 +338,7 @@ $prospect = $client->prospects->update('org_pros_xxx', [
 ## Pipelines and Stages
 
 A **pipeline** holds an ordered set of **stages**; a prospect sits in exactly one stage,
-and each pipeline has its own kanban board. Before 3.1.0 stages were called *statuses* —
-the wire names, paths and SDK classes all changed, with no aliases. See the
-[3.1.0 changelog entry](../../CHANGELOG.md) for the full rename map.
+and each pipeline has its own kanban board.
 
 ### List Pipelines
 
@@ -690,8 +688,7 @@ echo "Restored: {$prospect->title}\n";
 customer-portal lane too (`$portal->prospects->create()` / `->update()`), so a lead captured through
 a portal form carries the same attribution as one created through the back office.
 
-`source_channel` is capped at 100 characters on both lanes. The portal lane previously accepted 255
-and now matches the back office, so an over-long value that used to be stored is a 422.
+`source_channel` is capped at 100 characters on both lanes; a longer value is a `422`.
 
 ## Complete Example: Sales Pipeline Workflow
 

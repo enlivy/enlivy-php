@@ -16,6 +16,7 @@ use Enlivy\Service\Concern\HasEventTrails;
 use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Service\Concern\HasIncludes;
 use Enlivy\Service\Concern\HasRestore;
+use Enlivy\Service\Concern\HasTagging;
 use Enlivy\Util\RequestOptions;
 
 /**
@@ -28,6 +29,7 @@ class TaskService extends AbstractService
 {
     use HasRestore;
     use HasEventTrails;
+    use HasTagging;
     use HasIncludes;
     use HasFilters;
 
@@ -47,6 +49,8 @@ class TaskService extends AbstractService
         'organization_invoices',
         'organization_prospects',
         'related_organization_tasks',
+        'organization_files',
+        'tag_ids',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -68,6 +72,7 @@ class TaskService extends AbstractService
         'organization_invoice_id',
         'organization_prospect_id',
         'related_organization_task_id',
+        'organization_file_id',
     ];
 
     public const array PARTICIPANT_INCLUDES = [
@@ -218,6 +223,39 @@ class TaskService extends AbstractService
 
         /** @var Collection<Notification> */
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/notifications"), $params, $opts, Notification::class);
+    }
+
+    /**
+     * Link one record, `organization_taskable_type` and `organization_taskable_id`, and leave the other links as
+     * they are.
+     */
+    public function link(string $id, array $params, ?RequestOptions $opts = null): Task
+    {
+        return $this->action('POST', 'link', $id, $params, $opts);
+    }
+
+    public function unlink(string $id, array $params, ?RequestOptions $opts = null): Task
+    {
+        return $this->action('POST', 'unlink', $id, $params, $opts);
+    }
+
+    /**
+     * Keep a task you owe out of your morning digest until the day in `until`.
+     */
+    public function snooze(string $id, array $params, ?RequestOptions $opts = null): TaskParticipant
+    {
+        $this->validateIncludes($params, self::PARTICIPANT_INCLUDES);
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var TaskParticipant */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/snooze"), $params, $opts, TaskParticipant::class);
+    }
+
+    public function unsnooze(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}/snooze"), $params, $opts, EnlivyObject::class);
     }
 
     private function action(string $method, string $verb, string $id, array $params, ?RequestOptions $opts): Task

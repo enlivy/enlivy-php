@@ -69,4 +69,28 @@ final class EndpointIncludesTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->client->organizations->retrieve('org_1', ['include' => 'membership_features']);
     }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function includesOfOneRecord(): iterable
+    {
+        yield 'invoice books' => ['invoices', 'books'];
+        yield 'receipt books' => ['receipts', 'books'];
+        yield 'payslip books' => ['payslips', 'books'];
+        yield 'bank line candidates' => ['bankTransactions', 'payment_candidates'];
+        yield 'schedule next payment' => ['billingSchedules', 'next_payment'];
+        yield 'email stats' => ['engagementEmails', 'stats'];
+        yield 'count book quantities' => ['assetCounts', 'book_quantities'];
+        yield 'spread releases' => ['accountingSpreads', 'releases'];
+    }
+
+    #[DataProvider('includesOfOneRecord')]
+    public function testAnIncludeOfOneRecordIsRefusedByItsList(string $accessor, string $include): void
+    {
+        $this->http->addResponse(200, ['data' => ['id' => 'org_1']]);
+        $this->client->{$accessor}->retrieve('org_1', ['include' => $include]);
+        $this->assertSame($include, $this->http->getLastRequest()['params']['include']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->client->{$accessor}->list(['include' => $include]);
+    }
 }

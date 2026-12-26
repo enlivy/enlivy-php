@@ -7,6 +7,7 @@ namespace Enlivy\Service\Organization\Tax;
 use Enlivy\Collection;
 use Enlivy\Organization\TaxFilingPeriodPayment;
 use Enlivy\Service\AbstractService;
+use Enlivy\Service\Concern\HasEventTrails;
 use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Service\Concern\HasIncludes;
 use Enlivy\Util\RequestOptions;
@@ -18,9 +19,11 @@ use Enlivy\Util\RequestOptions;
  */
 class TaxFilingPeriodPaymentService extends AbstractService
 {
+    use HasEventTrails;
     use HasIncludes;
     use HasFilters;
 
+    protected const string RESOURCE = 'tax-filings/periods/payments';
     protected const ?string RESOURCE_CLASS = TaxFilingPeriodPayment::class;
 
     public const array AVAILABLE_INCLUDES = [
@@ -46,7 +49,7 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var Collection<TaxFilingPeriodPayment> */
-        return $this->requestCollection('GET', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments"), $params, $opts);
+        return $this->requestCollection('GET', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments"), $params, $opts);
     }
 
     public function create(string $periodId, array $params, ?RequestOptions $opts = null): TaxFilingPeriodPayment
@@ -55,7 +58,7 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxFilingPeriodPayment */
-        return $this->request('POST', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments"), $params, $opts);
     }
 
     public function retrieve(string $periodId, string $paymentId, array $params = [], ?RequestOptions $opts = null): TaxFilingPeriodPayment
@@ -64,7 +67,7 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxFilingPeriodPayment */
-        return $this->request('GET', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
     }
 
     public function update(string $periodId, string $paymentId, array $params, ?RequestOptions $opts = null): TaxFilingPeriodPayment
@@ -73,7 +76,7 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxFilingPeriodPayment */
-        return $this->request('PUT', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
     }
 
     public function delete(string $periodId, string $paymentId, array $params = [], ?RequestOptions $opts = null): TaxFilingPeriodPayment
@@ -82,7 +85,7 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxFilingPeriodPayment */
-        return $this->request('DELETE', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments/{$paymentId}"), $params, $opts);
     }
 
     public function restore(string $periodId, string $paymentId, array $params = [], ?RequestOptions $opts = null): TaxFilingPeriodPayment
@@ -91,6 +94,6 @@ class TaxFilingPeriodPaymentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxFilingPeriodPayment */
-        return $this->request('POST', $this->orgPath($orgId, "tax-filing-periods/{$periodId}/payments/restore/{$paymentId}"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, "tax-filings/periods/{$periodId}/payments/restore/{$paymentId}"), $params, $opts);
     }
 }

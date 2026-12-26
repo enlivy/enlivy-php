@@ -33,6 +33,7 @@ use Enlivy\ApiResource;
  * @property string|null $stripe_tax_rate_id
  * @property string|null $auto_imported_from
  * @property string|null $auto_imported_hash
+ * @property string|null $applies_under
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

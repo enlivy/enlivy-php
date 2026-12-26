@@ -272,9 +272,15 @@ print_r($config);
 ## Signing In and Managing API Keys
 
 Signing in, registering, resetting a password and verifying an email or phone number happen in the
-Enlivy app, not through the API. API keys are created, re-scoped and revoked there too: the
+Enlivy app, not through the API. API keys are created and revoked there too: the
 endpoints that manage them accept only a dashboard sign-in, which an API key or OAuth token cannot
 obtain.
+
+Every new key names the scopes that limit it, and those never change on a key: more or less reach is a
+new key. A key made before scopes were required works as it did until it is replaced. A key with no
+end date that nobody uses is removed after 45 days or more, and its owner is told before.
+`$client->oauthTokens->me()` answers what the current key holds: `scopes` (null on a key made before
+scopes), `organizations` and `expires_at`.
 
 With an API key or OAuth token you can still end the current credential's session:
 

@@ -92,7 +92,7 @@ The records an installed App leaves in an organization answer API keys as their 
 - its event trail entries are listed under the installation and its connections (see
   [Event Trails](event-trails.md));
 - every App installed, removed ones included, exports as the `app_access` data export
-  (`Enums\ExportData\Types::APP_ACCESS`), with who published, installed and approved it and what it
+  (`Enums\DataExport\Types::APP_ACCESS`), with who published, installed and approved it and what it
   holds now.
 
 ## Field reference

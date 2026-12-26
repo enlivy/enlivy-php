@@ -15,12 +15,14 @@ enum FeaturePacks: string
     case CONTRACTS = 'contracts';
     case BILLING_SCHEDULES = 'billing_schedules';
     case SALES = 'sales';
+    case SALES_ENGAGEMENT = 'sales_engagement';
     case GUIDELINES = 'guidelines';
     case PLAYBOOKS = 'playbooks';
     case REPORTS = 'reports';
     case CUSTOM_DOMAIN = 'custom_domain';
     case PAYROLL = 'payroll';
     case HELPDESK = 'helpdesk';
+    case ACCOUNTING = 'accounting';
     case TASKS = 'tasks';
     case REPORTS_STANDARD = 'reports_standard';
     case REPORTS_UNLIMITED = 'reports_unlimited';

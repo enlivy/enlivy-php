@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Enlivy\Enums\Accounting;
+
+use Enlivy\Enums\Concern\EnumValues;
+
+enum LedgerRefusalReasons: string
+{
+    use EnumValues;
+
+    case UNBALANCED = 'unbalanced';
+    case ARTICLE_UNBALANCED = 'article_unbalanced';
+    case ARTICLE_NUMBER_GAP = 'article_number_gap';
+    case OFF_BALANCE_MIXED = 'off_balance_mixed';
+    case TOO_FEW_LINES = 'too_few_lines';
+    case DOCUMENT_MISSING = 'document_missing';
+    case PERIOD_CLOSED = 'period_closed';
+    case ENTRY_NOT_PROPOSED = 'entry_not_proposed';
+    case ENTRY_NOT_POSTED = 'entry_not_posted';
+    case ENTRY_ALREADY_REVERSED = 'entry_already_reversed';
+    case MATCH_CANNOT_BE_RESTORED = 'match_cannot_be_restored';
+    case RECORD_HAS_ANOTHER_ENTRY = 'record_has_another_entry';
+    case ACCOUNT_NOT_POSTABLE = 'account_not_postable';
+    case ACCOUNT_IN_USE = 'account_in_use';
+    case JOURNAL_IN_USE = 'journal_in_use';
+    case PROPOSED_ENTRIES_IN_PERIOD = 'proposed_entries_in_period';
+    case EARLIER_PERIOD_OPEN = 'earlier_period_open';
+    case LATER_PERIOD_CLOSED = 'later_period_closed';
+    case PERIOD_NOT_CLOSED = 'period_not_closed';
+    case NOT_THE_NAMED_ACCOUNTANT = 'not_the_named_accountant';
+    case CURRENCY_MISMATCH = 'currency_mismatch';
+    case RUN_IN_PROGRESS = 'run_in_progress';
+    case OPENING_BALANCES_NOT_IN_FIRST_PERIOD = 'opening_balances_not_in_first_period';
+    case OPENING_ENTRY_STARTS_BOOKS = 'opening_entry_starts_books';
+    case PERIOD_BEFORE_OPENING_BALANCES = 'period_before_opening_balances';
+    case PERIOD_BEFORE_CLOSED_PERIOD = 'period_before_closed_period';
+    case LEGAL_FORM_NOT_STATED = 'legal_form_not_stated';
+    case LEGAL_FORM_KEEPS_NO_BOOKS = 'legal_form_keeps_no_books';
+    case METHOD_NOT_ALLOWED = 'method_not_allowed';
+    case CHART_NOT_ALLOWED = 'chart_not_allowed';
+    case REVERSAL_METHOD_NOT_ALLOWED = 'reversal_method_not_allowed';
+    case FISCAL_YEAR_NOT_OPEN = 'fiscal_year_not_open';
+    case FISCAL_YEAR_NOT_NEXT = 'fiscal_year_not_next';
+    case FISCAL_YEAR_LENGTH_NOT_ALLOWED = 'fiscal_year_length_not_allowed';
+    case TAKEOVER_OUTSIDE_FISCAL_YEAR = 'takeover_outside_fiscal_year';
+    case TAKEOVER_ON_ANOTHER_FISCAL_YEAR = 'takeover_on_another_fiscal_year';
+    case TAKEOVER_PERIOD_CLOSED = 'takeover_period_closed';
+    case ZERO_AMOUNT = 'zero_amount';
+    case NEGATIVE_AMOUNT_IN_OPPOSITE_SIDE_YEAR = 'negative_amount_in_opposite_side_year';
+    case REVERSAL_REASON_MISSING = 'reversal_reason_missing';
+    case REVERSAL_IN_OTHER_BOOKS = 'reversal_in_other_books';
+    case REOPEN_REASON_MISSING = 'reopen_reason_missing';
+    case STATEMENTS_FILED = 'statements_filed';
+    case STATEMENT_FACTS_FILED = 'statement_facts_filed';
+    case STATEMENTS_EDITION_NOT_SUPPORTED = 'statements_edition_not_supported';
+    case BOOKS_RETAINED = 'books_retained';
+    case REGISTER_NOT_KEPT = 'register_not_kept';
+    case CONTROL_LINE_WITHOUT_PARTNER = 'control_line_without_partner';
+    case ACCOUNTANT_OVERLAPS = 'accountant_overlaps';
+    case USER_NAMED_IN_BOOKS = 'user_named_in_books';
+    case SOURCE_FIELDS_INCOMPLETE = 'source_fields_incomplete';
+    case SOURCE_CURRENCY_IS_BOOKS_CURRENCY = 'source_currency_is_books_currency';
+    case SOURCE_SIGN_DIFFERS = 'source_sign_differs';
+    case OPEN_ITEM_MISMATCH = 'open_item_mismatch';
+    case ENTRY_SETTLED_BY_ANOTHER = 'entry_settled_by_another';
+    case CLASS_NOT_IN_PACK = 'class_not_in_pack';
+    case ASSET_ACCOUNT_NOT_ALLOWED = 'asset_account_not_allowed';
+    case USEFUL_LIFE_OUTSIDE_CLASS = 'useful_life_outside_class';
+    case ASSET_PERIOD_CLOSED = 'asset_period_closed';
+    case ASSET_IN_BOOKS = 'asset_in_books';
+    case ASSET_COST_GOES_WITH_ITS_MOVEMENT = 'asset_cost_goes_with_its_movement';
+    case INVENTORY_NUMBER_REQUIRED = 'inventory_number_required';
+    case FIXED_ASSET_QUANTITY_NOT_ONE = 'fixed_asset_quantity_not_one';
+    case SPREAD_ACCOUNT_NOT_ALLOWED = 'spread_account_not_allowed';
+    case SPREAD_EXCEEDS_LINE = 'spread_exceeds_line';
+    case SPREAD_PERIOD_CLOSED = 'spread_period_closed';
+    case LINE_HAS_SPREAD = 'line_has_spread';
+    case SPAN_CROSSES_BOOKS = 'span_crosses_books';
+    case SPAN_CROSSES_FISCAL_YEARS = 'span_crosses_fiscal_years';
+    case SPAN_NOT_CLOSED = 'span_not_closed';
+    case SIGNED_HASH_DIFFERS = 'signed_hash_differs';
+    case BOOK_FILE_NOT_KEPT = 'book_file_not_kept';
+    case BOOK_FILE_REPLACED = 'book_file_replaced';
+    case KEPT_BOOK_STANDS = 'kept_book_stands';
+    case RESTORE_WINDOW_PASSED = 'restore_window_passed';
+    case BOOK_FILE_MISSING = 'book_file_missing';
+    case BOOK_FILE_DAMAGED = 'book_file_damaged';
+    case BOOK_DOCUMENT_EDITION_MISSING = 'book_document_edition_missing';
+    case PROFIT_TAX_ADJUSTMENT_FILED = 'profit_tax_adjustment_filed';
+    case PROFIT_TAX_ADJUSTMENT_KIND_NOT_IN_PACK = 'profit_tax_adjustment_kind_not_in_pack';
+    case PROFIT_TAX_ADJUSTMENT_ACCOUNT_NOT_IN_BOOKS = 'profit_tax_adjustment_account_not_in_books';
+    case PROFIT_TAX_ADJUSTMENT_NOT_PROPOSED = 'profit_tax_adjustment_not_proposed';
+    case DISMISSAL_REASON_MISSING = 'dismissal_reason_missing';
+    case CARRYFORWARD_USED = 'carryforward_used';
+    case CARRYFORWARD_NOT_CARRIED = 'carryforward_not_carried';
+    case OPENING_ENTRY_EXISTS = 'opening_entry_exists';
+    case OPENING_ENTRY_WRITTEN_BY_A_PERSON = 'opening_entry_written_by_a_person';
+    case BOOKS_BEFORE_HOLD_THE_BALANCES = 'books_before_hold_the_balances';
+    case NO_EXCHANGE_RATE = 'no_exchange_rate';
+}

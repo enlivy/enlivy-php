@@ -18,4 +18,8 @@ enum DownloadTypes: string
     case IT_XML = 'it_xml';
     case RO_XML = 'ro_xml';
     case PEPPOL = 'peppol';
+    case CII = 'cii';
+    case DE_XML = 'de_xml';
+    case DE_CII_XML = 'de_cii_xml';
+    case FACTURX = 'facturx';
 }

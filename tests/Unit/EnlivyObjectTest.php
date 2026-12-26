@@ -136,4 +136,16 @@ final class EnlivyObjectTest extends TestCase
         $this->assertFalse($active->isDeleted());
         $this->assertTrue($deleted->isDeleted());
     }
+
+    public function testAMapKeyedByFieldNamesMayHoldAnIdAndAnObjectOfItsOwn(): void
+    {
+        $resource = EnlivyObject::constructFrom([
+            'fields' => ['id' => ['type' => 'string'], 'object' => ['type' => 'string']],
+            'flags' => ['object' => true],
+        ]);
+
+        $this->assertSame('string', $resource->fields->id->type);
+        $this->assertSame('string', $resource->fields->object->type);
+        $this->assertTrue($resource->flags->object);
+    }
 }

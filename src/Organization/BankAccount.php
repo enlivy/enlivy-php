@@ -25,6 +25,7 @@ use Enlivy\ApiResource;
  * @property string|null $organization_bank_account_data_bridge_sync_from
  * @property string|null $organization_bank_account_data_bridge_next_sync_at
  * @property array|null $payment_qr_types
+ * @property string|null $holder_organization_user_id
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

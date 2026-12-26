@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -65,6 +66,12 @@ use Enlivy\ApiResource;
  * @property bool $is_downloadable
  * @property string|null $file_extension
  * @property array|null $bank_account_payment_qr_types
+ * @property EnlivyObject|null $books
+ * @property string|null $line_items_added_at
+ * @property string|null $organization_cash_register_z_report_id
+ * @property bool|null $sender_applies_cash_accounting
+ * @property string|null $sender_cash_accounting_source
+ * @property string|null $tax_total_source
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

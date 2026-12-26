@@ -38,10 +38,12 @@ class UserService extends AbstractService
     public const array AVAILABLE_INCLUDES = [
         'organization',
         'user_role',
+        'parent_organization_user',
         'deleted_by_user',
         'tag_ids',
         'primary_bank_account',
         'bank_accounts',
+        'identity_documents',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -50,7 +52,9 @@ class UserService extends AbstractService
         'can_be_payrolled',
         'can_use_backoffice',
         'email',
+        'kind',
         'organization_user_role_id',
+        'parent_organization_user_id',
         'status',
         'created_at_from',
         'created_at_to',
@@ -153,5 +157,26 @@ class UserService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$userId}/recap-email"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Which emails about the organization's work the person receives: a boolean for each
+     * `Enums\User\EmailNotifications` value. Answers the person themselves only.
+     */
+    public function emailNotifications(string $userId, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$userId}/email-notifications"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Changes only the emails sent and answers all of them.
+     */
+    public function updateEmailNotifications(string $userId, array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$userId}/email-notifications"), $params, $opts, EnlivyObject::class);
     }
 }

@@ -41,6 +41,9 @@ An access token acts only inside the organizations the user granted, within its 
 them it reaches its own grant (`oauth/me`) and the organization list, and nothing else: it cannot
 mint personal access tokens, register OAuth clients or read an organization it was not granted.
 
+A `:read` scope changes nothing. A call that changes something needs the `:write` scope of its area,
+and `required_scopes` names it when it is missing.
+
 Responses are shaped by the token's scopes too: a section of a response that needs an ability the
 token was not granted is left out, even when the user who approved it could see it.
 
@@ -228,8 +231,8 @@ curl_close($ch);
 
 $me = $client->oauthTokens->me();
 
-echo $me->client_id;       // the app the token was issued to
-print_r($me->scopes);
+echo $me->client_id;       // the app the token was issued to; null for an API key
+print_r($me->scopes);       // null for an API key made before keys had scopes
 print_r($me->organizations);
 echo $me->expires_at;      // epoch seconds
 ```

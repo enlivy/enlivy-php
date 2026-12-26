@@ -44,6 +44,16 @@ use Enlivy\ApiResource;
  * @property string|null $organization_tax_type_id
  * @property string|null $organization_tax_filing_period_id
  * @property string|null $created_by_user_id
+ * @property string|null $applied_exchange_rate_effective_date
+ * @property bool|null $counterparty_applies_cash_accounting
+ * @property string|null $counterparty_registration_number
+ * @property string|null $document_number
+ * @property string|null $document_series
+ * @property string|null $document_type
+ * @property bool $is_deferred
+ * @property string|null $organization_bank_transaction_id
+ * @property string|null $organization_bank_transactions_connection_entity_id
+ * @property string|null $revenue_type
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

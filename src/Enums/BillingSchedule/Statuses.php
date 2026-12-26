@@ -15,6 +15,7 @@ enum Statuses: string
     case PAYMENT_METHOD_REQUIRED = 'payment_method_required';
     case PAYMENT_FAILED = 'payment_failed';
     case PAUSED = 'paused';
+    case AWAITING_PAYMENT = 'awaiting_payment';
     case COMPLETED = 'completed';
     case CANCELLED = 'cancelled';
 }

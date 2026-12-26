@@ -118,4 +118,14 @@ class ReportService extends AbstractService
 
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/email"), $params, $opts, EnlivyObject::class);
     }
+
+    /**
+     * Apply `action` (`email`) to up to 100 `ids`. Each id answers in `results` with what happened to it.
+     */
+    public function bulk(array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/bulk'), $params, $opts, EnlivyObject::class);
+    }
 }

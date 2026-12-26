@@ -41,6 +41,22 @@ class ReceiptService extends AbstractService
         'tag_ids',
         'taxes',
         'contract',
+        'bank_transactions',
+        'books',
+        'bank_transactions.connection_entities',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'organization',
+        'invoice',
+        'receipt_prefix',
+        'bank_account',
+        'sender_user',
+        'receiver_user',
+        'deleted_by_user',
+        'tag_ids',
+        'taxes',
+        'contract',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -72,7 +88,7 @@ class ReceiptService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 

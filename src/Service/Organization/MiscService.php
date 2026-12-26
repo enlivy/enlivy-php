@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization;
 
 use Enlivy\EnlivyObject;
+use Enlivy\Organization\MessageDelivery;
 use Enlivy\Service\AbstractService;
 use Enlivy\Util\RequestOptions;
 
@@ -154,5 +155,49 @@ class MiscService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . '/determine-payslip-line-codes'), $params, $opts);
+    }
+
+    /**
+     * The tax treatment a document would carry before it is saved, as the invoice include `tax_treatment` answers
+     * it after: a `reason`, a {@see \Enlivy\Enums\Tax\TaxTreatmentReasons} value, with its `taxes`, or the `gap`
+     * that keeps Enlivy from deciding.
+     */
+    public function determineTaxTreatment(array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . '/determine-tax-treatment'), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * The bank an `iban` names. `bic` and `bank_name` are null when the directory does not list it.
+     */
+    public function determineBank(array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . '/determine-bank'), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * A link to upload a record's file to, for a `model` and its `extension`. Send the file to the link, then name it
+     * as `source_file_name` on the record.
+     */
+    public function createUploadLink(array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/upload-links'), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Text your own verified phone from an SMS connection.
+     */
+    public function testSms(array $params, ?RequestOptions $opts = null): MessageDelivery
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var MessageDelivery */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/test-sms'), $params, $opts, MessageDelivery::class);
     }
 }

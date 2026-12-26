@@ -11,7 +11,6 @@ enum MeteredDomains: string
     use EnumValues;
 
     case INVOICE = 'invoice';
-    case RECEIPT = 'receipt';
     case PAYSLIP = 'payslip';
     case BANK_TRANSACTION = 'bank_transaction';
     case CONTRACT = 'contract';

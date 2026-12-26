@@ -28,6 +28,7 @@ class ReportNotificationLogService extends AbstractService
         'deleted_by_user',
         'organization',
         'report',
+        'message_deliveries',
     ];
 
     public const array AVAILABLE_FILTERS = [

@@ -4,9 +4,6 @@ Your organization's own work: tasks on a board of typed stages, with assignees a
 links to invoices, prospects and other tasks, a comment thread, and email reminders. Tasks are free
 for every organization.
 
-Tasks were rebuilt in 3.3.0 — task statuses became task stages and the task shape changed. Coming
-from an earlier version, read [UPGRADING](../../UPGRADING.md) first.
-
 ## Key concepts
 
 ### A stage's type is the task's status
@@ -196,6 +193,27 @@ order, on another stage, or naming the card itself are refused with `422`.
 A person may cancel with `no_longer_needed` or `duplicate`; `parent_cancelled` is written by the
 API. `reopen()` without a stage puts the task on the first `not_started` stage. An assignee may
 complete and reopen their own task without being able to manage everyone's.
+
+## Linking and snoozing
+
+```php
+<?php
+
+$client->tasks->link('org_task_xxx', [
+    'organization_taskable_type' => 'invoice',
+    'organization_taskable_id' => 'org_inv_xxx',
+]);
+$client->tasks->unlink('org_task_xxx', [
+    'organization_taskable_type' => 'invoice',
+    'organization_taskable_id' => 'org_inv_xxx',
+]);
+
+$client->tasks->snooze('org_task_xxx', ['until' => '2027-01-11']);
+$client->tasks->unsnooze('org_task_xxx');
+```
+
+`link()` adds one record and leaves the task's other links as they are. Tags work as on every tagged record:
+`addTag()` and `removeTag()`.
 
 ## Comments and the feed
 

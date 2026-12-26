@@ -52,6 +52,13 @@ class ProposalService extends AbstractService
         'organization_billing_package_id',
         'organization_prospect_id',
         'organization_receiver_user_id',
+        'status_group',
+        'sent_at_from',
+        'sent_at_to',
+        'sent_within_last_days',
+        'accepted_at_from',
+        'accepted_at_to',
+        'accepted_within_last_days',
     ];
 
     /**

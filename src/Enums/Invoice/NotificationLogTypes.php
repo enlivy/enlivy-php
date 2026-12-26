@@ -15,4 +15,6 @@ enum NotificationLogTypes: string
     case EMAIL_AUTO_SEND = 'email_auto_send';
     case EMAIL_REMINDER_UPCOMING = 'email_reminder_upcoming';
     case EMAIL_REMINDER_OVERDUE = 'email_reminder_overdue';
+    case SMS_REMINDER_UPCOMING = 'sms_reminder_upcoming';
+    case SMS_REMINDER_OVERDUE = 'sms_reminder_overdue';
 }

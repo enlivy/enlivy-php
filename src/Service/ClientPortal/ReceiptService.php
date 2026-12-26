@@ -21,6 +21,7 @@ class ReceiptService extends AbstractPortalService
         'sender_user',
         'receiver_user',
         'contract',
+        'bank_transactions.connection_entities',
     ];
 
     public function list(array $params = [], ?RequestOptions $opts = null): Collection

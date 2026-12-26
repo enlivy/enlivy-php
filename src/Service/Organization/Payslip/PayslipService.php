@@ -33,6 +33,16 @@ class PayslipService extends AbstractService
         'lines',
         'receiver_user',
         'sender_user',
+        'books',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'deleted_by_user',
+        'organization',
+        'organization_employment',
+        'lines',
+        'receiver_user',
+        'sender_user',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -55,7 +65,7 @@ class PayslipService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 

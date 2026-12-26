@@ -2,7 +2,8 @@
 
 An **event trail** is the read-only audit history of a record — who changed it,
 when, from where, and exactly which fields moved. Trails are available for
-**invoices**, **receipts**, **billing schedules**, **organization users** and **tasks**.
+**invoices**, **receipts**, **billing schedules**, **organization users**, **tasks**,
+**bank transactions**, **tax filing periods**, and the books, assets, cash registers and engagement.
 
 Each trail entry has an `event_type` (what happened), an `origin` (where it came
 from), an optional acting organization user, and — when you request the `changes`
@@ -33,8 +34,11 @@ foreach ($trail as $entry) {
 }
 ```
 
-The same methods exist on `$client->receipts`, `$client->billingSchedules`, `$client->organizationUsers`
-and `$client->tasks`.
+The same methods exist on `$client->receipts`, `$client->billingSchedules`, `$client->organizationUsers`,
+`$client->tasks`, `$client->bankTransactions`, `$client->taxFilingPeriods`, `$client->taxFilingPeriodPayments`,
+and on the services of [Accounting](accounting.md), [Assets](assets.md),
+[Cash Registers](cash-registers.md) and [Engagement](engagement.md), except `accountingAssetCosts`,
+`accountingOpeningImports` and `accountingBooks`.
 
 ## Filtering
 
@@ -82,9 +86,13 @@ Available includes: `changes`, `actor_organization_user`, `charge_log`.
 `event_type` is one of `Enlivy\Enums\EventTrail\EventType`:
 
 `created`, `updated`, `status_changed`, `deleted`, `restored`, `finalized`,
-`charged`, `charge_failed`, `payment_method_changed`, `cancelled`,
+`migrated`, `reversed`, `unposted`, `attested`, `charged`, `charge_failed`,
+`refunded`, `refund_failed`, `payment_method_changed`, `cancelled`,
 `payment_generated`, `prorated_adjustment_generated`, `line_item_changed`,
-`tax_breakdown_changed`, `phase_changed`, `scheduled_payment_changed`.
+`tax_breakdown_changed`, `phase_changed`, `scheduled_payment_changed`,
+`jurisdiction_changed`, `agreement_changed`, `needs_attention`,
+`connection_changed`, `network_exchange_changed`, `reversal_changed`,
+`replaced`, `file_changed`, `identity_document_changed`.
 
 `origin` is one of `Enlivy\Enums\EventTrail\Origin`: `back_office`,
 `client_portal`, `cron`, `webhook`, `system`.

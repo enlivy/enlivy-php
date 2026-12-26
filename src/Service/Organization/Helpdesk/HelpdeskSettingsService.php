@@ -22,8 +22,6 @@ class HelpdeskSettingsService extends AbstractService
 
     public const array AVAILABLE_INCLUDES = [
         'organization',
-        'branding_logo_file',
-        'branding_icon_file',
         'inbox_defaults',
     ];
 

@@ -75,4 +75,26 @@ class DiscoveryService extends AbstractService
     {
         return $this->request('GET', "/discovery/apps/schemas/{$schema}", null, $opts, EnlivyObject::class);
     }
+
+    /**
+     * The API's own identity: its name, release and producer, and where its manual is kept.
+     */
+    public function program(?RequestOptions $opts = null): EnlivyObject
+    {
+        return $this->request('GET', '/discovery/program', null, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * How one area works (`accounting`, `assets`, `cash-registers`, `invoices`): its index, with each section's path.
+     * Public.
+     */
+    public function topic(string $topic, ?RequestOptions $opts = null): EnlivyObject
+    {
+        return $this->request('GET', "/discovery/{$topic}", null, $opts, EnlivyObject::class);
+    }
+
+    public function topicSection(string $topic, string $section, ?RequestOptions $opts = null): EnlivyObject
+    {
+        return $this->request('GET', "/discovery/{$topic}/{$section}", null, $opts, EnlivyObject::class);
+    }
 }

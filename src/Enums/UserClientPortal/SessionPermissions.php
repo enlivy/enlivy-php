@@ -24,4 +24,5 @@ enum SessionPermissions: string
     case PROJECTS = 'projects';
     case PROSPECTS = 'prospects';
     case CHECKOUT = 'checkout';
+    case ENGAGEMENT_EMAILS = 'engagement_emails';
 }

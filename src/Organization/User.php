@@ -11,6 +11,8 @@ use Enlivy\ApiResource;
  * @property string $object
  * @property string $organization_id
  * @property string|null $organization_user_role_id
+ * @property string $kind What the contact is: a value of `Enlivy\Enums\User\Kinds`
+ * @property string|null $parent_organization_user_id The contact this one sits under
  * @property string|null $user_id
  * @property string $name
  * @property string $first_name
@@ -31,7 +33,6 @@ use Enlivy\ApiResource;
  * @property string|null $timezone
  * @property string|null $payment_stripe_customer_id
  * @property array|null $payment_stripe_customer_ids
- * @property array|null $information
  * @property string|null $organization_type
  * @property array|null $organization_information
  * @property bool $organization_is_eu_vat_registered
@@ -41,7 +42,7 @@ use Enlivy\ApiResource;
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at
- * @property bool $is_business_entity Whether the user's role is a business entity (company) vs individual. Derived from the assigned OrganizationUserRole. Determines required billing fields: businesses need name + organization_type + organization_information, individuals need first_name + last_name.
+ * @property bool $is_business_entity Whether `kind` is `organization`. Read only.
  * @property string|null $last_used_at
  * @property string|null $avatar_url URL to user's avatar image (uploaded 512x512 JPEG, or Gravatar fallback from email, or null)
  */

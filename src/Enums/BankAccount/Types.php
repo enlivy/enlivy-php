@@ -13,4 +13,5 @@ enum Types: string
     case STANDARD = 'standard';
     case PAYPAL = 'paypal';
     case STRIPE = 'stripe';
+    case CASH = 'cash';
 }

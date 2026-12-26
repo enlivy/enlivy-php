@@ -31,8 +31,6 @@ class HelpdeskInboxService extends AbstractService
         'default_teammate',
         'team',
         'organization_api_credential',
-        'branding_logo_file',
-        'branding_icon_file',
         'deleted_by_user',
     ];
 

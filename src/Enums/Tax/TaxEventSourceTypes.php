@@ -17,4 +17,5 @@ enum TaxEventSourceTypes: string
     case AUTHORITY = 'authority';
     case MANUAL = 'manual';
     case BASELINE = 'baseline';
+    case CASH_REGISTER_Z_REPORT = 'cash_register_z_report';
 }

@@ -33,6 +33,7 @@ class PortalServiceFactory extends AbstractServiceFactory
             'prospectActivities' => ProspectActivityService::class,
             'projectMembers' => ProjectMemberService::class,
             'workingTimeDays' => WorkingTimeDayService::class,
+            'engagement' => EngagementService::class,
             'session' => SessionService::class,
         ];
     }

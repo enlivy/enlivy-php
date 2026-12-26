@@ -32,6 +32,8 @@ class ProjectService extends AbstractService
         'tag_ids',
         'resource_bundles',
         'resource_bundle_attachments',
+        'branding_logo_file',
+        'branding_icon_file',
     ];
 
     public const array AVAILABLE_FILTERS = [

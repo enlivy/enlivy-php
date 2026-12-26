@@ -31,6 +31,7 @@ use Enlivy\Service;
  * @property Service\Organization\UserAddressService $userAddresses
  * @property Service\Organization\UserPaymentMethodService $userPaymentMethods
  * @property Service\Organization\UserBankAccountService $userBankAccounts
+ * @property Service\Organization\UserIdentityDocumentService $userIdentityDocuments
  * @property Service\Organization\UserOrganizationSettingService $userOrganizationSettings
  *
  * Organization-scoped services - CRM:
@@ -91,6 +92,43 @@ use Enlivy\Service;
  * @property Service\Organization\Tax\TaxEventService $taxEvents
  * @property Service\Organization\Tax\TaxFilingPeriodService $taxFilingPeriods
  * @property Service\Organization\Tax\TaxFilingPeriodPaymentService $taxFilingPeriodPayments
+ * @property Service\Organization\Tax\TaxFilingService $taxFilings
+ * @property Service\Organization\Tax\TaxReturnCorrectionService $taxReturnCorrections
+ * @property Service\Organization\Tax\TaxReturnFileService $taxReturnFiles
+ *
+ * Organization-scoped services - Books:
+ * @property Service\Organization\Accounting\AccountantService $accountants
+ * @property Service\Organization\Accounting\AccountingAccountService $accountingAccounts
+ * @property Service\Organization\Accounting\AccountingAssetService $accountingAssets
+ * @property Service\Organization\Accounting\AccountingAssetCostService $accountingAssetCosts
+ * @property Service\Organization\Accounting\AccountingBookService $accountingBooks
+ * @property Service\Organization\Accounting\AccountingBookFileService $accountingBookFiles
+ * @property Service\Organization\Accounting\AccountingEntryService $accountingEntries
+ * @property Service\Organization\Accounting\AccountingFiscalYearService $accountingFiscalYears
+ * @property Service\Organization\Accounting\AccountingJournalService $accountingJournals
+ * @property Service\Organization\Accounting\AccountingOpeningImportService $accountingOpeningImports
+ * @property Service\Organization\Accounting\AccountingPeriodService $accountingPeriods
+ * @property Service\Organization\Accounting\AccountingPostingRuleService $accountingPostingRules
+ * @property Service\Organization\Accounting\AccountingProfitTaxAdjustmentService $accountingProfitTaxAdjustments
+ * @property Service\Organization\Accounting\AccountingProfitTaxCarryforwardService $accountingProfitTaxCarryforwards
+ * @property Service\Organization\Accounting\AccountingSpreadService $accountingSpreads
+ *
+ * Organization-scoped services - Assets & Cash Registers:
+ * @property Service\Organization\Asset\AssetService $assets
+ * @property Service\Organization\Asset\AssetCountService $assetCounts
+ * @property Service\Organization\Asset\AssetMovementService $assetMovements
+ * @property Service\Organization\Asset\AssetPlaceService $assetPlaces
+ * @property Service\Organization\Asset\AssetTypeService $assetTypes
+ * @property Service\Organization\CashRegister\CashRegisterService $cashRegisters
+ * @property Service\Organization\CashRegister\CashRegisterZReportService $cashRegisterZReports
+ *
+ * Organization-scoped services - Engagement & Message Delivery:
+ * @property Service\Organization\Engagement\EngagementEmailService $engagementEmails
+ * @property Service\Organization\Engagement\EngagementListService $engagementLists
+ * @property Service\Organization\Engagement\EngagementOptOutService $engagementOptOuts
+ * @property Service\Organization\Engagement\EngagementSequenceService $engagementSequences
+ * @property Service\Organization\MessageDelivery\MessageDeliveryService $messageDeliveries
+ * @property Service\Organization\MessageDelivery\MessageSuppressionService $messageSuppressions
  *
  * Organization-scoped services - Payroll:
  * @property Service\Organization\Payslip\PayslipService $payslips
@@ -127,7 +165,7 @@ use Enlivy\Service;
  *
  * Organization-scoped services - Event Delivery & Export:
  * @property Service\Organization\EventDestinationService $eventDestinations
- * @property Service\Organization\ExportDataService $exportData
+ * @property Service\Organization\DataExportService $dataExports
  *
  * Organization-scoped services - Portal:
  * @property Service\Organization\UserClientPortalSessionService $userClientPortalSessions

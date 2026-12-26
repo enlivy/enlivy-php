@@ -106,4 +106,6 @@ enum TriggerEvent: string
     case HELPDESK_CONVERSATION_OVERDUE = 'helpdesk_conversation.overdue';
     case HELPDESK_CONVERSATION_MESSAGE_CREATED = 'helpdesk_conversation_message.created';
     case HELPDESK_CONVERSATION_MESSAGE_UPDATED = 'helpdesk_conversation_message.updated';
+    case ENGAGEMENT_EMAIL_RECIPIENT_CLICKED = 'engagement_email_recipient.clicked';
+    case ENGAGEMENT_OPT_OUT_CREATED = 'engagement_opt_out.created';
 }

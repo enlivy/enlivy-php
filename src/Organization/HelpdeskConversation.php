@@ -44,6 +44,7 @@ use Enlivy\ApiResource;
  * @property string|null $reply_due_soon_at
  * @property string|null $reply_due_at
  * @property array|null $lifecycle
+ * @property string|null $organization_notification_id
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

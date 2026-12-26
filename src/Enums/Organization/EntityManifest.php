@@ -24,7 +24,9 @@ enum EntityManifest: string
     case BILLING_SCHEDULE = 'billing_schedule';
     case BILLING_SCHEDULED_PAYMENT = 'billing_scheduled_payment';
     case BANK_ACCOUNT = 'bank_account';
+    case BANK_ACCOUNT_STATEMENT = 'bank_account_statement';
     case BANK_TRANSACTION = 'bank_transaction';
+    case BANK_TRANSACTION_CONNECTION = 'bank_transaction_connection';
     case BANK_TRANSACTION_COST_TYPE = 'bank_transaction_cost_type';
     case CONTRACT = 'contract';
     case CONTRACT_PREFIX = 'contract_prefix';
@@ -55,4 +57,16 @@ enum EntityManifest: string
     case HELPDESK_PROACTIVE_MESSAGE = 'helpdesk_proactive_message';
     case HELPDESK_INBOUND_EMAIL_RULE = 'helpdesk_inbound_email_rule';
     case HELPDESK_TEAM = 'helpdesk_team';
+    case ENGAGEMENT_EMAIL = 'engagement_email';
+    case ENGAGEMENT_LIST = 'engagement_list';
+    case ENGAGEMENT_SEQUENCE = 'engagement_sequence';
+    case ACCOUNTING_BOOK_FILE = 'accounting_book_file';
+    case ACCOUNTING_OPENING_IMPORT = 'accounting_opening_import';
+    case ASSET_PLACE = 'asset_place';
+    case ASSET_TYPE = 'asset_type';
+    case ASSET = 'asset';
+    case ASSET_MOVEMENT = 'asset_movement';
+    case ASSET_COUNT = 'asset_count';
+    case CASH_REGISTER = 'cash_register';
+    case CASH_REGISTER_Z_REPORT = 'cash_register_z_report';
 }

@@ -73,6 +73,8 @@ final class CurlClient implements HttpClientInterface
         }
 
         if (in_array($method, ['POST', 'PUT', 'PATCH'], true) && $params !== null) {
+            [$url, $params] = self::moveIncludeToQuery($method, $url, $params);
+
             if ($this->hasFileUpload($params)) {
                 // Multipart form data — cURL sets Content-Type automatically with boundary
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $this->buildMultipartFields($params));
@@ -140,6 +142,31 @@ final class CurlClient implements HttpClientInterface
         }
 
         return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($params);
+    }
+
+    /**
+     * The API reads `include` from the query string alone, on every verb.
+     *
+     * @return array{string, array<string, mixed>}
+     */
+    private static function moveIncludeToQuery(string $method, string $url, array $params): array
+    {
+        if (!array_key_exists('include', $params)) {
+            return [$url, $params];
+        }
+
+        $include = $params['include'];
+        unset($params['include']);
+
+        if (is_array($include)) {
+            $include = implode(',', $include);
+        }
+
+        if ($include === null || $include === '') {
+            return [$url, $params];
+        }
+
+        return [self::appendQuery($method, $url, ['include' => $include]), $params];
     }
 
     private function hasFileUpload(array $params): bool

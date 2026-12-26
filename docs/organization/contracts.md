@@ -218,11 +218,13 @@ $contract = $client->contracts->create([
             // Individual party (not organization)
             'party_type' => 'individual',
             'party_country_code' => 'US',
+            'organization_user_id' => 'org_user_consultant_xxx',
             'first_name' => 'Michael',
             'last_name' => 'Johnson',
             'contact_email_address' => 'michael@consultant.com',
-            'information' => [
-                'ssn_last_four' => '1234', // Personal info for individual
+            // A person is identified by documents, never by an information map
+            'identity_documents' => [
+                ['id' => 'org_useridoc_xxx'], // a document of the party's contact
             ],
             'appears_as_party' => true,
             'is_signature_required' => true,
@@ -325,6 +327,40 @@ $contract = $client->contracts->create([
 Which identity fields a level actually means is per-country — the requirement names the tier, and the
 country supplies the fields. A company party carries no birth data, so `civil_registry` asks the same
 of it as `identity_document` does.
+
+### Identity documents on a party
+
+A person party keeps a copy of the documents it was written with in `identity_documents`, frozen with
+the contract: a later change to the contact's documents does not change the contract. Each item is
+stated one of three ways:
+
+```php
+<?php
+
+'identity_documents' => [
+    // A document of the party's contact, copied as it stands when the party is written
+    ['id' => 'org_useridoc_xxx'],
+
+    // A whole document, held to the same rules as $client->userIdentityDocuments->create()
+    [
+        'kind' => 'passport',
+        'country_code' => 'RO',
+        'information' => ['passport_number' => '000000000'],
+        'issued_on' => '2020-01-01',
+        'expiration_date' => '2030-01-01',
+    ],
+
+    // The copy the party already holds, as the contract answered it, sent back unchanged with its id
+    $storedCopy, // e.g. ['id' => 'org_useridoc_yyy', 'kind' => 'identity_card', ...]
+],
+```
+
+- An `id` alone must be a document of that party's contact, otherwise `422`.
+- A copy sent back under its `id` with any value changed is refused with `422`; to change it, send a
+  whole document without that `id`.
+- A company party takes no `identity_documents`; its `information` describes the representative. A
+  person party is refused `information`.
+- `identity_document` asks for one complete document, and an expired document identifies nobody.
 
 `party_citizenship` is a 2-letter country code and `birthdate` must be in the past. The same three
 fields are stored on the customer as `citizenship`, `birthdate` and `birthplace` (see

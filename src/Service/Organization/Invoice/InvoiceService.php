@@ -44,7 +44,35 @@ class InvoiceService extends AbstractService
         'party_locales',
         'tag_ids',
         'taxes',
-        'last_peppol_exchange',
+        'network_exchange',
+        'contract',
+        'charge_logs',
+        'latest_charge_log',
+        'reversal_invoices',
+        'parent_invoice',
+        'organization_tasks',
+        'settlement',
+        'organization_currency_value',
+        'billing_schedule',
+        'proposal',
+        'tax_threshold',
+        'books',
+        'tax_treatment',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'bank_account',
+        'invoice_prefix',
+        'sender_user',
+        'receiver_user',
+        'receiver_user_address',
+        'line_items',
+        'receipts',
+        'deleted_by_user',
+        'party_locales',
+        'tag_ids',
+        'taxes',
+        'network_exchange',
         'contract',
         'charge_logs',
         'latest_charge_log',
@@ -81,6 +109,12 @@ class InvoiceService extends AbstractService
         'created_at_to',
         'updated_at_from',
         'updated_at_to',
+        'status_group',
+        'issued_within_last_days',
+        'paid_within_last_days',
+        'tax_total_source',
+        'total_from',
+        'total_to',
     ];
 
     /**
@@ -88,7 +122,7 @@ class InvoiceService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -232,5 +266,17 @@ class InvoiceService extends AbstractService
 
         /** @var Receipt */
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/issue-receipt"), $params, $opts, Receipt::class);
+    }
+
+    /**
+     * `confirm` the tax treatment Enlivy determined for a bill recorded from outside, or state another in `taxes`,
+     * one row at a rate of zero.
+     */
+    public function updateTaxTreatment(string $id, array $params, ?RequestOptions $opts = null): Invoice
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var Invoice */
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}/tax-treatment"), $params, $opts);
     }
 }

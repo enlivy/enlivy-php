@@ -24,6 +24,7 @@ class HelpdeskConversationService extends AbstractPortalService
 
     public const array AVAILABLE_INCLUDES = [
         'messages',
+        'lifecycle',
     ];
 
     /**

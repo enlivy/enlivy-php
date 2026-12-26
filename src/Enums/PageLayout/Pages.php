@@ -17,5 +17,6 @@ enum Pages: string
     case HELPDESK_CONVERSATION_VIEW = 'helpdesk_conversation_view';
     case REPORT_VIEW = 'report_view';
     case INVOICE_VIEW = 'invoice_view';
+    case BILLING_SCHEDULE_VIEW = 'billing_schedule_view';
     case APP_OVERVIEW = 'app_overview';
 }

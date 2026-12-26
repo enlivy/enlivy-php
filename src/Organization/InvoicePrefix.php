@@ -10,7 +10,7 @@ use Enlivy\ApiResource;
  * @property string $id
  * @property string $object
  * @property string $organization_id
- * @property string|null $custom_logo_file_id
+ * @property string|null $organization_project_id
  * @property string $name
  * @property string $alias
  * @property string|null $description

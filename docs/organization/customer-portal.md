@@ -41,6 +41,7 @@ Portal Session
 | `projects` | View the projects they belong to |
 | `prospects` | Work the prospect pipelines a project grants them |
 | `checkout` | Buy a billing package from the catalogue |
+| `engagement_emails` | Read the sales emails they received |
 
 A session created with a list reaches only what it lists. One created without `permissions` reaches
 everything. Every session keeps its profile, proposals, the package catalogue and the choice of
@@ -366,6 +367,22 @@ $pdf = $portal->payslips->download('org_pay_xxx');
 `attestMonth` takes no `attestation_method` on this lane — the portal caller is the worker, so it
 always records `worker_confirmed`. The back-office endpoint is the second-party half of the same
 confirmation and rejects that method. See [Payroll](payroll.md).
+
+## Engagement Emails
+
+A customer reads the sales emails sent to them and chooses which lists still reach them:
+
+```php
+<?php
+
+$emails = $portal->engagement->receivedEmails();
+$preferences = $portal->engagement->preferences();
+
+$portal->engagement->updatePreferences([
+    'organization_engagement_list_id' => 'org_englist_xxx', // null for every list
+    'opted_out' => true,
+]);
+```
 
 ## What the Portal Returns
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -27,6 +28,9 @@ use Enlivy\ApiResource;
  * @property string|null $stripe_reporting_category
  * @property array|null $currency_conversion_information
  * @property string|null $deleted_at
+ * @property EnlivyObject|null $books
+ * @property EnlivyObject|null $payment_candidates
+ * @property string $source
  * @property string $created_at
  * @property string $updated_at
  */

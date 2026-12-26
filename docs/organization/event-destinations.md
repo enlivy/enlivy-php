@@ -5,8 +5,6 @@ is somewhere events are delivered to — either an HTTPS **webhook** endpoint or
 **Slack** channel. Each destination has one or more **subscriptions** (the events
 it cares about), and every delivery attempt is recorded so you can inspect it.
 
-> Migrating from the `0.x` `webhooks` API? See the [1.0.0 upgrade notes](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md#upgrading-to-100).
-
 ## Key concepts
 
 - **Destination** — `type` (`webhook` or `slack`), plus where to deliver

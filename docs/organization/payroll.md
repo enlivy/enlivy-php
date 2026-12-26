@@ -241,21 +241,28 @@ Two export types cover the lane. Both take `parameters.month`, and optionally
 `parameters.organization_employment_id` to narrow to one person:
 
 ```php
-use Enlivy\Enums\ExportData\Types;
+use Enlivy\Enums\DataExport\Types;
 
-$client->exportData->create([
+$client->dataExports->create([
     'type' => Types::WORKING_TIME_TIMESHEET->value,
     'parameters' => ['month' => '2026-09'],
 ]);
 
-$client->exportData->create([
+$client->dataExports->create([
     'type' => Types::PAYROLL_HANDOFF->value,
     'parameters' => ['month' => '2026-09', 'profile' => 'default'],
 ]);
 ```
 
 `PAYROLL_HANDOFF` also accepts `parameters.profile`, which selects the shape the receiving
-payroll system expects.
+payroll system expects. Once `status` is `completed`, `download()` answers a link to the file, good for
+one hour:
+
+```php
+$link = $client->dataExports->download($dataExport->id);
+$link->url;
+$link->expires_at;
+```
 
 ## Related
 

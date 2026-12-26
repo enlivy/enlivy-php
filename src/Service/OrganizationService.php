@@ -21,6 +21,7 @@ class OrganizationService extends AbstractService
     public const array AVAILABLE_INCLUDES = [
         'schema',
         'user_abilities',
+        'own_organization_user_id',
         'settings',
         'deleted_by_user',
         'branding_icon',
@@ -30,6 +31,7 @@ class OrganizationService extends AbstractService
         'tenant_billing.usage_stats',
         'tenant_billing.billing_schedule',
         'email_sending',
+        'sms_sending',
     ];
 
     public const array AVAILABLE_FILTERS = [

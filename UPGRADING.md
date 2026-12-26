@@ -1,69 +1,95 @@
-# Upgrading
+# Upgrading to 5.0.0
 
-What may need a change on your side in the last three releases, newest first. The notes for
-3.5.0 and 3.4.0 are in [UPGRADING.md at 4.1.0](https://github.com/enlivy/enlivy-php/blob/4.1.0/UPGRADING.md),
-3.3.0 in [UPGRADING.md at 3.5.0](https://github.com/enlivy/enlivy-php/blob/3.5.0/UPGRADING.md),
-3.2.0 in [UPGRADING.md at 3.4.0](https://github.com/enlivy/enlivy-php/blob/3.4.0/UPGRADING.md),
-3.1.0 in [UPGRADING.md at 3.3.0](https://github.com/enlivy/enlivy-php/blob/3.3.0/UPGRADING.md),
-and older versions in [UPGRADING.md at 3.2.0](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md).
+What to change on your side, coming from 4.2.0. No alias is kept for an old name: the API refuses it.
+What is new is in the [changelog](CHANGELOG.md).
 
-## 4.2.0
+You have work to do if you:
 
-Nothing is removed. Three answers changed shape on the wire, and a refusal now says what to do.
+- read or write a person's identity numbers, `information` or passport: [Identity documents](#identity-documents)
+- use `exportData`: [Data exports](#data-exports)
+- brand a helpdesk inbox or an invoice series: [Branding](#branding)
+- use a name in [Renamed and removed](#renamed-and-removed), or an email setting in
+  [Settings that moved](#settings-that-moved)
 
-| Before | After |
-|---|---|
-| `eventDestinations->retrieve()`, `list()` and `update()` answered `signing_secret` | null everywhere except the answers to `create()` and the new `rotateSecret()`; keep the secret when you create the destination, or rotate it |
-| reports include `links` answered `[{type, id}]` | `[{entity, id, reference, title, status, meta, opens}]`, grouped by kind; `entity` replaces `type` |
-| a refused organization call carried `meta.denied_by` and `meta.required_scopes` | `getRefusalCode()` is `route_denied` and `getFacts()` holds `denied_by`, `required_abilities`, `required_scopes`; `meta.denied_by` is still repeated for now |
-| `Enums\Analytics\StandardStatuses`, frontend payload `analytics.standard_statuses` | `Enums\Analytics\SettlementStatuses` (same values), payload `analytics.settlement_statuses`; the old enum stays, deprecated |
+Everyone reads [Answers that changed](#answers-that-changed): a few calls answer differently.
 
-- A `409` is one of two kinds: without a code (`isConflict()` true) the record changed since you read
-  it, so reread and retry once; with a code, do what the code names first.
-- Event destination `destination_url` is now `string|null` on the resource: an installed App's
-  destination (`type` `app`) shows none. A webhook `destination_url` must be a public address.
-- Event deliveries to an `app` destination carry no `response` body.
-- Analytics sums carry a new `settlement_status` field beside `status`.
+## Identity documents
 
-## 4.1.0
-
-The SDK now refuses, before sending, the include and filter names the API rejects or ignores. A call
-that used one of them already failed with a `422` or had no effect; it now throws
-`InvalidArgumentException` locally.
+A person's identity is kept as documents, one record each. Nothing changes for a company.
 
 | Before | After |
 |---|---|
-| `organizations` include `credits`, `remaining_credits`, `membership_features` | `tenant_billing`, `tenant_billing.credits`, `tenant_billing.usage_stats`, `tenant_billing.billing_schedule` |
-| `invoiceNetworkExchanges->list()` / `update()` with `tax_mapping` or `recording_suggestions` | `retrieve()` |
-| Any include on `guidelines` / `playbooks` revisions, `prospects->board()`, `prospectPipelines->board()`, `organizationUsers->activity()`, `bankAccounts->balance()`, `tenantBilling->state()` | none; those endpoints take no includes |
-| `bankTransactions` filter `is_connected` | `state` (`backlog`, `completed`, `unbalanced`, `trashed`) |
-| `invitationCodes` filter `user_id`; `projectMembers` and `projectProspectStages` filter `organization_project_id`; `userAddresses` filter `organization_user_id` | drop it; the id in the path already scopes the list |
+| `User::$information` on a person, sent to `organizationUsers->create()`, `update()` or portal `profile->update()` | removed; `422` when sent with a value. Write each document with `userIdentityDocuments->create()` (portal: `profile->createIdentityDocument()`) and read them with the include `identity_documents` |
+| Contract party or contract template party `information` for a person | `identity_documents`: a document's `{id}`, a whole document, or the stored copy sent back unchanged; `information` stays for a company party only |
+| Invoice inline `organization_receiver_user` / `organization_sender_user` `information` | `national_identifier` |
+| `frontend->informationSchema()` `data.person_information` | `data.identity_documents` |
+| `frontend->all()` and `countries()` `user_information` | `identity_documents`, one item a kind |
+| Day fields inside the map (`nid_issued_at`, `passport_issued_at`, `passport_expires_at`) | `issued_on` and `expiration_date` on the document |
+| A contract's generation blockers `nid_issued_at`, `passport_issued_at` | `issued_on`; `identity_document` and `expiration_date` are new |
 
-## 4.0.0
-
-Portal permissions moved into access grants. Your existing permissions, bundle links and member roles
-were carried over by the API, so there is no data work; only code that called the old routes or read
-the old fields changes. See [Portal Access](docs/organization/portal-access.md).
+## Data exports
 
 | Before | After |
 |---|---|
-| `$client->projectPermissionReports/Playbooks/Guidelines/Pipelines` | `$client->accessGrants` with `grantee_type`, `organization_project_id`, `resource_type` and `abilities` |
-| `$client->resourceBundlePermissionReports/Playbooks/Guidelines` | `$client->accessGrants` with `organization_resource_bundle_id` |
-| `projects->attachBundle($projectId, $bundleId)` | `resourceBundleAttachments->create($bundleId, ['organization_project_id' => $projectId])` |
-| `projects->detachBundle()` | `resourceBundleAttachments->delete($bundleId, $attachmentId)`; the id is on the project include `resource_bundle_attachments` |
-| project include `project_resource_bundles` | `resource_bundle_attachments` |
-| member `member_role`, filter `member_role`, `Enums\Project\MemberRoles` | `organization_project_role_id`, a role from `$client->projectRoles` (aliases `team_member`, `contractor`, `client`, `prospect`) |
-| report schema `type`, `Enums\ReportSchema\Types` | `kind`, `Enums\ReportSchema\Kinds` (`standup` and `end_of_day` became `daily_log`, `standard` became `general`) |
-| portal `organization_user_abilities_by_project_id`, `allowed_for_organization_project_ids` | `access` on each record; list filters `access_ability` and `access_project_id` |
-| portal project includes `available_report_schemas/playbooks/guidelines` | `access` |
+| `$client->exportData`, `Organization\ExportData`, `Enums\ExportData\Types`, `Enums\ExportDataStatuses` | `$client->dataExports`, `Organization\DataExport`, `Enums\DataExport\Types`, `Enums\DataExport\Statuses` |
+| `exportData->download()` answered the file's contents | `dataExports->download()` answers an object with `url` and `expires_at`; fetch the file from `url` within the hour |
 
-- A pipeline grant's abilities replace `view_scope`, `edit_scope`, `can_add`, `can_claim` and
-  `can_reassign`: `view_own`/`view_unassigned`/`view_all`, the same for `edit_`, and `add`, `claim`,
-  `reassign`. Bundle priority is gone: grants only add.
-- Creating a report schema needs `kind`. A report's kind decides whether `period_from`/`period_to` and
-  `recipient_organization_user_id` are required or refused, so a write that sends them where the kind
-  has no use for them now answers `422`.
-- Reports filed before this release read `status` `submitted`.
-- Assigning a role, or changing a role's abilities, answers `422` unless the caller holds every
-  ability involved.
-- The Reports pack caps report schemas: creating or restoring one over the cap answers `402`.
+## Branding
+
+Branding lives on the organization and its projects. Give the inbox or the invoice series a project, and brand
+the project.
+
+| Before | After |
+|---|---|
+| `HelpdeskInbox::$branding_name`, `$branding_logo_organization_file_id`, `$branding_icon_organization_file_id`; `helpdeskInboxes` includes `branding_logo_file`, `branding_icon_file` | removed; set the inbox's `organization_project_id` and read the same three fields and two includes on `projects` |
+| The same three fields and two includes on `HelpdeskSettings` and `helpdeskSettings` | removed; a chat is branded by its inbox's project, and by the organization where the inbox has none |
+| `InvoicePrefix::$custom_logo_file_id`; `invoicePrefixes` include `custom_logo` | `$organization_project_id`; include `organization_project`, whose `branding_logo_file` is the logo its invoices carry |
+
+## Renamed and removed
+
+| Before | After |
+|---|---|
+| `invoices`, portal `invoices` and `tenantBillingInvoices` include `last_peppol_exchange` | removed, as the API retires it; on `invoices`, include `network_exchange`, which answers the latest upload, earlier uploads, the deadline and any objection |
+| `Employment\Types::DAY_LABOURER` (`day_labourer`) | `Employment\Types::DAY_LABORER` (`day_laborer`) |
+| `WorkingTime\AbsenceReasons::CARERS_LEAVE` (`carers_leave`) | `WorkingTime\AbsenceReasons::CAREGIVER_LEAVE` (`caregiver_leave`) |
+| `TenantBilling\MeteredDomains::RECEIPT` | removed; receipts are free and never metered |
+| `tenantBillingInvoices` includes `bank_account`, `invoice_prefix`, `sender_user`, `deleted_by_user`, `tag_ids`, `contract`, `organization_tasks` | removed |
+
+## Settings that moved
+
+| Before | After |
+|---|---|
+| Settings `stop_weekly_summary_email`, `stop_task_assignment_email`, `stop_task_completed_email`, `stop_task_digest_email` through `userOrganizationSettings` | `organizationUsers->updateEmailNotifications()` with `weekly_recap`, `task_assigned`, `task_completed`, `tasks_due_digest`; `true` means the email is sent, where the old setting stopped it |
+
+## Answers that changed
+
+- `User::$is_business_entity` follows `User::$kind`, no longer the contact's role. Left out, `kind` is suggested by
+  the role.
+- `billingSchedules` portal `pause()`, `resume()` and `cancel()` answer `409`
+  `billing_schedule_managed_by_provider` while a payment provider charges the schedule. They used to
+  succeed while the provider went on charging.
+- `billingSchedules->update()` refuses a changed `management_type`; use `billingSchedules->migrate()`.
+- `userOrganizationSettings` and `settings->retrieveForUser()` answer `403` `route_denied`
+  (`denied_by` `membership`) to anyone who does not work in the organization.
+- A charge that did not go through may answer `meta.charge_result.error_code` `approval_required`,
+  `part_paid` or `billing_schedule_managed_by_provider`.
+- An include the caller may not view is left out of the answer instead of refused: read it with `??`.
+- Every write on `taxFilingPeriods` and `taxFilingPeriodPayments` needs the Accounting pack: `402`
+  `tenant_feature_required` without it. Reading stays free.
+- These may be null: a proposal's `portal_url` and `access_token`, a signature's `sign_session_token` and a
+  portal session's `token`, which the API answers only to a caller who may act with them; and an e-invoice
+  exchange's `organization_invoice_id`, until the e-invoice is tied to a bill.
+- A signature's `sign_session_confirmations_at` names the text message `phone`, where it said `sms`.
+- `proposals->fromBillingPackage()` answers `422` when a currency has no exchange rate that day.
+- `BillingSchedule\Statuses`, `Invoice\Types` and other enums gained values: give a `match` over one a
+  `default`.
+
+## Coming from an older version
+
+Upgrade one version at a time. Each guide is kept at the release it was written for.
+
+| To reach | Read |
+|---|---|
+| 4.2.0, 4.1.0, 4.0.0 | [the guide at 4.2.0](https://github.com/enlivy/enlivy-php/blob/4.2.0/UPGRADING.md) |
+| 3.5.0, 3.4.0, 3.3.0 | [the guide at 3.5.0](https://github.com/enlivy/enlivy-php/blob/3.5.0/UPGRADING.md) |
+| 3.2.0 and earlier | [the guide at 3.2.0](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md) |

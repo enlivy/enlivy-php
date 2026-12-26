@@ -31,14 +31,15 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
      */
     public static function constructFrom(array $data): self
     {
-        // Check if we should use a typed resource class
+        // A nested map may use `id` or `object` as a key of its own, such as a schema's fields
+        $id = is_string($data['id'] ?? null) ? $data['id'] : null;
         $objectType = $data['object'] ?? null;
 
-        if ($objectType !== null) {
+        if (is_string($objectType)) {
             $class = ObjectTypes::getClass($objectType);
 
             if ($class !== null) {
-                $obj = new $class($data['id'] ?? null);
+                $obj = new $class($id);
                 $obj->refreshFrom($data);
 
                 /** @var static */
@@ -46,7 +47,7 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
             }
         }
 
-        $obj = new static($data['id'] ?? null);
+        $obj = new static($id);
         $obj->refreshFrom($data);
 
         return $obj;

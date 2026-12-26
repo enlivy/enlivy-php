@@ -52,4 +52,37 @@ final class CurlClientQueryTest extends TestCase
 
         $this->assertSame('https://api.enlivy.com/x?a=1&b=2', $url);
     }
+
+    public function testIncludeTravelsOnTheQueryStringOfAWriteAndLeavesItsBody(): void
+    {
+        [$url, $body] = $this->moveInclude('https://api.enlivy.com/x', ['include' => ['lines', 'files'], 'name' => 'a']);
+
+        $this->assertSame('https://api.enlivy.com/x?include=lines%2Cfiles', $url);
+        $this->assertSame(['name' => 'a'], $body);
+    }
+
+    public function testIncludeLeavesAnUploadBesideItUntouched(): void
+    {
+        $file = new \CURLFile(__FILE__);
+        [$url, $body] = $this->moveInclude('https://api.enlivy.com/x', ['include' => 'filings', 'file' => $file]);
+
+        $this->assertSame('https://api.enlivy.com/x?include=filings', $url);
+        $this->assertSame(['file' => $file], $body);
+    }
+
+    public function testAWriteWithoutAnIncludeKeepsItsUrl(): void
+    {
+        $bare = 'https://api.enlivy.com/x';
+
+        $this->assertSame([$bare, ['name' => 'a']], $this->moveInclude($bare, ['name' => 'a']));
+        $this->assertSame([$bare, ['name' => 'a']], $this->moveInclude($bare, ['include' => [], 'name' => 'a']));
+    }
+
+    /** @return array{string, array<string, mixed>} */
+    private function moveInclude(string $url, array $params): array
+    {
+        $reflection = new \ReflectionMethod(CurlClient::class, 'moveIncludeToQuery');
+
+        return $reflection->invoke(null, 'POST', $url, $params);
+    }
 }

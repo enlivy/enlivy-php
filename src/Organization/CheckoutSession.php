@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -45,6 +46,7 @@ use Enlivy\ApiResource;
  * @property string $expires_at
  * @property string|null $completed_at
  * @property string|null $expired_at
+ * @property EnlivyObject|null $metadata
  * @property string $created_at
  * @property string $updated_at
  */

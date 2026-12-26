@@ -12,4 +12,5 @@ enum DocumentTypeCodes: string
 
     case COMMERCIAL_INVOICE = '380';
     case CREDIT_NOTE = '381';
+    case INVOICE_FOR_A_RECEIPT = '751';
 }

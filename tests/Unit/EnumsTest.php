@@ -18,7 +18,7 @@ use Enlivy\Enums\Apps\ProviderAccessRefusals;
 use Enlivy\Enums\Apps\RegistrationRequestStatuses;
 use Enlivy\Enums\Apps\WidgetStatuses;
 use Enlivy\Enums\EventDelivery\DestinationType;
-use Enlivy\Enums\ExportData\Types as ExportDataTypes;
+use Enlivy\Enums\DataExport\Types as DataExportTypes;
 use Enlivy\Enums\PageLayout\Pages as PageLayoutPages;
 use Enlivy\Enums\Report\Roles as ReportRoles;
 use Enlivy\Enums\BankTransaction\States as BankTransactionStates;
@@ -50,6 +50,7 @@ use Enlivy\Enums\Payment\AttentionIssue;
 use Enlivy\Enums\Payment\PaymentProvider;
 use Enlivy\Enums\Payment\RefundStatus;
 use Enlivy\Enums\Contract\PartyIdentityRequirements;
+use Enlivy\Enums\User\IdentityDocumentKinds;
 use Enlivy\Enums\Helpdesk\ConversationWaitingOnParties;
 use Enlivy\Enums\Helpdesk\InboundEmailCategories;
 use Enlivy\Enums\Helpdesk\InboundEmailInterpretations;
@@ -68,7 +69,11 @@ use Enlivy\Enums\Task\TaskParticipantRoles;
 use Enlivy\Enums\Task\TaskStatuses;
 use Enlivy\Enums\TenantBilling\BillingCycles;
 use Enlivy\Enums\TenantBilling\MeteredDomains;
+use Enlivy\Enums\Employment\Types as EmploymentTypes;
+use Enlivy\Enums\User\EmailNotifications;
+use Enlivy\Enums\User\Kinds as UserKinds;
 use Enlivy\Enums\WebLinkKinds;
+use Enlivy\Enums\WorkingTime\AbsenceReasons;
 use PHPUnit\Framework\TestCase;
 
 final class EnumsTest extends TestCase
@@ -100,6 +105,10 @@ final class EnumsTest extends TestCase
         $this->assertSame(
             ['contact', 'identity_document', 'civil_registry'],
             PartyIdentityRequirements::values(),
+        );
+        $this->assertSame(
+            ['national_identifier', 'identity_card', 'passport'],
+            IdentityDocumentKinds::values(),
         );
         $this->assertSame(
             ['organization', 'customer', 'third_party', 'several'],
@@ -152,6 +161,7 @@ final class EnumsTest extends TestCase
                 'payment_method_required',
                 'payment_failed',
                 'paused',
+                'awaiting_payment',
                 'completed',
                 'cancelled',
             ],
@@ -192,8 +202,39 @@ final class EnumsTest extends TestCase
         $this->assertContains('website', WebLinkKinds::values());
         $this->assertContains('directory', WebLinkKinds::values());
         $this->assertContains('needs_attention', EventTrailEventType::values());
+        $this->assertContains('migrated', EventTrailEventType::values());
+        $this->assertSame(['individual', 'organization', 'agent'], UserKinds::values());
         $this->assertSame(
-            ['double_payment', 'amount_mismatch', 'checkout_not_settled', 'proforma_part_paid', 'payment_on_cancelled_proforma'],
+            [
+                'weekly_recap',
+                'task_assigned',
+                'task_completed',
+                'tasks_due_digest',
+                'proposal_viewed',
+                'proposal_accepted',
+                'proposal_rejected',
+                'proposal_expired',
+                'proposal_contract_generated',
+            ],
+            EmailNotifications::values(),
+        );
+        $this->assertSame(
+            [
+                'double_payment',
+                'amount_mismatch',
+                'checkout_not_settled',
+                'proforma_part_paid',
+                'payment_on_cancelled_proforma',
+                'subscription_active_after_migration',
+                'charged_by_provider_after_migration',
+                'migration_not_finished',
+                'provider_unavailable_after_migration',
+                'billing_cycles_skipped',
+                'billing_stopped_payment_method_required',
+                'billing_stopped_payment_failed',
+                'billing_stopped_pack_inactive',
+                'billing_stopped_no_invoice_prefix',
+            ],
             AttentionIssue::values(),
         );
         $this->assertSame(['user_role', 'project_role', 'project_member', 'person'], GranteeTypes::values());
@@ -235,7 +276,7 @@ final class EnumsTest extends TestCase
             LifecycleEvents::values(),
         );
         $this->assertSame(
-            ['dashboard', 'user_view', 'helpdesk_overview', 'prospect_overview', 'helpdesk_conversation_view', 'report_view', 'invoice_view', 'app_overview'],
+            ['dashboard', 'user_view', 'helpdesk_overview', 'prospect_overview', 'helpdesk_conversation_view', 'report_view', 'invoice_view', 'billing_schedule_view', 'app_overview'],
             PageLayoutPages::values(),
         );
     }
@@ -243,7 +284,7 @@ final class EnumsTest extends TestCase
     public function testAppsJoinTheDestinationTypesAndTheExportTypes(): void
     {
         $this->assertSame(['webhook', 'slack', 'app'], DestinationType::values());
-        $this->assertContains('app_access', ExportDataTypes::values());
+        $this->assertContains('app_access', DataExportTypes::values());
     }
 
     public function testReportRolesAndSettlementStatuses(): void
@@ -270,6 +311,18 @@ final class EnumsTest extends TestCase
     {
         $this->assertNotContains('subscription_required', BillingScheduleStatuses::values());
         $this->assertNotContains('cancelling', BillingScheduleStatuses::values());
+    }
+
+    /**
+     * Values the API renamed or stopped sending in 5.0.0.
+     */
+    public function testRenamedAndRetiredValuesStayRemoved(): void
+    {
+        $this->assertContains('day_laborer', EmploymentTypes::values());
+        $this->assertNotContains('day_labourer', EmploymentTypes::values());
+        $this->assertContains('caregiver_leave', AbsenceReasons::values());
+        $this->assertNotContains('carers_leave', AbsenceReasons::values());
+        $this->assertNotContains('receipt', MeteredDomains::values());
     }
 
     /**
@@ -321,6 +374,6 @@ final class EnumsTest extends TestCase
             $count++;
         }
 
-        $this->assertGreaterThanOrEqual(197, $count, 'Expected at least 197 mirrored enums');
+        $this->assertGreaterThanOrEqual(321, $count, 'Expected at least 321 mirrored enums');
     }
 }

@@ -15,7 +15,7 @@ class TaxFilingJurisdictionService extends AbstractService
 {
     use HasIncludes;
     use HasFilters;
-    protected const string RESOURCE = 'tax-filing-jurisdictions';
+    protected const string RESOURCE = 'tax-filings/jurisdictions';
     protected const ?string RESOURCE_CLASS = TaxFilingJurisdiction::class;
 
     public const array AVAILABLE_INCLUDES = [

@@ -28,6 +28,12 @@ class TaxClassService extends AbstractService
     public const array AVAILABLE_INCLUDES = [
         'organization',
         'tax_rates_overview',
+        'eu_consumer_rates',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'organization',
+        'tax_rates_overview',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -41,7 +47,7 @@ class TaxClassService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 

@@ -16,6 +16,9 @@ enum EventType: string
     case DELETED = 'deleted';
     case RESTORED = 'restored';
     case FINALIZED = 'finalized';
+    case MIGRATED = 'migrated';
+    case REVERSED = 'reversed';
+    case UNPOSTED = 'unposted';
     case ATTESTED = 'attested';
     case CHARGED = 'charged';
     case CHARGE_FAILED = 'charge_failed';
@@ -32,4 +35,10 @@ enum EventType: string
     case JURISDICTION_CHANGED = 'jurisdiction_changed';
     case AGREEMENT_CHANGED = 'agreement_changed';
     case NEEDS_ATTENTION = 'needs_attention';
+    case CONNECTION_CHANGED = 'connection_changed';
+    case NETWORK_EXCHANGE_CHANGED = 'network_exchange_changed';
+    case REVERSAL_CHANGED = 'reversal_changed';
+    case REPLACED = 'replaced';
+    case FILE_CHANGED = 'file_changed';
+    case IDENTITY_DOCUMENT_CHANGED = 'identity_document_changed';
 }

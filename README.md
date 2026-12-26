@@ -92,6 +92,7 @@ Detailed guides with code examples for every feature:
 | [OAuth Server](docs/oauth.md) | OAuth 2.0 server for third-party app integrations |
 | [Includes (Eager Loading)](docs/includes.md) | Load related resources in a single request |
 | [Filters](docs/filters.md) | Search, sort, paginate, and filter list endpoints |
+| [Enums](docs/enums.md) | Every fixed set of values the API takes and answers |
 | [Errors](docs/errors.md) | Exceptions by status, refusal codes and their facts, the two kinds of 409 |
 | [Sandboxes](docs/sandboxes.md) | Mirror an organization to test against, with outbound calls blocked |
 
@@ -105,7 +106,7 @@ Detailed guides with code examples for every feature:
 | [Checkout Sessions](docs/organization/checkout-sessions.md) | Open a checkout for a customer from your server, paid by card or transfer, ending as a billing schedule |
 | [Proposals](docs/organization/proposals.md) | Send proposals to prospects and customers |
 | [Products](docs/organization/products.md) | Product and service catalog |
-| [Taxes](docs/organization/taxes.md) | Tax classes and rates, plus the compliance engine: registrations, the tax-event subledger, and filing periods |
+| [Taxes](docs/organization/taxes.md) | Tax classes and rates, registrations, the tax-event subledger, filing periods, return files and their checks |
 
 ### CRM & Sales
 
@@ -113,10 +114,12 @@ Detailed guides with code examples for every feature:
 |-------|-------------|
 | [Prospects](docs/organization/prospects.md) | Sales pipeline, lead tracking, and CRM |
 | [Organization Users](docs/organization/users.md) | Customers, employees, and roles |
+| [Tenant Billing](docs/organization/tenant-billing.md) | Your own Enlivy plan: packs, add-ons, trials and invoices |
 | [Blocked Identifiers](docs/organization/blocked-identifiers.md) | Keep an email, domain, or phone number out of your organization |
 | [Projects](docs/organization/projects.md) | Projects and team members |
 | [Portal Access](docs/organization/portal-access.md) | Project roles, access grants and resource bundles for the customer portal |
 | [Tasks](docs/organization/tasks.md) | Tasks on a board of typed stages, with assignees, links, comments, and a feed |
+| [Engagement](docs/organization/engagement.md) | Marketing lists, one-off emails, sequences and opt-outs |
 
 ### Support
 
@@ -143,6 +146,14 @@ Detailed guides with code examples for every feature:
 |-------|-------------|
 | [Bank Accounts](docs/organization/bank-accounts.md) | Bank accounts, transactions, and reconciliation |
 
+### Accounting & Assets
+
+| Guide | Description |
+|-------|-------------|
+| [Accounting](docs/organization/accounting.md) | The books: fiscal years, entries, months prepared and closed, opening balances, statements and kept books |
+| [Assets](docs/organization/assets.md) | Things kept, used or sold, the papers that move them, and counts |
+| [Cash Registers](docs/organization/cash-registers.md) | A shop's registers and their Z reports |
+
 ### Content & Reports
 
 | Guide | Description |
@@ -159,7 +170,8 @@ Detailed guides with code examples for every feature:
 | [Apps](docs/organization/apps.md) | Install your own App in an organization, or ask one to; what an installed App leaves behind |
 | [Developer Apps](docs/developer-apps.md) | Register, revise and publish your own App, its OAuth clients and secrets, and the drafts an agent makes |
 | [Event Destinations](docs/organization/event-destinations.md) | Real-time event delivery (webhooks, Slack) and signature verification |
-| [Event Trails](docs/organization/event-trails.md) | Read-only audit history for invoices, receipts, billing schedules, users, and tasks |
+| [Event Trails](docs/organization/event-trails.md) | Read-only audit history of invoices, receipts, billing schedules, users, tasks, the books, and more |
+| [Message Deliveries](docs/organization/message-deliveries.md) | What the provider reported for each email and text, and suppressed addresses |
 | [Customer Portal](docs/organization/customer-portal.md) | Client-facing portal for invoices, contracts, and proposals |
 | [Integrations](docs/integrations.md) | Stripe, ANAF, and other third-party services |
 | [AI Agents](docs/ai-agents.md) | AI-powered automation |
@@ -263,6 +275,10 @@ $invoiceSpec = $client->discovery->resource('organization_invoices');
 $appsIndex = $client->discovery->apps();
 $manifest = $client->discovery->appsSection('manifest');
 $sealed = $client->discovery->appsSchema('sealed_secret');
+
+// An area explained the same way: accounting, assets, cash-registers, invoices
+$books = $client->discovery->topic('accounting');
+$month = $client->discovery->topicSection('accounting', 'month');
 ```
 
 ## Key Concepts

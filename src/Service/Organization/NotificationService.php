@@ -23,6 +23,7 @@ class NotificationService extends AbstractService
         'sent_to_organization_user',
         'sent_by_user',
         'subjects',
+        'message_deliveries',
     ];
 
     public const array AVAILABLE_FILTERS = [];

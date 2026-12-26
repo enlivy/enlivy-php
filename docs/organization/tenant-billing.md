@@ -57,8 +57,7 @@ $preview = $client->tenantBilling->preview($change);
 $result  = $client->tenantBilling->apply($change);
 ```
 
-The `tasks` pack is retired as of 3.3.0 — tasks are free for every organization — so neither a
-change nor a trial toggle accepts it any more.
+Tasks are free for every organization: neither a change nor a trial toggle accepts the `tasks` pack.
 
 ## Trial
 
@@ -100,6 +99,9 @@ $invoice  = $client->tenantBillingInvoices->retrieve('org_inv_xxx', [
 $pdf = $client->tenantBillingInvoices->download('org_inv_xxx');
 file_put_contents('enlivy-subscription-invoice.pdf', $pdf);
 ```
+
+Available includes: `receiver_user`, `receiver_user_address`, `line_items`, `receipts`, `party_locales`,
+`taxes`, `charge_logs`, `latest_charge_log`, `reversal_invoices`, `parent_invoice`.
 
 ### Retrying a failed charge
 

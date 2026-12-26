@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
  * @property string $object
  * @property string $organization_id
- * @property string $organization_invoice_id
+ * @property string|null $organization_invoice_id
  * @property string $institution_id
  * @property string|null $institution_exchange_id
  * @property string|null $institution_exchange_message_id
@@ -21,6 +22,15 @@ use Enlivy\ApiResource;
  * @property string $direction
  * @property string $status
  * @property array|null $response_json
+ * @property string $kind
+ * @property string|null $responds_to_exchange_id
+ * @property string|null $response
+ * @property string|null $response_reason
+ * @property string|null $response_note
+ * @property string|null $resolution
+ * @property string|null $resolved_at
+ * @property string|null $rejection_reason
+ * @property EnlivyObject|null $recording_suggestions
  * @property string $created_at
  * @property string $updated_at
  * @property string|null $deleted_at

@@ -45,6 +45,7 @@ use Enlivy\Service\ClientPortal\PortalServiceFactory;
  * @property Service\ClientPortal\ProspectActivityService $prospectActivities
  * @property Service\ClientPortal\ProjectMemberService $projectMembers
  * @property Service\ClientPortal\WorkingTimeDayService $workingTimeDays
+ * @property Service\ClientPortal\EngagementService $engagement
  * @property Service\ClientPortal\SessionService $session
  */
 class EnlivyPortalClient implements EnlivyClientInterface

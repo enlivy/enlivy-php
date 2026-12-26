@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -33,6 +34,7 @@ use Enlivy\ApiResource;
  * @property string|null $paid_at
  * @property string|null $deleted_by_user_id
  * @property string|null $deleted_at
+ * @property EnlivyObject|null $books
  * @property string $created_at
  * @property string $updated_at
  */

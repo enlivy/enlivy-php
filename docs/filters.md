@@ -154,6 +154,11 @@ $invoices = $client->invoices->list([
 | `due_at_from`, `due_at_to` | datetime |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
+| `status_group` | `issued`, `unpaid`, `settled` |
+| `issued_within_last_days` | integer |
+| `paid_within_last_days` | integer |
+| `tax_total_source` | `determined`, `stated` |
+| `total_from`, `total_to` | numeric |
 
 **`receipts`**
 
@@ -167,19 +172,27 @@ $invoices = $client->invoices->list([
 | `due_at_from`, `due_at_to` | datetime |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
+| `bank_account_id` | string |
+| `currency` | string |
+| `has_receiver_user` | bool |
+| `has_sender_user` | bool |
+| `organization_receiver_user_id` | string |
+| `organization_sender_user_id` | string |
+| `organization_user_id` | string |
+| `total` | numeric |
 
 **`invoicePrefixes`**
 
 | Filter | Type |
 |--------|------|
-| `type` | `standard`, `reversal`, `proforma` |
+| `type` | `standard`, `reversal`, `proforma`, `advance` |
 
 **`invoiceNotificationLogs`**
 
 | Filter | Type |
 |--------|------|
 | `organization_invoice_id` | string |
-| `types` | `network_exchange_auto_push`, `email`, `email_auto_send`, `email_reminder_upcoming`, `email_reminder_overdue` (comma-separated or array) |
+| `types` | `network_exchange_auto_push`, `email`, `email_auto_send`, `email_reminder_upcoming`, `email_reminder_overdue`, `sms_reminder_upcoming`, `sms_reminder_overdue` (comma-separated or array) |
 | `created_at_from`, `created_at_to` | datetime |
 
 **`invoiceScheduledReminders`**
@@ -198,6 +211,11 @@ $invoices = $client->invoices->list([
 | `invoice_state` | `any`, `attached`, `unattached` |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
+| `organization_user_id` | string |
+| `status` | string |
+| `kind` | `document`, `response` |
+| `response` | `objected` |
+| `resolution` | `open`, `corrected`, `resolved` |
 
 ### CRM
 
@@ -265,10 +283,12 @@ $invoices = $client->invoices->list([
 |--------|------|
 | `state` | `backlog`, `completed`, `unbalanced`, `trashed` |
 | `direction` | `inbound`, `outbound` |
-| `connection_entity_type` | `invoice`, `receipt`, `bank_transaction`, `user`, `payslip` |
+| `connection_entity_type` | `invoice`, `receipt`, `bank_transaction`, `user`, `payslip`, `tax_filing_period`, `cash_register_z_report` |
 | `connection_entity_id` | string |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
+| `bank_account_id` | string |
+| `organization_bank_transaction_cost_type_id` | string |
 
 ### Billing & Packages
 
@@ -276,7 +296,7 @@ $invoices = $client->invoices->list([
 
 | Filter | Type |
 |--------|------|
-| `status` | `pending`, `active`, `payment_method_required`, `payment_failed`, `paused`, `completed`, `cancelled` |
+| `status` | `pending`, `active`, `payment_method_required`, `payment_failed`, `paused`, `awaiting_payment`, `completed`, `cancelled` |
 | `status_not` | any `status` value, excluded |
 | `name` | string |
 | `direction` | `inbound`, `outbound` |
@@ -291,6 +311,13 @@ $invoices = $client->invoices->list([
 | `ends_at_from`, `ends_at_to` | datetime |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
+| `status_group` | `ongoing`, `payment_issue`, `ended` |
+| `frequency` | string |
+| `organization_billing_package_id` | string |
+| `organization_billing_package_subscription_term_id` | string |
+| `product_ids` | string[] (any line on one of these products) |
+| `ends_within_last_days` | integer |
+| `cancelled_within_last_days` | integer |
 
 **`billingPackages`**
 
@@ -312,6 +339,11 @@ $invoices = $client->invoices->list([
 | `organization_billing_package_id` | string |
 | `organization_prospect_id` | string |
 | `organization_receiver_user_id` | string |
+| `status_group` | `open`, `won`, `lost` |
+| `sent_at_from`, `sent_at_to` | datetime |
+| `sent_within_last_days` | integer |
+| `accepted_at_from`, `accepted_at_to` | datetime |
+| `accepted_within_last_days` | integer |
 
 **`proposalNotificationLogs`**
 
@@ -349,7 +381,7 @@ $invoices = $client->invoices->list([
 | Filter | Type |
 |--------|------|
 | `organization_user_id` | string |
-| `type` | `permanent`, `fixed_term`, `part_time`, `day_labourer`, `copyright`, `contractor`, `internship` |
+| `type` | `permanent`, `fixed_term`, `part_time`, `day_laborer`, `copyright`, `contractor`, `internship` |
 | `active_on` | date (`Y-m-d`) — employments whose term covers that day |
 
 **`workingTimeTerms`**
@@ -441,6 +473,7 @@ $invoices = $client->invoices->list([
 | `assignee_organization_user_id`, `participant_organization_user_id`, `created_by_organization_user_id` | string |
 | `organization_invoice_id`, `organization_prospect_id`, `related_organization_task_id` | string |
 | `due_at_from`, `due_at_to`, `completed_at_from` | datetime |
+| `organization_file_id` | string |
 
 `order_by=board` sorts a list the way the board does, for paging one column.
 
@@ -474,7 +507,9 @@ organization-wide attachments.
 | `can_be_payrolled` | bool |
 | `can_use_backoffice` | bool |
 | `email` | string |
+| `kind` | `individual`, `organization`, `agent` |
 | `organization_user_role_id` | string |
+| `parent_organization_user_id` | string (the contacts right under it) |
 | `status` | string (with `q`) |
 | `created_at_from`, `created_at_to`, `updated_at_from`, `updated_at_to` | datetime (with `q`) |
 
@@ -554,13 +589,243 @@ following.
 | `payment_type` | `payment`, `refund`, `advance`, `penalty`, `interest` |
 | `payment_date_from`, `payment_date_to` | date |
 
-### Data Export
-
-**`exportData`**
+**`taxReturnFiles`**
 
 | Filter | Type |
 |--------|------|
-| `type` | `full`, `accounting_saga` |
+| `organization_tax_filing_period_id` | string |
+| `return_key` | string |
+| `country_code` | string |
+| `source` | `written`, `uploaded` |
+
+**`taxReturnCorrections`**
+
+| Filter | Type |
+|--------|------|
+| `organization_tax_return_file_id` | string |
+| `status` | `proposed`, `approved`, `dismissed`, `declared` |
+| `source` | `detected`, `stated` |
+
+### Accounting
+
+**`accountants`**
+
+| Filter | Type |
+|--------|------|
+| `user_id` | string |
+
+**`accountingAccounts`**
+
+| Filter | Type |
+|--------|------|
+| `code` | string |
+| `code_starts_with` | string |
+| `name` | string |
+| `kind` | `asset`, `liability`, `equity`, `income`, `expense`, `asset_or_liability`, `off_balance` |
+| `control_of` | `customers`, `suppliers`, `vat`, `bank` |
+| `is_postable` | bool |
+| `parent_organization_accounting_account_id` | string |
+
+**`accountingAssets`**
+
+| Filter | Type |
+|--------|------|
+| `kind` | `fixed_asset`, `low_value_item`, `goods_for_resale` |
+| `class_code` | string |
+| `disposed` | bool |
+| `on` | date |
+
+**`accountingBookFiles`**
+
+| Filter | Type |
+|--------|------|
+| `book_document_kind` | `Accounting\BookDocumentKinds` |
+| `format` | `pdf`, `csv` |
+| `status` | `pending`, `cooldown`, `progressing`, `completed`, `error` |
+| `retention` | `temporary`, `kept` |
+| `origin` | `rendered`, `uploaded` |
+| `is_standing` | bool |
+
+**`accountingEntries`**
+
+| Filter | Type |
+|--------|------|
+| `status` | `proposed`, `posted` |
+| `origin` | `manual`, `rule`, `run` |
+| `closing_kind` | `Accounting\ClosingKinds` |
+| `document_number` | string |
+| `organization_accounting_journal_id` | string |
+| `organization_accounting_period_id` | string |
+| `organization_accounting_account_id` | string |
+| `entry_date_from`, `entry_date_to` | date |
+
+**`accountingFiscalYears`**
+
+| Filter | Type |
+|--------|------|
+| `bookkeeping_method` | `double_entry`, `single_entry` |
+| `chart` | string |
+
+**`accountingJournals`**
+
+| Filter | Type |
+|--------|------|
+| `kind` | `sales`, `purchases`, `bank`, `cash`, `payroll`, `general`, `opening`, `closing` |
+
+**`accountingPeriods`**
+
+| Filter | Type |
+|--------|------|
+| `status` | `open`, `closed` |
+| `organization_accounting_fiscal_year_id` | string |
+
+**`accountingPostingRules`**
+
+| Filter | Type |
+|--------|------|
+| `subject_type` | `bank_account`, `bank_transaction_cost_type`, `user` |
+| `role` | `Accounting\PostingRoles` |
+
+**`accountingProfitTaxAdjustments`**
+
+| Filter | Type |
+|--------|------|
+| `organization_accounting_fiscal_year_id` | string |
+| `kind` | string |
+| `status` | `proposed`, `approved`, `dismissed` |
+| `organization_accounting_account_id` | string |
+| `adjusted_on_from`, `adjusted_on_to` | date |
+
+**`accountingProfitTaxCarryforwards`**
+
+| Filter | Type |
+|--------|------|
+| `kind` | string |
+
+**`accountingSpreads`**
+
+| Filter | Type |
+|--------|------|
+| `kind` | `depreciation`, `prepaid_expense`, `deferred_income` |
+| `organization_accounting_entry_line_id` | string |
+
+### Assets & Cash Registers
+
+**`assets`**
+
+| Filter | Type |
+|--------|------|
+| `organization_asset_place_id` | string |
+| `organization_user_id` | string |
+| `organization_asset_type_id` | string |
+| `category` | `Asset\AssetCategories` |
+| `purpose` | `own_use`, `rental`, `investment`, `sale` |
+| `on` | date |
+| `organization_invoice_id` | string |
+| `has_inventory_number` | bool |
+| `has_holder` | bool |
+| `disposed` | bool |
+
+**`assetCounts`**
+
+| Filter | Type |
+|--------|------|
+| `counted_on_from`, `counted_on_to` | date |
+| `organization_asset_place_id` | string |
+| `holder_organization_user_id` | string |
+| `approved` | bool |
+
+**`assetMovements`**
+
+| Filter | Type |
+|--------|------|
+| `moved_on_from`, `moved_on_to` | date |
+| `kind` | `acquisition`, `transfer`, `handover`, `return`, `disposal` |
+| `disposal_kind` | `sold`, `scrapped`, `lost`, `stolen`, `donated`, `consumed`, `returned_to_owner`, `returned_to_supplier` |
+| `organization_asset_id` | string |
+| `organization_asset_place_id` | string |
+| `organization_user_id` | string |
+
+**`assetPlaces`**
+
+| Filter | Type |
+|--------|------|
+| `parent_organization_asset_place_id` | string |
+| `responsible_organization_user_id` | string |
+
+**`assetTypes`**
+
+| Filter | Type |
+|--------|------|
+| `category` | `Asset\AssetCategories` |
+| `organization_product_id` | string |
+
+**`cashRegisters`**
+
+| Filter | Type |
+|--------|------|
+| `organization_bank_account_id` | string |
+| `organization_asset_place_id` | string |
+
+**`cashRegisterZReports`**
+
+| Filter | Type |
+|--------|------|
+| `organization_cash_register_id` | string |
+| `issued_at_from`, `issued_at_to` | datetime |
+
+### Engagement & Message Delivery
+
+**`engagementEmails`**
+
+| Filter | Type |
+|--------|------|
+| `kind` | `one_off`, `evergreen` |
+| `status` | `draft`, `scheduled`, `sending`, `sent`, `cancelled`, `live`, `paused` |
+
+**`engagementSequences`**
+
+| Filter | Type |
+|--------|------|
+| `status` | `paused`, `live` |
+| `organization_engagement_list_id` | string |
+
+**`engagementOptOuts`**
+
+| Filter | Type |
+|--------|------|
+| `email` | string |
+| `organization_user_id` | string |
+| `organization_prospect_id` | string |
+
+**`messageDeliveries`**
+
+| Filter | Type |
+|--------|------|
+| `channel` | `email`, `sms` |
+| `purpose` | `Organization\NotificationEventTypes` |
+| `status` | `MessageDelivery\MessageDeliveryStatuses` |
+| `subject_type` | string |
+| `subject_id` | string |
+| `notification_log_type` | `notification`, `invoice`, `proposal`, `report`, `contract_signature` |
+| `notification_log_id` | string |
+| `dispatch_id` | string |
+| `organization_api_credential_id` | string |
+
+**`messageSuppressions`**
+
+| Filter | Type |
+|--------|------|
+| `channel` | `email`, `sms` |
+| `recipient` | string |
+
+### Data Export
+
+**`dataExports`**
+
+| Filter | Type |
+|--------|------|
+| `type` | `full`, `accounting_saga`, `working_time_timesheet`, `payroll_handoff`, `app_access` |
 
 ### Blocked Identifiers
 
@@ -606,7 +871,7 @@ reply deadline, then the longest wait.
 
 The following services accept only global filters (q, q_in, ids, page, limit, order_by, order, deleted, tag_ids):
 
-`aiAgents`, `apiCredentials`, `bankAccounts`, `contractPrefixes`, `emailPreviews`, `eventDestinations`, `files`, `notifications`, `receiptPrefixes`, `reportSchemaFields`, `serviceIntegration`, `stripeWebhookCallbacks`, `tags`, `taxFilingJurisdictions`, `taxTypes`, `tenantBillingInvoices`
+`aiAgents`, `apiCredentials`, `bankAccounts`, `contractPrefixes`, `emailPreviews`, `engagementLists`, `eventDestinations`, `files`, `notifications`, `receiptPrefixes`, `reportSchemaFields`, `serviceIntegration`, `stripeWebhookCallbacks`, `tags`, `taxFilingJurisdictions`, `taxTypes`, `tenantBillingInvoices`
 
 **`tenantBillingPaymentMethods`**: `payment_provider`, `type`, `origin`, `status`, `is_default`.
 

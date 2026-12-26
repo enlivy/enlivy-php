@@ -448,7 +448,8 @@ $client->billingPackages->update('org_bp_xxx', [
 Every source fills the same way: a base identity is resolved, then any detail stated on the row wins
 over it. So `stated` is simply the case where the source contributes nothing, and any party may
 override individual fields (`first_name`, `organization_name`, `contact_email_address`, the
-`address_*` block, and the country's identity fields).
+`address_*` block, and a person's `identity_documents`, stated as on a contract party: see
+[Identity documents on a party](contracts.md#identity-documents-on-a-party)).
 
 A party row may also declare `identity_requirement` — how completely that party must be described
 before a document generated from the template can be issued (`contact`, `identity_document` or
@@ -643,8 +644,87 @@ The field is writable on both `create()` and `update()`, and reads back on the s
 > **Package fields are not accepted on `create()`.** The standard create endpoint composes
 > explicit `phases`/`payments` only; `organization_billing_package_id`,
 > `organization_billing_package_subscription_term_id`, `selected_group_items` and `start_at`
-> are rejected there. Use `fromBillingPackage()`. (Earlier SDK versions accepted a package on
-> `create()` — see the [2.3.0 upgrade notes](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md#upgrading-to-230).)
+> are rejected there. Use `fromBillingPackage()`.
+
+### Pausing, Resuming and Cancelling
+
+```php
+<?php
+
+$client->billingSchedules->pause('org_bs_xxx');
+$client->billingSchedules->resume('org_bs_xxx');
+
+// Ends with the paid period: the schedule stays active until cancel_effective_at.
+// One still awaiting its first payment is cancelled at once.
+$client->billingSchedules->cancel('org_bs_xxx', ['reason' => 'No longer needed']);
+```
+
+A schedule imported from a payment provider (`management_type` `stripe_hosted`) is charged by that
+provider, so all three answer `409` `billing_schedule_managed_by_provider` with the `payment_provider`
+in the facts, in the portal too. Change it at the provider, or move the schedule to Enlivy first.
+`update()` refuses a changed `management_type`, and a changed `status` while a provider charges.
+
+## Moving a Schedule to Enlivy
+
+`migrate()` ends the provider's subscription with the period already paid and lets Enlivy charge the
+card you name from the next cycle on. Preview it first; the preview writes nothing, in Enlivy or at the
+provider.
+
+```php
+<?php
+
+use Enlivy\Enums\BillingSchedule\MigrationBlockers;
+use Enlivy\Exception\ApiException;
+
+$params = ['organization_user_payment_method_id' => 'org_user_pm_xxx'];
+
+$preview = $client->billingSchedules->previewMigrate('org_bs_xxx', $params);
+echo "{$preview->next_payment_total} {$preview->currency} on {$preview->next_payment_create_at}\n";
+
+if ($preview->blockers === []) {
+    try {
+        $schedule = $client->billingSchedules->migrate('org_bs_xxx', $params);
+    } catch (ApiException $e) {
+        if ($e->getRefusalCode() === 'billing_schedule_migration_refused') {
+            $blockers = array_map(MigrationBlockers::tryFrom(...), $e->getFacts()['blockers']);
+        }
+    }
+}
+```
+
+| Preview field | Meaning |
+|---------------|---------|
+| `payment_provider` | Who charges the schedule now. Null when Enlivy already does |
+| `next_payment_create_at` | When Enlivy makes its first charge: the end of the current period |
+| `next_payment_total` | What that charge would be, tax included |
+| `last_payment_total` | What was last paid on the subscription |
+| `currency` | The currency of both totals |
+| `blockers` | What stands in the way. Empty means the schedule can be migrated |
+
+| Blocker | Meaning |
+|---------|---------|
+| `not_provider_managed` | No payment provider charges the schedule through a subscription Enlivy can read |
+| `provider_not_connected` | The organization is a sandbox or is not connected to a provider |
+| `schedule_not_active` | The schedule is not active, or is set to end |
+| `subscription_not_collecting` | The provider is not charging the subscription automatically |
+| `subscription_set_to_end` | The subscription is set to end or change at the provider |
+| `period_ending_soon` | The current period ends in less than an hour |
+| `charge_day_not_kept` | It is charged on the 29th, 30th or 31st, a day not every month has |
+| `last_payment_unpaid` | The last invoice of the subscription is not paid |
+| `last_payment_not_recorded` | The last payment is not recorded in Enlivy yet; import the subscription again |
+| `payment_method_not_chargeable` | Enlivy cannot charge that payment method |
+| `phase_not_mirrored` | The schedule has no active recurring phase with the subscription's interval |
+| `price_not_fixed` | A price depends on usage or tiers, or is not a whole amount per unit |
+| `total_differs` | Enlivy would charge another amount than the provider |
+| `tax_differs` | Enlivy would charge another tax than the provider |
+| `provider_items_pending` | The provider still has items to bill or a customer balance to apply |
+| `invoice_not_issuable` | Enlivy cannot issue the next invoice |
+| `refused_by_provider` | The provider refused to end the subscription |
+
+- The payment method belongs to the schedule's customer; another customer's is a `422`.
+- A `503` means the provider did not answer: try again later. A `409` without a code means another
+  migration of the same schedule is running.
+- The schedule's event trail gets one `migrated` entry with every value before and after.
 
 ## Client Portal: Billing Packages
 

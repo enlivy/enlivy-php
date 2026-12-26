@@ -38,6 +38,23 @@ class BillingScheduleService extends AbstractService
         'deleted_by_user',
         'payments',
         'phases',
+        'organization_user_payment_method',
+        'next_payment',
+        'payments.invoice',
+        'payments.receipt',
+        'payments.payslip',
+    ];
+
+    public const array LIST_INCLUDES = [
+        'sender_user',
+        'receiver_user',
+        'contract',
+        'billing_package',
+        'subscription_term',
+        'deleted_by_user',
+        'payments',
+        'phases',
+        'organization_user_payment_method',
     ];
 
     public const array AVAILABLE_FILTERS = [
@@ -60,6 +77,13 @@ class BillingScheduleService extends AbstractService
         'updated_at_from',
         'updated_at_to',
         'name',
+        'status_group',
+        'frequency',
+        'organization_billing_package_id',
+        'organization_billing_package_subscription_term_id',
+        'product_ids',
+        'ends_within_last_days',
+        'cancelled_within_last_days',
     ];
 
     /**
@@ -67,7 +91,7 @@ class BillingScheduleService extends AbstractService
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
-        $this->validateIncludes($params);
+        $this->validateIncludes($params, self::LIST_INCLUDES);
         $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -161,5 +185,53 @@ class BillingScheduleService extends AbstractService
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/preview-reconfigure"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Move a schedule a payment provider charges over to Enlivy, which charges
+     * `organization_user_payment_method_id` from the next cycle on. Refused with `409`
+     * `billing_schedule_migration_refused` while anything stands in the way.
+     */
+    public function migrate(string $id, array $params, ?RequestOptions $opts = null): BillingSchedule
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+        /** @var BillingSchedule */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/migrate"), $params, $opts);
+    }
+
+    /**
+     * Takes the parameters of `migrate()` and writes nothing. Answers `payment_provider`,
+     * `next_payment_create_at`, `next_payment_total`, `last_payment_total`, `currency` and `blockers`,
+     * values of `Enums\BillingSchedule\MigrationBlockers`; empty when the schedule can be migrated.
+     */
+    public function previewMigrate(string $id, array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/preview-migrate"), $params, $opts, EnlivyObject::class);
+    }
+
+    public function pause(string $id, array $params = [], ?RequestOptions $opts = null): BillingSchedule
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+        /** @var BillingSchedule */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/pause"), $params, $opts);
+    }
+
+    public function resume(string $id, array $params = [], ?RequestOptions $opts = null): BillingSchedule
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+        /** @var BillingSchedule */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/resume"), $params, $opts);
+    }
+
+    /**
+     * Cancels at the end of the paid period; the schedule stays active until `cancel_effective_at`. One still
+     * `awaiting_payment` is cancelled at once.
+     */
+    public function cancel(string $id, array $params = [], ?RequestOptions $opts = null): BillingSchedule
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+        /** @var BillingSchedule */
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/cancel"), $params, $opts);
     }
 }

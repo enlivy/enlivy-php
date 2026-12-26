@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Enlivy\Service\ClientPortal;
 
+use Enlivy\Collection;
 use Enlivy\EnlivyObject;
+use Enlivy\Organization\UserIdentityDocument;
 use Enlivy\Util\RequestOptions;
 
 class ProfileService extends AbstractPortalService
@@ -28,6 +30,28 @@ class ProfileService extends AbstractPortalService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         return $this->request('GET', $this->portalPath($orgId, 'profile/billing-readiness'), $params, $opts);
+    }
+
+    /**
+     * @return Collection<UserIdentityDocument>
+     */
+    public function identityDocuments(array $params = [], ?RequestOptions $opts = null): Collection
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var Collection<UserIdentityDocument> */
+        return $this->requestCollection('GET', $this->portalPath($orgId, 'profile/identity-documents'), $params, $opts, UserIdentityDocument::class);
+    }
+
+    /**
+     * A correction is a new document; the portal neither edits nor removes one.
+     */
+    public function createIdentityDocument(array $params, ?RequestOptions $opts = null): UserIdentityDocument
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        /** @var UserIdentityDocument */
+        return $this->request('POST', $this->portalPath($orgId, 'profile/identity-documents'), $params, $opts, UserIdentityDocument::class);
     }
 
     /**

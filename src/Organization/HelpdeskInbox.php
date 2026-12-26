@@ -13,13 +13,10 @@ use Enlivy\ApiResource;
  * @property string|null $owner_organization_helpdesk_teammate_id
  * @property string|null $default_organization_helpdesk_teammate_id
  * @property string|null $organization_api_credential_id
- * @property string|null $branding_logo_organization_file_id
- * @property string|null $branding_icon_organization_file_id
  * @property string $name
  * @property string $number_prefix
  * @property int $conversation_current_number
  * @property string|null $display_name
- * @property string|null $branding_name
  * @property bool $is_personal
  * @property int|null $pending_conversations_count
  * @property int|null $open_conversations_count

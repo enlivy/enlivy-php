@@ -18,6 +18,6 @@ enum AbsenceReasons: string
     case MATERNITY_LEAVE = 'maternity_leave';
     case PATERNITY_LEAVE = 'paternity_leave';
     case PARENTAL_LEAVE = 'parental_leave';
-    case CARERS_LEAVE = 'carers_leave';
+    case CAREGIVER_LEAVE = 'caregiver_leave';
     case UNEXCUSED_ABSENCE = 'unexcused_absence';
 }

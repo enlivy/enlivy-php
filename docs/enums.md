@@ -68,13 +68,13 @@ set. A selection relevant to recently added features:
 | `Apps\WidgetStatuses` | `ready`, `disconnected`, `suspended`, `unavailable` |
 | `Apps\LifecycleEvents` | `app.installed`, `app.upgraded`, `app.permissions_changed`, `app.suspended`, `app.resumed`, `app.removed`, `app.switched_off`, `app.switched_on`, `connection.revoked` |
 | `Apps\ProviderAccessRefusals` | `connection_disconnected`, `connection_revoked`, `installation_suspended`, `installation_removed`, `app_unavailable`, `permission_missing`, `forbidden` |
-| `PageLayout\Pages` | `dashboard`, `user_view`, `helpdesk_overview`, `prospect_overview`, `helpdesk_conversation_view`, `report_view`, `invoice_view`, `app_overview` |
+| `PageLayout\Pages` | `dashboard`, `user_view`, `helpdesk_overview`, `prospect_overview`, `helpdesk_conversation_view`, `report_view`, `invoice_view`, `billing_schedule_view`, `app_overview` |
 | `Report\Roles` | `author`, `recipient` |
 | `Analytics\SettlementStatuses` | `pending`, `paid`, `overdue`, `scheduled` (the frontend payload's `analytics.settlement_statuses`; `Analytics\StandardStatuses` is the same set and deprecated) |
 | `EventTrail\EventType` | event-trail subject change types |
 | `EventTrail\Origin` | `back_office`, `client_portal`, `cron`, `webhook`, `system` |
 | `Organization\ButtonStyles` | `primary`, `secondary`, `outline` |
-| `Prospect\StageTypes` | pipeline stage kinds (renamed from `Prospect\StatusTypes` in 3.1.0) |
+| `Prospect\StageTypes` | pipeline stage kinds |
 | `Prospect\DuplicateConfidence` | `high`, `medium`, `low` |
 | `Prospect\DuplicateSignals` | `linked_organization_user`, `email`, `phone_number`, `name` |
 | `Prospect\MergeBlockers` | `conflicting_linked_user`, `different_project`, `conflicting_outcome` |
@@ -125,15 +125,18 @@ set. A selection relevant to recently added features:
 | `BillingPackage\SubscriptionTermStatuses` | `active`, `archived` |
 | `BillingPackage\ProrationPolicy` | `none`, `prorate_immediately`, `prorate_next_invoice` |
 | `BillingSchedule\PhaseFrequency` | `weekly`, `biweekly`, `monthly`, `every_3_months`, `every_6_months`, `yearly` |
-| `BillingSchedule\Statuses` | `pending`, `active`, `payment_method_required`, `payment_failed`, `paused`, `completed`, `cancelled` |
+| `BillingSchedule\Statuses` | `pending`, `active`, `payment_method_required`, `payment_failed`, `paused`, `awaiting_payment`, `completed`, `cancelled` |
+| `BillingSchedule\MigrationBlockers` | what keeps a schedule from moving to Enlivy, see [Moving a Schedule to Enlivy](organization/billing-packages.md#moving-a-schedule-to-enlivy) |
 | `BillingSchedule\InvoiceIssueTrigger` | `on_generation`, `on_payment` |
 | `Payment\RefundStatus` | `succeeded`, `failed`, `pending` |
-| `Payment\AttentionIssue` | the `issue` in a `needs_attention` event-trail entry's metadata: `double_payment`, `amount_mismatch`, `checkout_not_settled`, `proforma_part_paid`, `payment_on_cancelled_proforma` |
+| `Payment\AttentionIssue` | the `issue` in a `needs_attention` event-trail entry's metadata: `double_payment`, `amount_mismatch`, `checkout_not_settled`, `proforma_part_paid`, `payment_on_cancelled_proforma`, `subscription_active_after_migration`, `charged_by_provider_after_migration`, `migration_not_finished`, `provider_unavailable_after_migration`, `billing_cycles_skipped`, `billing_stopped_payment_method_required`, `billing_stopped_payment_failed`, `billing_stopped_pack_inactive`, `billing_stopped_no_invoice_prefix` |
 | `BillingPackage\ContractSectionContentSources` | `standard`, `reusable_content`, `purchase_items`, `purchase_terms`, `purchase_summary`, `product_list`, `purchased_product_list` |
 | `CurrencyExchangeRateProviders` | `ecb`, `bnr`, `nbp`, `cnb`, `mnb`, `riksbank`, `dn` |
-| `ExportData\Types` | `full`, `accounting_saga`, `working_time_timesheet`, `payroll_handoff`, `app_access` |
-| `NetworkExchange\DocumentTypeCodes` | `380` (commercial invoice), `381` (credit note) |
-| `Invoice\NotificationLogTypes` | `network_exchange_auto_push`, `email`, `email_auto_send`, `email_reminder_upcoming`, `email_reminder_overdue` |
+| `DataExport\Types` | `full`, `accounting_saga`, `working_time_timesheet`, `payroll_handoff`, `app_access` |
+| `DataExport\Statuses` | `pending`, `cooldown`, `progressing`, `completed`, `error` |
+| `DataExport\Steps` | a full export's `progress.step`: `waiting`, `reading`, `zipping`, `completed`, `stopped` |
+| `NetworkExchange\DocumentTypeCodes` | `380` (commercial invoice), `381` (credit note), `751` (invoice for a receipt) |
+| `Invoice\NotificationLogTypes` | `network_exchange_auto_push`, `email`, `email_auto_send`, `email_reminder_upcoming`, `email_reminder_overdue`, `sms_reminder_upcoming`, `sms_reminder_overdue` |
 | `Organization\SettingGroups` | `invoicing`, `invoice_payment_reminder`, `taxes`, `receipts`, `banking`, `contracts`, `sales`, `users`, `blocked_identifiers`, `email`, `stripe_connect`, `network_exchange`, `network_exchange_auto_push`, `ai`, `personalization` |
 | `Organization\Environments` | `live`, `sandbox` |
 | `Import\StopReasons` | `usage_limit`, `ai_limit`, `consecutive_failures`, `file_unreadable` |
@@ -149,30 +152,37 @@ set. A selection relevant to recently added features:
 | `BillingPackage\ContractPartySources` | `sender`, `receiver`, `assigned`, `stated` |
 | `BillingPackage\ExchangeRateGuarantees` | `invoice`, `acceptance` |
 | `Contract\PartyIdentityRequirements` | `contact`, `identity_document`, `civil_registry` |
+| `User\IdentityDocumentKinds` | `national_identifier`, `identity_card`, `passport` |
+| `User\Kinds` | what a contact is: `individual`, `organization`, `agent` |
+| `User\EmailNotifications` | the emails a person may turn off: `weekly_recap`, `task_assigned`, `task_completed`, `tasks_due_digest`, `proposal_viewed`, `proposal_accepted`, `proposal_rejected`, `proposal_expired`, `proposal_contract_generated` |
 | `Proposal\Stages` | `drafting`, `awaiting_acceptance`, `awaiting_contract`, `awaiting_signature`, `awaiting_payment`, `closed`, `rejected`, `expired` |
 | `Proposal\StageActors` | `organization`, `customer`, `third_party`, `several` |
 | `Proposal\NotificationLogTypes` | `email`, `email_seller_viewed`, `email_seller_accepted`, `email_seller_rejected`, `email_seller_expired`, `email_seller_contract_generated` |
+| `BillingSchedule\EmailNotifications` | `payment_upcoming`, `invoice`, `invoice_payment_reminder`, `billing_schedule_started`, `billing_schedule_payment_failed`, `billing_schedule_cancelled`, `invoice_payment_received` |
+| `BillingSchedule\RenewalPolicy` | `on_cycle_date`, `from_payment_date` |
+| `BillingSchedule\StatusGroups` | `ongoing`, `payment_issue`, `ended` |
+| `Invoice\StatusGroups` | `issued`, `unpaid`, `settled` |
+| `NetworkExchange\Kinds` | `document`, `response` |
+| `NetworkExchange\Networks` | `anaf` |
+| `NetworkExchange\Resolutions` | `corrected`, `resolved` |
+| `NetworkExchange\ResponseReasons` | `not_recognized`, `references`, `legal_details`, `prices`, `quantity`, `items`, `delivery`, `payment_terms`, `other` |
+| `NetworkExchange\Responses` | `objected` |
+| `Organization\NotificationEventTypes` | `weekly_recap`, `network_exchange_sync`, `peppol_institution_access_blocked`, `network_exchange_objected`, `custom_portal_authentication`, `client_portal_sign_in`, … (48) |
+| `Proposal\StatusGroups` | `open`, `won`, `lost` |
+| `Receipt\Types` | `standard`, `payment_confirmation` |
+| `TenantBilling\PackCoverageLevels` | `supported`, `partial`, `planned`, `unsupported` |
 
 > `Task\TaskStatuses` is both a task's `status` and a task stage's `stage_type`: a
 > task takes the type of the stage it sits on. The first three are open. Only
 > `no_longer_needed` and `duplicate` may be sent to `tasks->cancel()`;
 > `parent_cancelled` is written when a parent's cancellation carries a subtask with
-> it. `Organization\EntityManifest` renamed `task_status` to `task_stage` in 3.3.0.
+> it.
 
 > `Helpdesk\InboundEmailCategories` groups the interpretations into what a person
 > needs to know — whether mail was held, became a ticket, or why it is not work.
 > A category is read off the interpretation, so the two never disagree: filter on
 > `category` for the coarse view or `interpretation` for a single verdict
 > (`unclassified` is mail with no interpretation).
-
-> `Project\MemberRoles` and `ReportSchema\Types` are gone: a project member carries an
-> `organization_project_role_id` (see [Portal Access](organization/portal-access.md)), and a report
-> schema a `kind`. `TenantBilling\MeteredDomains::REPORT_SCHEMA` is what the Reports pack caps now;
-> `REPORT_SUBMISSION` stays so older usage rows still read.
-
-> `TenantBilling\FeaturePacks::TASKS` is retired as of 3.3.0: tasks are free, and
-> the pack can no longer be purchased or cancelled. The case stays, like the two
-> retired report packs, so older rows still read.
 
 > `BlockedIdentifier\Sources::ALL` is a filter directive on the list endpoint,
 > not a value a stored row carries — a row is always `organization` or `platform`.
@@ -181,17 +191,14 @@ set. A selection relevant to recently added features:
 > stopped short of the end of its file. Only `file_unreadable` cannot be resumed;
 > read `summary_json.is_resumable` rather than testing the reason yourself.
 
-> `Proposal\PaymentMethodKind` cases are now `BANK_TRANSFER` (`bank_transfer`)
-> and `CARD` (`card`).
+> Kept so older rows still read: `TenantBilling\FeaturePacks::TASKS` and the retired report packs, none of
+> which can be bought, and `TenantBilling\MeteredDomains::REPORT_SUBMISSION`.
 
-> `BillingSchedule\Statuses` dropped `subscription_required` and `cancelling` in
-> 2.7.0 — the API no longer sends either, and neither ever reached a production
-> row. `cancelling` was a second spelling of `cancel_effective_at`, so a schedule
-> the customer has asked to end stays `active` until it reaches `cancelled`.
-> `subscription_required` stamped the organization's entitlement onto its schedule
-> rows and has no replacement — the payments cron reads that entitlement directly.
-> `payment_failed` is new: a schedule whose card keeps refusing stops minting
-> cycles. See the [2.7.0 upgrade notes](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md#upgrading-to-270).
+> A `BillingSchedule` the customer asked to end stays `active` until `cancel_effective_at`; `payment_failed`
+> is one whose card keeps refusing.
+
+> A bank transaction is `completed` once it is settled in full against the documents it is connected to, and
+> `unbalanced` while it is not.
 
 > `Proposal\Stages` is where a proposal sits across itself, its contracts and
 > their parties — `status` only records what the row was last set to, so two
@@ -199,14 +206,6 @@ set. A selection relevant to recently added features:
 > `expired` are terminal. `Proposal\StageActors` names whose move it is;
 > `several` covers both a step either side may take and one that more than one
 > side owes.
-
-> `BankTransaction\States` collapsed four cases into two in 3.0.0. A transaction
-> is `completed` once it is fully settled against the documents it is connected to
-> and `unbalanced` while it is not — the old `classified`, `connected`,
-> `connected_partially` and `danger` reported how far along that reconciliation
-> was, which is a property of the connections and not of the transaction. Filter
-> on `state` rather than pinning the intermediate steps.
-> See the [3.0.0 upgrade notes](https://github.com/enlivy/enlivy-php/blob/3.2.0/UPGRADING.md#upgrading-to-300).
 
 > `BillingPackage\ExchangeRateGuarantees` picks when the rate for a proposal
 > billed in a second currency is fixed: `invoice` re-quotes at issue time,
@@ -235,7 +234,7 @@ The tax-compliance subsystem ships a family of enums under `Enlivy\Enums\Tax\`:
 | Enum | Values |
 |------|--------|
 | `Tax\TaxFamilies` | `vat`, `sales_tax`, `income_tax`, `payroll` |
-| `Tax\ProductTaxCategories` | `general_services`, `digital_services`, `general_physical_goods`, `foodstuffs`, `printed_books_periodicals`, … (15 EU/UK/CH categories) |
+| `Tax\ProductTaxCategories` | `general_services`, `digital_services`, `general_physical_goods`, `foodstuffs`, `printed_books_periodicals`, … (17 EU/UK/CH categories) |
 | `Tax\RegistrationSchemes` | `vat_registered`, `small_business_domestic`, `small_business_cross_border`, `oss_union`, `oss_non_union`, `ioss`, `not_registered`, `micro_enterprise`, `profit_tax`, `self_employed_income`, `employer` |
 | `Tax\SellerVatStatuses` | `undeclared`, `registered`, `small_business_exempt`, `not_registered`, `not_applicable` |
 | `Tax\TaxApplicabilityReasons` | `seller_not_registered`, `outside_scope`, `domestic`, `eu_reverse_charge`, `eu_business_without_vat_id`, `eu_consumer` |
@@ -246,13 +245,124 @@ The tax-compliance subsystem ships a family of enums under `Enlivy\Enums\Tax\`:
 | `Tax\FilingPeriodStatuses` | `open`, `closed`, `filed`, `submitted` |
 | `Tax\FilingPeriodPaymentTypes` | `payment`, `refund`, `advance`, `penalty`, `interest` |
 | `Tax\FilingPeriodPaymentStatuses` | `pending`, `cleared`, `failed` |
-| `Tax\AssuranceModes` | `full_books`, `hybrid`, `declared`, `none` |
+| `Tax\AssuranceModes` | `tracked`, `full_books`, `hybrid`, `declared`, `none` |
 | `Tax\TaxEventDirections` | `output`, `input` |
-| `Tax\TaxEventSourceTypes` | `invoice`, `receipt`, `customs`, `bank_correction`, `authority`, `manual`, `baseline` |
+| `Tax\TaxEventSourceTypes` | `invoice`, `receipt`, `customs`, `bank_correction`, `authority`, `manual`, `baseline`, `cash_register_z_report` |
 | `Tax\TaxEventRegimes` | `accrual`, `cash` |
 | `Tax\TaxEventSupplyTypes` | `goods`, `services`, `triangular` |
 | `Tax\MappingSuggestionOutcomes` | `candidates`, `no_tax`, `unmatched` |
 | `Tax\MappingSuggestionBases` | `supplier_history`, `organization_frequency`, `category_match`, `rate_match`, `forward_resolution`, `foreign_jurisdiction` |
+| `Tax\ConfirmationStates` | `confirmed`, `voided`, `unconfirmed` |
+| `Tax\ContradictionSources` | `accounts_moved`, `overdue_items`, `meal_vouchers`, `nonresident_services`, `employees_at_year_end`, `activity_code` |
+| `Tax\ReturnCorrectionRoutes` | `later_return`, `restatement`, `replacement` |
+| `Tax\ReturnDocumentDifferences` | `only_in_return`, `only_in_records`, `without_treatment`, `another_period`, `another_amount`, `another_line` |
+| `Tax\ReturnFileFilingStatuses` | `filed`, `accepted`, `rejected`, `retraction` |
+| `Tax\ReturnFileHandovers` | `file`, `rendered_pdf` |
+| `Tax\ReturnFileSources` | `written`, `uploaded` |
+| `Tax\ReturnInconsistencies` | `missing_numbers`, `repeated_document`, `unpublished_exchange_rate`, `conflicting_country`, `conflicting_supply_type` |
+| `Tax\ReturnLineSources` | `tax_events`, `computed`, `stated`, `correction`, `documents` |
+| `Tax\ReturnNotReconciledReasons` | `no_file`, `file_not_read`, `another_length`, `counterpart_missing`, `not_computed`, `too_many_documents`, `books_not_readable` |
+| `Tax\ReturnPreviewMissingKinds` | `issued_without_tax_event`, `tax_events_pending`, `not_issued`, `not_issued_undated`, `arrived_after_filing`, `not_converted` |
+| `Tax\ReturnPreviewStates` | `ready`, `incomplete`, `unconfirmed`, `refused` |
+| `Tax\ReturnReconciliationCounterparts` | `computed`, `documents`, `another_return` |
+| `Tax\ReturnReconciliationStates` | `agrees`, `differs`, `not_compared` |
+| `Tax\ReturnSettlementDirections` | `to_pay`, `to_recover`, `nothing` |
+| `Tax\TaxCoverageCapabilities` | `track_deadlines`, `compute_figures`, `preview_return`, `write_file`, `official_check`, `reconcile_return`, `correct_return` |
+| `Tax\TaxObligationApplicabilityReasons` | `scheme_held`, `scheme_not_held`, `organization_type_obliged`, `organization_type_not_obliged`, `organization_type_not_stated`, `every_organization` |
+| `Tax\TaxReturnCorrectionSources` | `detected`, `stated` |
+| `Tax\TaxReturnCorrectionStatuses` | `proposed`, `approved`, `dismissed`, `declared` |
+| `Tax\ThresholdCrossingEffects` | `crossing_transaction`, `day_after_crossing`, `next_month`, `next_year`, `crossing_excess`, `crossing_quarter` |
+| `Tax\ThresholdStandings` | `under`, `in_tolerance`, `crossed` |
+| `Tax\TurnoverCountingDays` | `supplied`, `collected` |
+| `Tax\TurnoverMeasures` | `net`, `gross` |
+| `Tax\TurnoverNotCheckedFacts` | `place_of_supply`, `fixed_assets`, `exempt_supplies`, `linked_enterprises`, `partial_payments`, `unrefunded_credit_notes`, `supply_kind`, `prior_year`, `sources_conflict` |
+| `Tax\UnstatedKinds` | `empty`, `prefilled`, `assumed`, `absent_case` |
+| `Tax\UnstatedModes` | `confirm`, `warn` |
+| `Tax\DocumentTaxSources` | `determined`, `stated` |
+| `Tax\EuConsumerRegimes` | `origin`, `threshold_exceeded`, `destination` |
+| `Tax\PlacesOfSupply` | `seller_country`, `customer_country`, `outside_eu` |
+| `Tax\TaxEventRevenueTypes` | `interest`, `other_operating_income`, `other_financial_income`, `fixed_asset_sale`, `discounts_received`, `subsidy`, `insurance_compensation`, `provision_reversal`, `exchange_difference`, `dividends`, `foreign_income_taxed` |
+| `Tax\TaxRateApplicabilityConditions` | `without_oss_registration` |
+| `Tax\TaxTreatmentGaps` | `counterparty_country_unknown`, `registered_supplier_without_tax`, `tax_without_rows`, `supplier_without_vat_number`, `mixed_document`, `domestic_sale_without_tax`, `consumer_sale_without_tax`, `catalog_gap` |
+| `Tax\TaxTreatmentReasons` | `seller_not_registered`, `domestic_taxed`, `domestic_supplier_not_registered`, `domestic_exempt`, `eu_acquisition_services`, `eu_acquisition_goods`, … (14) |
+
+## Accounting, assets & engagement
+
+| Enum | Values |
+|------|--------|
+| `Accounting\AccountControls` | `customers`, `suppliers`, `vat`, `bank` |
+| `Accounting\AccountKinds` | `asset`, `liability`, `equity`, `income`, `expense`, `asset_or_liability`, `off_balance` |
+| `Accounting\AssetBookKinds` | `fixed_asset`, `low_value_item`, `goods_for_resale` |
+| `Accounting\AssetCostKinds` | `disposal`, `return`, `price_change` |
+| `Accounting\BookDocumentEditionRules` | `period_covered`, `period_start`, `fiscal_year_start`, `day_of_application`, `not_stated`, `no_model` |
+| `Accounting\BookDocumentGroups` | `journals`, `ledgers`, `partners`, `inventory`, `statements` |
+| `Accounting\BookDocumentKinds` | `journal`, `general_ledger`, `account_statement`, `trial_balance`, `partner_balances`, `partner_statement`, … (15) |
+| `Accounting\BookFileDeletionReasons` | `file_missing`, `file_damaged`, `wrong_copy`, `other` |
+| `Accounting\BookFileFormats` | `pdf`, `csv` |
+| `Accounting\BookFileOrigins` | `rendered`, `uploaded` |
+| `Accounting\BookFileReplacementReasons` | `made_again`, `signed_copy_uploaded` |
+| `Accounting\BookFileRetentions` | `temporary`, `kept` |
+| `Accounting\BookFileSignatureAssurances` | `stated`, `read_not_validated` |
+| `Accounting\BookFileSignatureKinds` | `handwritten_scan`, `electronic` |
+| `Accounting\BookkeepingMethods` | `double_entry`, `single_entry` |
+| `Accounting\BooksLockReasons` | `entry_posted`, `entry_written_by_a_person`, `period_closed`, `tax_filing_period_not_open`, `settled_in_books` |
+| `Accounting\BooksStates` | `none`, `proposed`, `posted`, `closed` |
+| `Accounting\BooksWaysForward` | `unpost_entry`, `delete_entry`, `issue_credit_note`, `issue_reversal_invoice`, `issue_reversal_receipt`, `write_correcting_entry`, `reopen_tax_filing_period`, `unpost_payment_entry` |
+| `Accounting\ClosingKinds` | `retained_earnings`, `depreciation`, `spread_release`, `low_value_items`, `vat`, `vat_credit_applied`, `vat_rounding`, `revaluation`, `profit_tax`, `revenue_tax`, `profit_or_loss` |
+| `Accounting\ClosingOutcomes` | `proposed`, `nothing_to_close`, `not_due`, `skipped` |
+| `Accounting\DocumentKinds` | `invoice`, `credit_note`, `receipt`, `bank_transaction`, `cash_transaction`, `payslip`, `accounting_note`, `asset_movement`, `cash_register_z_report`, `other` |
+| `Accounting\EntryOrigins` | `manual`, `rule`, `run` |
+| `Accounting\EntrySides` | `debit`, `credit` |
+| `Accounting\EntrySkipReasons` | `no_exchange_rate`, `settled_amount_unknown`, `settled_document_without_entry`, `no_account`, `unbalanced`, `cash_accounting_not_covered`, … (22) |
+| `Accounting\EntryStatuses` | `proposed`, `posted` |
+| `Accounting\FinancialStatementSizeClasses` | `micro`, `small`, `medium_or_large` |
+| `Accounting\JournalKinds` | `sales`, `purchases`, `bank`, `cash`, `payroll`, `general`, `opening`, `closing` |
+| `Accounting\LedgerRefusalReasons` | `unbalanced`, `article_unbalanced`, `article_number_gap`, `off_balance_mixed`, `too_few_lines`, `document_missing`, … (89) |
+| `Accounting\LedgerRuns` | `propose_entries`, `propose_closing_entries`, `post_entries`, `follow_document_change`, `propose_profit_tax_adjustments`, `sync_chart`, `import_opening_balances` |
+| `Accounting\OpeningImportFormats` | `csv`, `spreadsheet` |
+| `Accounting\OpeningImportRowStates` | `matched`, `folded`, `total_row`, `not_an_account`, `zero_balance`, `skipped`, … (14) |
+| `Accounting\OpeningImportStatementKinds` | `open_items`, `assets`, `goods`, `vat_credit`, `tax_loss` |
+| `Accounting\PeriodNextSteps` | `fix_skipped`, `post_entries`, `prepare_again`, `issue_goods`, `confirm_returns`, `close`, `nothing` |
+| `Accounting\PeriodStatuses` | `open`, `closed` |
+| `Accounting\PostingRoles` | `receivables`, `payables`, `vat_collected`, `vat_deductible`, `vat_not_yet_chargeable`, `vat_payable`, … (49) |
+| `Accounting\PostingRuleSubjects` | `bank_account`, `bank_transaction_cost_type`, `user` |
+| `Accounting\PreviousStatementsSources` | `written`, `uploaded`, `not_needed` |
+| `Accounting\ProfitTaxAdjustmentEffects` | `adds`, `deducts`, `reduces_tax` |
+| `Accounting\ProfitTaxAdjustmentSources` | `determined`, `stated` |
+| `Accounting\ProfitTaxAdjustmentStatuses` | `proposed`, `approved`, `dismissed` |
+| `Accounting\ReversalMethods` | `opposite_side`, `negative_amount` |
+| `Accounting\ShortageVatReasons` | `no_bill`, `bill_states_no_input_tax`, `bill_states_several_rates` |
+| `Accounting\SpreadKinds` | `depreciation`, `prepaid_expense`, `deferred_income` |
+| `Accounting\StatementColumnUnits` | `amount`, `count`, `percent` |
+| `Accounting\TrialBalanceColumns` | `opening_of_year`, `previous_sums`, `period`, `total_sums`, `closing`, `opening_of_period` |
+| `Accounting\TrialBalanceForms` | `four_equalities`, `five_equalities` |
+| `Accounting\TrialBalanceLevels` | `synthetic`, `analytic`, `partner` |
+| `Asset\AssetAcknowledgmentMethods` | `holder_confirmed`, `signed_document` |
+| `Asset\AssetCategories` | `land`, `building`, `building_improvement`, `plant_and_machinery`, `vehicle`, `computer_equipment`, `furniture_and_equipment`, `software`, `intangible_right`, `other`, `supplies`, `goods_for_resale` |
+| `Asset\AssetDisposalKinds` | `sold`, `scrapped`, `lost`, `stolen`, `donated`, `consumed`, `returned_to_owner`, `returned_to_supplier` |
+| `Asset\AssetInUseReasons` | `place_holds_quantity`, `place_has_child_places`, `type_has_assets`, `asset_has_movements`, `movement_acknowledged`, `movement_is_an_acquisition`, … (17) |
+| `Asset\AssetMovementKinds` | `acquisition`, `transfer`, `handover`, `return`, `disposal` |
+| `Asset\AssetPositionKinds` | `place`, `holder` |
+| `Asset\AssetPurposes` | `own_use`, `rental`, `investment`, `sale` |
+| `Engagement\EmailHeldReasons` | `rate_limited`, `pack_missing`, `not_connected` |
+| `Engagement\EmailKinds` | `one_off`, `evergreen` |
+| `Engagement\EmailStatuses` | `draft`, `scheduled`, `sending`, `sent`, `cancelled`, `live`, `paused` |
+| `Engagement\EnrollmentExitReasons` | `opted_out`, `replied`, `stopped_matching`, `no_address`, `pack_missing`, `not_connected`, `not_sent`, `address_suppressed` |
+| `Engagement\EnrollmentStatuses` | `active`, `completed`, `exited`, `skipped` |
+| `Engagement\ListAudiences` | `organization_users`, `prospects` |
+| `Engagement\ListMatches` | `all`, `any` |
+| `Engagement\ListRuleConditions` | `is`, `is_not`, `in`, `not_in`, `is_set`, `is_not_set`, `within_last_days` |
+| `Engagement\ListRuleFields` | `organization_user_role_id`, `tag_ids`, `address_country_code`, `country_code`, `locale`, `created_at` |
+| `Engagement\ListRuleRelations` | `invoices`, `billing_schedules`, `proposals` |
+| `Engagement\ListRuleTypes` | `group`, `person`, `has`, `has_none`, `prospect` |
+| `Engagement\OptOutSources` | `one_click`, `preferences_page`, `member` |
+| `Engagement\SequenceStatuses` | `paused`, `live` |
+| `MessageDelivery\DeliveryErrorCategories` | `credential_invalid`, `sender_not_allowed`, `sender_misconfigured`, `sender_unregistered`, `destination_blocked`, `provider_unavailable`, … (13) |
+| `MessageDelivery\MessageChannels` | `email`, `sms` |
+| `MessageDelivery\MessageDeliveryStatuses` | `pending`, `accepted`, `sent`, `delivered`, `undelivered`, `failed`, `unknown`, `bounced`, `complained`, `suppressed` |
+| `MessageDelivery\NotificationLogKinds` | `notification`, `invoice`, `proposal`, `report`, `contract_signature` |
+| `MessageDelivery\SuppressionReasons` | `bounced`, `complained`, `opted_out` |
+| `Sms\SmsSenderKinds` | `phone_number`, `alphanumeric`, `short_code`, `provider_pool` |
 
 ## Employment & working time
 
@@ -261,7 +371,7 @@ The payroll lane ships enums under `Enlivy\Enums\Employment\`,
 
 | Enum | Values |
 |------|--------|
-| `Employment\Types` | `permanent`, `fixed_term`, `part_time`, `day_labourer`, `copyright`, `contractor`, `internship` |
+| `Employment\Types` | `permanent`, `fixed_term`, `part_time`, `day_laborer`, `copyright`, `contractor`, `internship` |
 | `Employment\Lifecycles` | `scheduled`, `active`, `ended`, `undated` |
 | `Employment\PayPeriods` | `weekly`, `biweekly`, `semi_monthly`, `four_weekly`, `monthly` |
 | `Employment\RegistryStatuses` | `unknown`, `not_required`, `required`, `confirmed` |

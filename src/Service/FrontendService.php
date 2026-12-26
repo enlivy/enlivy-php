@@ -35,7 +35,8 @@ class FrontendService extends AbstractService
     }
 
     /**
-     * The per-country information schema: which person and organization fields that country wants.
+     * The per-country information schema: which identity documents a person holds there and which organization
+     * fields that country wants.
      */
     public function informationSchema(string $countryCode, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
@@ -67,5 +68,14 @@ class FrontendService extends AbstractService
     public function appProviderKeys(?RequestOptions $opts = null): EnlivyObject
     {
         return $this->request('GET', '/misc/app-provider-keys', null, $opts);
+    }
+
+    /**
+     * What Enlivy does for each tax return of a country. Public; `taxFilings->coverage()` answers the same for an
+     * organization, with what applies to it.
+     */
+    public function taxCoverage(string $countryCode, ?RequestOptions $opts = null): EnlivyObject
+    {
+        return $this->request('GET', "/frontend/tax-coverage/{$countryCode}", null, $opts, EnlivyObject::class);
     }
 }

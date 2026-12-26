@@ -10,6 +10,7 @@ enum AssuranceModes: string
 {
     use EnumValues;
 
+    case TRACKED = 'tracked';
     case FULL_BOOKS = 'full_books';
     case HYBRID = 'hybrid';
     case DECLARED = 'declared';

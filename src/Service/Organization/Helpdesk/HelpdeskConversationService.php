@@ -50,6 +50,7 @@ class HelpdeskConversationService extends AbstractService
         'tag_ids',
         'deleted_by_user',
         'lifecycle',
+        'engagement_email',
     ];
 
     public const array AVAILABLE_FILTERS = [

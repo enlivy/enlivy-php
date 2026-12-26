@@ -94,19 +94,22 @@ $playbook = $client->playbooks->retrieve('org_play_xxx', [
 
 | Service | Includes |
 |---------|----------|
-| `invoices` | `bank_account`, `invoice_prefix`, `sender_user`, `receiver_user`, `receiver_user_address`, `line_items`, `receipts`, `deleted_by_user`, `party_locales`, `tag_ids`, `taxes`, `last_peppol_exchange`, `contract`, `charge_logs`, `latest_charge_log`, `reversal_invoices`, `parent_invoice`, `organization_tasks` |
+| `invoices` | `bank_account`, `invoice_prefix`, `sender_user`, `receiver_user`, `receiver_user_address`, `line_items`, `receipts`, `deleted_by_user`, `party_locales`, `tag_ids`, `taxes`, `network_exchange`, `contract`, `charge_logs`, `latest_charge_log`, `reversal_invoices`, `parent_invoice`, `organization_tasks`, `settlement`¹, `organization_currency_value`¹, `billing_schedule`¹, `proposal`¹, `tax_threshold`¹, `books`¹, `tax_treatment`¹ |
 | `invoices` (event trails) | `changes`, `actor_organization_user`, `charge_log` |
-| `invoicePrefixes` | `organization`, `deleted_by_user`, `custom_logo` |
+| `invoicePrefixes` | `organization`, `organization_project`, `deleted_by_user` |
+| `invoiceChargeLogs` | `invoice`, `payment_method`, `initiated_by_organization_user` |
 | `invoiceNetworkExchanges` | `organization`, `parsed_data`, `tax_mapping`¹, `recording_suggestions`¹, `invoice`, `tag_ids` |
-| `invoiceNotificationLogs` | `deleted_by_user`, `organization` |
-| `proposalNotificationLogs` | `deleted_by_user`, `organization`, `proposal` |
-| `reportNotificationLogs` | `deleted_by_user`, `organization`, `report` |
+| `invoiceNotificationLogs` | `deleted_by_user`, `organization`, `message_deliveries` |
+| `proposalNotificationLogs` | `deleted_by_user`, `organization`, `proposal`, `message_deliveries` |
+| `reportNotificationLogs` | `deleted_by_user`, `organization`, `report`, `message_deliveries` |
 | `invoiceScheduledReminders` | _(none — rows are projected, not stored)_ |
-| `receipts` | `organization`, `invoice`, `bank_account`, `sender_user`, `receiver_user`, `deleted_by_user`, `tag_ids`, `taxes`, `contract` |
+| `receipts` | `organization`, `invoice`, `bank_account`, `sender_user`, `receiver_user`, `deleted_by_user`, `tag_ids`, `taxes`, `contract`, `receipt_prefix`, `bank_transactions`¹, `books`¹, `bank_transactions.connection_entities`¹ |
 | `receipts` (event trails) | `changes`, `actor_organization_user`, `charge_log` |
 | `receiptPrefixes` | `organization`, `receipts`, `deleted_by_user` |
 
-¹ Retrieve-only: `list()` and `update()` refuse these two before sending the request.
+¹ Read with one record: `list()` refuses it before sending the request. `invoiceNetworkExchanges->update()` refuses its two as well.
+
+`message_deliveries` on a notification log answers each email or text sent for it, see [Message Deliveries](organization/message-deliveries.md).
 
 ### CRM
 
@@ -123,6 +126,7 @@ $playbook = $client->playbooks->retrieve('org_play_xxx', [
 |---------|----------|
 | `contracts` | `organization`, `parent_contract`, `sender_user`, `receiver_user`, `file`, `contract_status`, `deleted_by_user`, `contract_chapters`, `contract_parties`, `contract_prefix` |
 | `contractSignatures` | `deleted_by_user`, `organization`, `organization_contract`, `evidence_authentication`, `evidence_consent`, `evidence_signature_biometrics`, `sign_session_url` |
+| `contractSignatureNotificationLogs` | `organization_contract`, `organization_contract_signature`, `organization`, `message_deliveries` |
 | `contractStatuses` | `organization`, `deleted_by_user` |
 | `contractPrefixes` | `organization`, `deleted_by_user` |
 
@@ -130,51 +134,109 @@ $playbook = $client->playbooks->retrieve('org_play_xxx', [
 
 | Service | Includes |
 |---------|----------|
-| `organizationUsers` | `organization`, `user_role`, `deleted_by_user`, `tag_ids` |
+| `organizationUsers` | `organization`, `user_role`, `parent_organization_user`, `deleted_by_user`, `tag_ids`, `primary_bank_account`, `bank_accounts`, `identity_documents` |
 | `userRoles` | `organization`, `user_role`, `deleted_by_user`, `tag_ids` |
 | `accessGrants` | `organization`, `organization_project`, `organization_resource_bundle`, `grantee_user_role`, `grantee_project_role`, `grantee_person` |
 | `userAddresses` | `organization`, `organization_user`, `deleted_by_user` |
+| `userIdentityDocuments` | `organization_user` |
+| `userPaymentMethods` | `organization_user`, `stripe_data`, `created_by_user`, `deleted_by_user` |
+| `userBankAccounts` | `organization_user` |
+| `userClientPortalSessions` | `organization`, `organization_user` |
 
 ### Projects
 
 | Service | Includes |
 |---------|----------|
-| `projects` | `deleted_by_user`, `organization`, `tag_ids`, `resource_bundles`, `resource_bundle_attachments` |
+| `projects` | `deleted_by_user`, `organization`, `tag_ids`, `resource_bundles`, `resource_bundle_attachments`, `branding_logo_file`, `branding_icon_file` |
 | `projectMembers` | `deleted_by_user`, `organization`, `organization_project`, `organization_project_role`, `organization_user` |
 | `projectRoles` | `organization` |
+| `projectProspectStages` | `organization`, `organization_project`, `organization_prospect_stage` |
 
 ### Products & Banking
 
 | Service | Includes |
 |---------|----------|
 | `products` | `organization`, `deleted_by_user`, `tag_ids`, `tax_class` |
-| `bankAccounts` | `organization`, `deleted_by_user`, `tag_ids`, `bank_account_data_account_detail` |
-| `bankTransactions` | `organization`, `bank_account`, `connection_entities`, `cost_type`, `deleted_by_user`, `tag_ids` |
+| `bankAccounts` | `organization`, `deleted_by_user`, `tag_ids`, `bank_account_data_account_detail`, `bank_account_data_bridge` |
+| `bankTransactions` | `organization`, `bank_account`, `connection_entities`, `cost_type`, `deleted_by_user`, `tag_ids`, `tax_filing_period_payments`, `connection_entities.created_by_user`, `connection_entities.deleted_by_user`, `books`¹, `payment_candidates`¹ |
 | `bankTransactionCostTypes` | `organization`, `deleted_by_user`, `tag_ids` |
-| `billingSchedules` | `sender_user`, `receiver_user`, `contract`, `billing_package`, `subscription_term`, `deleted_by_user`, `payments`, `phases` |
+| `billingSchedules` | `sender_user`, `receiver_user`, `contract`, `billing_package`, `subscription_term`, `deleted_by_user`, `payments`, `phases`, `organization_user_payment_method`, `next_payment`¹, `payments.invoice`¹, `payments.receipt`¹, `payments.payslip`¹ |
+| `checkoutSessions` | `receiver_user`, `billing_package`, `billing_schedule`, `invoice`, `proforma_invoice` |
 | `billingSchedules` (event trails) | `changes`, `actor_organization_user`, `charge_log` |
 
 ### Tax
 
 | Service | Includes |
 |---------|----------|
-| `taxClasses` | `organization`, `tax_rates_overview` |
+| `taxClasses` | `organization`, `tax_rates_overview`, `eu_consumer_rates`¹ |
 | `taxRates` | `organization`, `organization_tax_class`, `locations` |
 | `taxTypes` | `organization` |
 | `taxFilingJurisdictions` | `organization` |
+| `taxRegistrations` | `organization` |
+| `taxEvents` | `organization`, `tax_filing_jurisdiction`, `tax_type`, `tax_filing_period` |
+| `taxFilingPeriods` | `organization`, `tax_filing_jurisdiction`, `tax_type`, `payments`, `tax_registration` |
+| `taxFilingPeriodPayments` | `organization`, `tax_filing_period`, `bank_account` |
+| `taxReturnFiles` | `organization`, `tax_filing_period`, `corrects`, `filings`, `created_by_user` |
+| `taxReturnCorrections` | `organization`, `tax_return_file`, `declared_in_tax_return_file`, `created_by_user`, `approved_by_user`, `dismissed_by_user` |
+
+`taxReturnFiles->filings()` and `createFiling()` take `organization`, `tax_return_file`, `recorded_by_user`.
+
+### Accounting
+
+| Service | Includes |
+|---------|----------|
+| `accountants` | `user` |
+| `accountingAccounts` | `parent_organization_accounting_account` |
+| `accountingAssets` | `organization`, `organization_accounting_account`, `organization_accounting_spread`, `organization_asset`, `organization_accounting_spread.releases`¹ |
+| `accountingAssetCosts` | `organization`, `organization_accounting_asset` |
+| `accountingBookFiles` | `organization`, `organization_accounting_fiscal_year`, `created_by_user`, `deleted_by_user` |
+| `accountingEntries` | `organization_accounting_journal`, `organization_accounting_period`, `lines`, `reverses_organization_accounting_entry`, `reversed_by_organization_accounting_entry` |
+| `accountingFiscalYears` | _(none)_ |
+| `accountingJournals` | `organization` |
+| `accountingOpeningImports` | `organization`, `organization_accounting_fiscal_year`, `organization_accounting_entry`, `created_by_user` |
+| `accountingPeriods` | `organization_accounting_fiscal_year`, `sign_offs` |
+| `accountingPostingRules` | `organization`, `organization_accounting_account` |
+| `accountingProfitTaxAdjustments` | `organization`, `organization_accounting_fiscal_year`, `organization_accounting_account`, `organization_accounting_entry` |
+| `accountingProfitTaxCarryforwards` | `organization`, `organization_tax_return_file` |
+| `accountingSpreads` | `organization`, `organization_accounting_asset`, `organization_accounting_entry_line`, `release_organization_accounting_account`, `held_organization_accounting_account`, `releases`¹ |
+
+### Assets & Cash Registers
+
+| Service | Includes |
+|---------|----------|
+| `assets` | `organization_asset_type`, `purposes`, `organization_invoice`, `organization_invoice_line_item`, `created_by_user`, `deleted_by_user` |
+| `assetCounts` | `lines`, `organization_asset_place`, `holder_organization_user`, `movements`, `approved_by_user`, `created_by_user`, `book_quantities`¹, `lines.organization_asset`¹ |
+| `assetMovements` | `lines`, `from_organization_asset_place`, `to_organization_asset_place`, `from_organization_user`, `to_organization_user`, `created_by_user`, `lines.organization_asset` |
+| `assetPlaces` | `parent_organization_asset_place`, `responsible_organization_user`, `created_by_user`, `deleted_by_user` |
+| `assetTypes` | `organization_product`, `created_by_user`, `deleted_by_user` |
+| `cashRegisters` | `organization_bank_account`, `organization_asset_place`, `created_by_user`, `deleted_by_user` |
+| `cashRegisterZReports` | `taxes`, `lines`, `organization_cash_register`, `created_by_user`, `deleted_by_user` |
+
+A movement's `create()` and `acknowledge()` take no `lines.organization_asset`.
+
+### Engagement
+
+| Service | Includes |
+|---------|----------|
+| `engagementEmails` | `lists`, `organization_project`, `reply_inbox`, `stats`¹, `created_by_user`, `sent_by_user`, `deleted_by_user` |
+| `engagementLists` | `rules`, `created_by_user`, `deleted_by_user` |
+| `engagementOptOuts` | `organization_user`, `organization_prospect` |
+| `engagementSequences` | `list`, `steps`, `stats`¹, `reply_readiness`¹, `created_by_user`, `deleted_by_user`, `steps.engagement_email` |
+
+`engagementEmails->recipients()` takes `sent_to_organization_user`, `sent_to_organization_prospect`, and `engagementSequences->enrollments()` `organization_user`, `organization_prospect`.
 
 ### Support
 
 | Service | Includes |
 |---------|----------|
-| `helpdeskConversations` | `organization`, `inbox`, `organization_project`, `visitor`, `assigned_teammate`, `team`, `contact_organization_user`, `contact_organization_prospect`, `messages`, `attachments`, `participants`, `reads`, `merged_into`, `continued_from`, `tag_ids`, `deleted_by_user`, `lifecycle` |
+| `helpdeskConversations` | `organization`, `inbox`, `organization_project`, `visitor`, `assigned_teammate`, `team`, `contact_organization_user`, `contact_organization_prospect`, `messages`, `attachments`, `participants`, `reads`, `merged_into`, `continued_from`, `tag_ids`, `deleted_by_user`, `lifecycle`, `engagement_email` |
 | `helpdeskConversationMessages` | `organization`, `conversation`, `author_organization_user`, `author_organization_prospect`, `attachments`, `deliveries` |
 | `helpdeskConversationAttachments` | `organization`, `conversation`, `message`, `visitor`, `uploaded_by_user` |
 | `helpdeskConversationParticipants` | `organization`, `conversation`, `organization_user`, `organization_prospect` |
-| `helpdeskInboxes` | `organization`, `organization_project`, `team`, `owner_teammate`, `default_teammate`, `organization_api_credential`, `branding_logo_file`, `branding_icon_file`, `deleted_by_user` |
+| `helpdeskInboxes` | `organization`, `organization_project`, `team`, `owner_teammate`, `default_teammate`, `organization_api_credential`, `deleted_by_user` |
 | `helpdeskTeammates` | `organization`, `organization_user`, `owned_inboxes` |
 | `helpdeskTeams` | `organization`, `members`, `deleted_by_user` |
-| `helpdeskSettings` | `organization`, `branding_logo_file`, `branding_icon_file`, `inbox_defaults` |
+| `helpdeskSettings` | `organization`, `inbox_defaults` |
 | `helpdeskInboundEmails` | `organization`, `inbox`, `organization_api_credential`, `blocked_identifier`, `conversation`, `message`, `content`, `headers`, `trust_assessment` |
 | `helpdeskInboundEmailRules` | `organization`, `inbox`, `deleted_by_user` |
 | `helpdeskProactiveMessages` | `organization`, `inbox`, `sender_teammate`, `deleted_by_user` |
@@ -194,7 +256,7 @@ reads null once the stored body has aged out. A conversation's
 
 | Service | Includes |
 |---------|----------|
-| `payslips` | `deleted_by_user`, `organization`, `organization_employment`, `lines`, `receiver_user`, `sender_user` |
+| `payslips` | `deleted_by_user`, `organization`, `organization_employment`, `lines`, `receiver_user`, `sender_user`, `books`¹ |
 | `employments` | `organization`, `organization_user`, `organization_contract`, `organization_employment_jurisdictions`, `organization_employment_agreements`, `deleted_by_user` |
 | `workingTimeTerms` | `organization`, `organization_employment`, `deleted_by_user` |
 | `workingTimeDays` | `organization`, `organization_employment`, `organization_working_time_day_breaks` |
@@ -211,9 +273,10 @@ reads null once the stored body has aged out. A conversation's
 | `files` | `organization`, `deleted_by_user`, `uploaded_by_user`, `tag_ids` |
 | `guidelines` | `deleted_by_user`, `organization`, `organization_owner_user`, `organization_project`, `tag_ids` |
 | `playbooks` | `organization`, `procedure_organization_owner_user`, `deleted_by_user`, `organization_project`, `parent_organization_playbook`, `tag_ids`, `procedure_process_steps_files`, `procedure_files` |
-| `tasks` | `created_by_organization_user`, `completed_by_organization_user`, `cancelled_by_organization_user`, `deleted_by_user`, `organization`, `parent_organization_task`, `organization_project`, `organization_task_stage`, `organization_task_participants`, `organization_invoices`, `organization_prospects`, `related_organization_tasks` |
+| `tasks` | `created_by_organization_user`, `completed_by_organization_user`, `cancelled_by_organization_user`, `deleted_by_user`, `organization`, `parent_organization_task`, `organization_project`, `organization_task_stage`, `organization_task_participants`, `organization_invoices`, `organization_prospects`, `related_organization_tasks`, `organization_files`, `tag_ids` |
 | `taskStages` | `organization`, `deleted_by_user` |
 | `taskComments` | `author_organization_user`, `deleted_by_user` |
+| `reusableContent` | `organization` |
 
 `tasks->board()` takes the `tasks` includes and applies them to every card. `tasks->feed()` always
 carries each comment's author and each event's changes and actor. `tasks->follow()` answers with a
@@ -229,9 +292,13 @@ that kind of record.
 | `tags` | `organization`, `deleted_by_user` |
 | `blockedIdentifiers` | `organization` |
 | `eventDestinations` | `organization`, `deleted_by_user`, `event_subscriptions`, `event_deliveries` |
-| `billingPackages` | `organization`, `project`, `groups`, `payment_plans`, `contract_templates`, `created_by_user`, `deleted_by_user`, `expired_by_user` |
+| `billingPackages` | `organization`, `project`, `groups`, `payment_plans`, `contract_templates`, `created_by_user`, `deleted_by_user`, `expired_by_user`, `subscription_terms` |
 | `proposals` | `organization`, `project`, `billing_package`, `billing_package_payment_plan`, `subscription_term`, `payments`, `proposal_contracts`, `billing_schedule`, `invoice`, `proforma_invoice`, `prospect`, `receiver_user`, `sender_user`, `created_by_user`, `deleted_by_user`, `expired_by_user`, `stage_detail` |
-| `notifications` | `organization`, `sent_to_organization_user`, `sent_by_user`, `subjects` |
+| `tenantBilling` | `billing_schedule`, `credits`, `usage_stats` |
+| `tenantBillingInvoices` | `receiver_user`, `receiver_user_address`, `line_items`, `receipts`, `party_locales`, `taxes`, `charge_logs`, `latest_charge_log`, `reversal_invoices`, `parent_invoice` |
+| `tenantBillingPaymentMethods` | `organization_user`, `stripe_data`, `created_by_user`, `deleted_by_user` |
+| `apiCredentials` | `organization` |
+| `notifications` | `organization`, `sent_to_organization_user`, `sent_by_user`, `subjects`, `message_deliveries` |
 
 ### Customer Portal
 
@@ -241,14 +308,15 @@ with the proposal set:
 
 | Portal service | Includes |
 |---------|----------|
-| `invoices` | `bank_account`, `invoice_prefix`, `line_items`, `sender_user`, `receiver_user`, `receiver_user_address`, `receipts`, `last_peppol_exchange`, `contract`, `charge_logs`, `latest_charge_log` |
-| `receipts` | `invoice`, `bank_account`, `sender_user`, `receiver_user`, `contract` |
+| `invoices` | `bank_account`, `invoice_prefix`, `line_items`, `sender_user`, `receiver_user`, `receiver_user_address`, `receipts`, `contract`, `charge_logs`, `latest_charge_log` |
+| `receipts` | `invoice`, `bank_account`, `sender_user`, `receiver_user`, `contract`, `bank_transactions.connection_entities` |
 | `contracts` | `sender_user`, `receiver_user`, `file`, `contract_status`, `contract_chapters`, `contract_parties`, `contract_prefix`, `abilities` |
 | `proposals` | `billing_package`, `subscription_term`, `payments`, `payments.line_items`, `proposal_contracts`, `stage_detail`, `invoice`, `proforma_invoice`, `receiver_user`, `sender_user` |
 | `reports` | `report_schema`, `organization_user`, `organization_project`, `recipient_organization_user`, `links`, `schema_snapshot`, `report_schema.report_schema_fields` |
 | `reportSchemas` | `report_schema_fields` |
 | `playbooks` | `tag_ids`, `procedure_process_steps_files`, `procedure_files` |
 | `guidelines` | `tag_ids` |
+| `helpdeskConversations` | `messages`, `lifecycle` |
 | `projects` | `deleted_by_user`, `organization`, `tag_ids`, `access`, `available_pipelines` |
 
 `payments.line_items` and `report_schema.report_schema_fields` are the nested paths the portal
@@ -260,8 +328,8 @@ on `update()`.
 
 | Service | Includes |
 |---------|----------|
-| `organizations` | `schema`, `user_abilities`, `settings`, `deleted_by_user`, `branding_icon`, `branding_logo`, `tenant_billing`, `tenant_billing.credits`, `tenant_billing.usage_stats`, `tenant_billing.billing_schedule`, `email_sending` |
-| `exportData` | (no includes) |
+| `organizations` | `schema`, `user_abilities`, `own_organization_user_id` (the id of the caller's own contact there, null where they have none), `settings`, `deleted_by_user`, `branding_icon`, `branding_logo`, `tenant_billing`, `tenant_billing.credits`, `tenant_billing.usage_stats`, `tenant_billing.billing_schedule`, `email_sending`, `sms_sending` |
+| `dataExports` | (no includes) |
 | `users` (global) | `organizations` |
 | `aiAgents` | `deleted_by_user` |
 | `invitationCodes` | `deleted_by_user`; `referrals()` and `referralsForCode()` take `organizations` |

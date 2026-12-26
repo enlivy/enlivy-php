@@ -24,7 +24,6 @@ class InvoiceService extends AbstractPortalService
         'receiver_user',
         'receiver_user_address',
         'receipts',
-        'last_peppol_exchange',
         'contract',
         'charge_logs',
         'latest_charge_log',

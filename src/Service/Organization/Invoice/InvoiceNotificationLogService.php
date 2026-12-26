@@ -27,6 +27,7 @@ class InvoiceNotificationLogService extends AbstractService
     public const array AVAILABLE_INCLUDES = [
         'deleted_by_user',
         'organization',
+        'message_deliveries',
     ];
 
     public const array AVAILABLE_FILTERS = [

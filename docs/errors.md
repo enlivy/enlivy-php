@@ -104,7 +104,21 @@ try {
 | `409` | `email_sending_not_connected` | `can_connect` | connect the organization's email account; the `organizations` include `email_sending` answers the same check before a send |
 | `409` | `invoice_not_pushable`, `peppol_institution_not_connected`, `organization_tax_identifier_missing` | | an e-invoice push needs an issued Enlivy invoice, a connected network and the organization's tax identifier |
 | `409` | `billing_schedule_already_cancelled`, `proposal_conversion_refreshed`, `oauth_client_has_no_secret`, `authenticator_app_exists` | `proposal_conversion_refreshed` carries the refreshed figures in `billed_conversion` | a final state was reached or the figures moved; show the way forward |
+| `409` | `billing_schedule_not_pausable`, `billing_schedule_not_resumable`, `billing_schedule_not_cancellable`, `billing_schedule_coming_cycle_paid` | | the schedule's status, or a cycle already paid, does not allow `pause()`, `resume()` or `cancel()` |
+| `409` | `billing_schedule_managed_by_provider` | `payment_provider` | a payment provider still charges the schedule: change it there, or [move it to Enlivy](organization/billing-packages.md#moving-a-schedule-to-enlivy) first |
+| `409` | `billing_schedule_migration_refused` | `payment_provider`, `blockers` | clear each blocker (`BillingSchedule\MigrationBlockers`), then migrate again |
+| `409` | `organization_user_in_use` | `reason` (`has_agents`, `agent_parent_not_live`), `agent_organization_user_ids` | delete or move the agents under the contact first; an agent is restored only under a live contact |
+| `409` | `ledger_refused` | `reason` (`Accounting\LedgerRefusalReasons`) | the books would break a rule: see [Accounting](organization/accounting.md#refusals) |
+| `409` | `record_in_books` | `reason`, `locked_fields`, `way_forward` | the record's entry or tax return locks it; read the include `books` before a write |
+| `409` | `return_file_refused` | `findings` | fix each finding, preview the return again |
+| `409` | `return_file_filed` | | a filed return is corrected, never replaced |
 | `503` | `integration_not_configured` | | the server has no keys for that service |
+
+Assets, cash registers and engagement answer codes of their own, listed on their pages.
+
+A charge that did not go through answers an outcome instead of a refusal code: `meta.charge_result`, whose
+`error_code` may be `approval_required` (approve the invoice first), `part_paid` (a part-paid invoice is not
+charged) or `billing_schedule_managed_by_provider`.
 
 The codes an operation can answer are enumerated on its OpenAPI response. `meta` repeats some facts
 for older readers; read `error` through `getFacts()`.

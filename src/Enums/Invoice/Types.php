@@ -13,4 +13,5 @@ enum Types: string
     case STANDARD = 'standard';
     case REVERSAL = 'reversal';
     case PROFORMA = 'proforma';
+    case ADVANCE = 'advance';
 }

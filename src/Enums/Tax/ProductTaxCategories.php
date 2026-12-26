@@ -12,6 +12,8 @@ enum ProductTaxCategories: string
 
     case GENERAL_SERVICES = 'general_services';
     case DIGITAL_SERVICES = 'digital_services';
+    case TELECOMMUNICATIONS_SERVICES = 'telecommunications_services';
+    case BROADCASTING_SERVICES = 'broadcasting_services';
     case GENERAL_PHYSICAL_GOODS = 'general_physical_goods';
     case FOODSTUFFS = 'foodstuffs';
     case PRINTED_BOOKS_PERIODICALS = 'printed_books_periodicals';

@@ -26,8 +26,8 @@ class InvoicePrefixService extends AbstractService
 
     public const array AVAILABLE_INCLUDES = [
         'organization',
+        'organization_project',
         'deleted_by_user',
-        'custom_logo',
     ];
 
     public const array AVAILABLE_FILTERS = [

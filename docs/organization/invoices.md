@@ -39,8 +39,9 @@ draft -> scheduled -> sent -> paid
 
 ### Invoice Types
 - `standard` - Regular invoice
+- `reversal` - Credit note, reversing an earlier invoice
 - `proforma` - Proforma invoice
-- `credit_note` - Credit note
+- `advance` - Advance invoice
 
 ### Payment Methods
 - `bank_transfer` - Bank transfer payment
@@ -347,6 +348,30 @@ $invoice = $client->invoices->create([
 ]);
 ```
 
+### Invoice with an Inline Receiver
+
+Instead of `organization_receiver_user_id`, an invoice may state its receiver in
+`organization_receiver_user` (and its sender in `organization_sender_user`). A person's personal
+number goes in `national_identifier`, checked by the rules of `country_code`, and is kept on the
+contact as its `national_identifier` document (see [Identity Documents](users.md#identity-documents)).
+`information` is refused there with `422`; a company takes `organization_type` and
+`organization_information` instead.
+
+```php
+<?php
+
+$invoice = $client->invoices->create([
+    'organization_receiver_user' => [
+        'organization_user_role_id' => 'org_user_role_customer_xxx',
+        'first_name' => 'Jane',
+        'last_name' => 'Example',
+        'country_code' => 'RO',
+        'national_identifier' => '0000000000000', // placeholder for the person's personal number
+    ],
+    // ...
+]);
+```
+
 ### Invoice with Custom Numbering
 
 ```php
@@ -596,6 +621,30 @@ $result = $client->invoices->peppolPush('org_inv_xxx', 'anaf', [
 $status = $client->invoices->peppolStatus('org_inv_xxx', 'anaf');
 ```
 
+### Answering a Received E-Invoice
+
+Object to an e-invoice through its network while it is open. An objection sent to ANAF cannot be withdrawn.
+
+```php
+<?php
+
+use Enlivy\Enums\NetworkExchange\ResponseReasons;
+use Enlivy\Enums\NetworkExchange\Responses;
+
+$exchange = $client->invoiceNetworkExchanges->respond('org_inv_peppol_xxx', [
+    'response' => Responses::OBJECTED->value,
+    'response_reason' => ResponseReasons::PRICES->value,
+    'response_note' => 'The price agreed was 90 EUR a unit.',
+]);
+
+echo $exchange->status; // the network may have refused it: see rejection_reason
+
+// The supplier settled it outside the network
+$client->invoiceNetworkExchanges->resolve('org_inv_peppol_xxx');
+```
+
+List them with `['kind' => …, 'response' => …, 'resolution' => …]`.
+
 ## Downloading Invoice PDF
 
 ```php
@@ -659,7 +708,7 @@ $prefixes = $client->invoicePrefixes->list();
 $prefix = $client->invoicePrefixes->create([
     'name' => 'Standard Invoices',
     'alias' => 'INV',
-    'type' => 'standard', // standard, proforma, credit_note
+    'type' => 'standard', // standard, proforma, advance, reversal
     'next_number' => 1,
     'padding' => 4, // INV-0001
 ]);
@@ -987,6 +1036,20 @@ $invoice = $client->invoices->retrieve('org_inv_xxx', ['include' => 'reversal_in
 // A reversal, with the invoice it refunds
 $reversal = $client->invoices->retrieve('org_inv_reversal_xxx', ['include' => 'parent_invoice']);
 ```
+
+## What an Invoice Can Tell
+
+Computed includes, read with one invoice:
+
+| Include | Answers |
+|---------|---------|
+| `settlement` | what was paid and what is left |
+| `books` | where it stands in the books, and which fields are locked |
+| `tax_treatment` | the tax treatment and why |
+| `tax_threshold` | whether it crosses a VAT registration threshold |
+| `organization_currency_value` | its amounts in your own currency |
+
+`list()` refuses those marked in [Includes](../includes.md#invoicing).
 
 ## Related
 

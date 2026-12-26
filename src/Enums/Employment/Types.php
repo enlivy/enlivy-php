@@ -13,7 +13,7 @@ enum Types: string
     case PERMANENT = 'permanent';
     case FIXED_TERM = 'fixed_term';
     case PART_TIME = 'part_time';
-    case DAY_LABOURER = 'day_labourer';
+    case DAY_LABORER = 'day_laborer';
     case COPYRIGHT = 'copyright';
     case CONTRACTOR = 'contractor';
     case INTERNSHIP = 'internship';

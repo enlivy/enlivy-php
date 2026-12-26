@@ -9,9 +9,6 @@ use Enlivy\ApiResource;
 /**
  * @property string $id
  * @property string $organization_id
- * @property string|null $branding_name
- * @property string|null $branding_logo_organization_file_id
- * @property string|null $branding_icon_organization_file_id
  * @property array|null $welcome_title_lang_map
  * @property array|null $welcome_description_lang_map
  * @property array|null $success_title_lang_map

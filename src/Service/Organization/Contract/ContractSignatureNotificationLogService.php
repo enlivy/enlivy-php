@@ -23,6 +23,7 @@ class ContractSignatureNotificationLogService extends AbstractService
         'organization_contract',
         'organization_contract_signature',
         'organization',
+        'message_deliveries',
     ];
 
     public const array AVAILABLE_FILTERS = [

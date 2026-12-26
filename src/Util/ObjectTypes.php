@@ -11,18 +11,50 @@ use Enlivy\InvitationCode;
 use Enlivy\OAuthToken;
 use Enlivy\Organization;
 use Enlivy\Organization\AccessGrant;
+use Enlivy\Organization\Accountant;
+use Enlivy\Organization\AccountingAccount;
+use Enlivy\Organization\AccountingAsset;
+use Enlivy\Organization\AccountingAssetCost;
+use Enlivy\Organization\AccountingBookFile;
+use Enlivy\Organization\AccountingEntry;
+use Enlivy\Organization\AccountingEntryLine;
+use Enlivy\Organization\AccountingFiscalYear;
+use Enlivy\Organization\AccountingJournal;
+use Enlivy\Organization\AccountingOpeningImport;
+use Enlivy\Organization\AccountingPeriod;
+use Enlivy\Organization\AccountingPostingRule;
+use Enlivy\Organization\AccountingProfitTaxAdjustment;
+use Enlivy\Organization\AccountingProfitTaxCarryforward;
+use Enlivy\Organization\AccountingSignOff;
+use Enlivy\Organization\AccountingSpread;
+use Enlivy\Organization\AccountingStatementFact;
 use Enlivy\Organization\ApiCredential;
 use Enlivy\Organization\AppInstallation;
 use Enlivy\Organization\AppInstallRequest;
+use Enlivy\Organization\Asset;
+use Enlivy\Organization\AssetCount;
+use Enlivy\Organization\AssetMovement;
+use Enlivy\Organization\AssetPlace;
+use Enlivy\Organization\AssetPurpose;
+use Enlivy\Organization\AssetType;
 use Enlivy\Organization\BankAccount;
 use Enlivy\Organization\BankTransaction;
 use Enlivy\Organization\BankTransactionCostType;
 use Enlivy\Organization\BlockedIdentifier;
 use Enlivy\Organization\BillingSchedule;
+use Enlivy\Organization\CashRegister;
+use Enlivy\Organization\CashRegisterZReport;
 use Enlivy\Organization\CheckoutSession;
 use Enlivy\Organization\Comment;
 use Enlivy\Organization\Contract;
 use Enlivy\Organization\Connection;
+use Enlivy\Organization\EngagementEmail;
+use Enlivy\Organization\EngagementEmailRecipient;
+use Enlivy\Organization\EngagementList;
+use Enlivy\Organization\EngagementOptOut;
+use Enlivy\Organization\EngagementSequence;
+use Enlivy\Organization\EngagementSequenceEnrollment;
+use Enlivy\Organization\EngagementSequenceStep;
 use Enlivy\Organization\HelpdeskConversation;
 use Enlivy\Organization\HelpdeskConversationMessage;
 use Enlivy\Organization\HelpdeskConversationAttachment;
@@ -48,7 +80,7 @@ use Enlivy\Organization\EventDestination;
 use Enlivy\Organization\EventSubscription;
 use Enlivy\Organization\EventTrail;
 use Enlivy\Organization\EventTrailChange;
-use Enlivy\Organization\ExportData;
+use Enlivy\Organization\DataExport;
 use Enlivy\Organization\Employment;
 use Enlivy\Organization\EmploymentAgreement;
 use Enlivy\Organization\EmploymentJurisdiction;
@@ -59,6 +91,8 @@ use Enlivy\Organization\InvoiceChargeLog;
 use Enlivy\Organization\InvoiceNetworkExchange;
 use Enlivy\Organization\InvoiceNotificationLog;
 use Enlivy\Organization\InvoicePrefix;
+use Enlivy\Organization\MessageDelivery;
+use Enlivy\Organization\MessageSuppression;
 use Enlivy\Organization\Notification;
 use Enlivy\Organization\NotificationSubject;
 use Enlivy\Organization\BillingPackage;
@@ -80,6 +114,7 @@ use Enlivy\Organization\ProspectPipeline;
 use Enlivy\Organization\ProspectStage;
 use Enlivy\Organization\Receipt;
 use Enlivy\Organization\ReceiptPrefix;
+use Enlivy\Organization\ReceivedEngagementEmail;
 use Enlivy\Organization\Report;
 use Enlivy\Organization\ReportNotificationLog;
 use Enlivy\Organization\ReportSchema;
@@ -93,6 +128,9 @@ use Enlivy\Organization\TaskBoardColumn;
 use Enlivy\Organization\TaskFeedEntry;
 use Enlivy\Organization\TaskParticipant;
 use Enlivy\Organization\TaskStage;
+use Enlivy\Organization\TaxReturnCorrection;
+use Enlivy\Organization\TaxReturnFile;
+use Enlivy\Organization\TaxReturnFileFiling;
 use Enlivy\Organization\TenantBilling;
 use Enlivy\Organization\TaxClass;
 use Enlivy\Organization\TaxEvent;
@@ -105,6 +143,7 @@ use Enlivy\Organization\TaxType;
 use Enlivy\Organization\User as OrganizationUser;
 use Enlivy\Organization\UserAddress;
 use Enlivy\Organization\UserBankAccount;
+use Enlivy\Organization\UserIdentityDocument;
 use Enlivy\Organization\UserPaymentMethod;
 use Enlivy\Organization\UserRole;
 use Enlivy\Organization\UserRoleAbility;
@@ -160,6 +199,7 @@ final class ObjectTypes
         'user_address' => UserAddress::class,
         'user_payment_method' => UserPaymentMethod::class,
         'user_bank_account' => UserBankAccount::class,
+        'user_identity_document' => UserIdentityDocument::class,
 
         // Organization-scoped: Accounting
         'invoice' => Invoice::class,
@@ -212,6 +252,50 @@ final class ObjectTypes
         'tax_event' => TaxEvent::class,
         'tax_filing_period' => TaxFilingPeriod::class,
         'tax_filing_period_payment' => TaxFilingPeriodPayment::class,
+        'tax_return_correction' => TaxReturnCorrection::class,
+        'tax_return_file' => TaxReturnFile::class,
+        'tax_return_file_filing' => TaxReturnFileFiling::class,
+
+        // Organization-scoped: Books
+        'accountant' => Accountant::class,
+        'accounting_account' => AccountingAccount::class,
+        'accounting_asset' => AccountingAsset::class,
+        'accounting_asset_cost' => AccountingAssetCost::class,
+        'accounting_book_file' => AccountingBookFile::class,
+        'accounting_entry' => AccountingEntry::class,
+        'accounting_fiscal_year' => AccountingFiscalYear::class,
+        'accounting_profit_tax_adjustment' => AccountingProfitTaxAdjustment::class,
+        'accounting_statement_fact' => AccountingStatementFact::class,
+        'accounting_journal' => AccountingJournal::class,
+        'accounting_opening_import' => AccountingOpeningImport::class,
+        'accounting_period' => AccountingPeriod::class,
+        'accounting_posting_rule' => AccountingPostingRule::class,
+        'accounting_profit_tax_carryforward' => AccountingProfitTaxCarryforward::class,
+        'accounting_spread' => AccountingSpread::class,
+        'accounting_entry_line' => AccountingEntryLine::class,
+        'accounting_sign_off' => AccountingSignOff::class,
+
+        // Organization-scoped: Assets & Cash Registers
+        'asset' => Asset::class,
+        'asset_purpose' => AssetPurpose::class,
+        'asset_count' => AssetCount::class,
+        'asset_movement' => AssetMovement::class,
+        'asset_place' => AssetPlace::class,
+        'asset_type' => AssetType::class,
+        'cash_register' => CashRegister::class,
+        'cash_register_z_report' => CashRegisterZReport::class,
+
+        // Organization-scoped: Engagement & Message Delivery
+        'engagement_email' => EngagementEmail::class,
+        'engagement_email_recipient' => EngagementEmailRecipient::class,
+        'engagement_list' => EngagementList::class,
+        'engagement_opt_out' => EngagementOptOut::class,
+        'engagement_sequence' => EngagementSequence::class,
+        'engagement_sequence_enrollment' => EngagementSequenceEnrollment::class,
+        'received_engagement_email' => ReceivedEngagementEmail::class,
+        'message_delivery' => MessageDelivery::class,
+        'message_suppression' => MessageSuppression::class,
+        'engagement_sequence_step' => EngagementSequenceStep::class,
 
         // Organization-scoped: Payroll
         'payslip' => Payslip::class,
@@ -254,7 +338,7 @@ final class ObjectTypes
         'event_subscription' => EventSubscription::class,
         'event_trail' => EventTrail::class,
         'event_trail_change' => EventTrailChange::class,
-        'export_data' => ExportData::class,
+        'data_export' => DataExport::class,
 
         // Organization-scoped: Membership & Billing
         'billing_package' => BillingPackage::class,

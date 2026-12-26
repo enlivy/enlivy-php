@@ -17,6 +17,7 @@ class UserOrganizationSettingService extends AbstractService
 
     /**
      * Set one setting for this user within the organization. The new value goes in `value`.
+     * Which emails a person receives is set with `organizationUsers->updateEmailNotifications()`.
      */
     public function update(string $userId, string $orgId, string $key, array $params, ?RequestOptions $opts = null): EnlivyObject
     {

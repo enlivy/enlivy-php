@@ -17,6 +17,7 @@ use Enlivy\ApiResource;
  * @property bool $notifications_enabled
  * @property string|null $assigned_by_organization_user_id
  * @property string|null $assigned_at
+ * @property string|null $snoozed_until
  * @property string $created_at
  * @property string $updated_at
  */

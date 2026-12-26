@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization\Tax;
 
 use Enlivy\Collection;
+use Enlivy\EnlivyObject;
 use Enlivy\Organization\TaxEvent;
 use Enlivy\Service\AbstractService;
 use Enlivy\Service\Concern\HasRestore;
@@ -87,5 +88,17 @@ class TaxEventService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var TaxEvent */
         return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+    }
+
+    /**
+     * Give the documents issued between `date_from` and `date_to` their tax treatment and tax events. A dry run
+     * unless `apply`. Writes 200 documents and examines 1,000 at most, from the first day on: `remaining` counts
+     * those it did not reach, so ask for a shorter span.
+     */
+    public function extract(array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/extract'), $params, $opts, EnlivyObject::class);
     }
 }

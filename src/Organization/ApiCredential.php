@@ -23,6 +23,7 @@ use Enlivy\ApiResource;
  * @property array|null $supports
  * @property string|null $synced_since_at
  * @property string|null $last_synced_at
+ * @property string|null $delivery_report_url
  * @property string $created_at
  * @property string $updated_at
  */

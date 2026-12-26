@@ -33,6 +33,16 @@ class ReportService extends AbstractPortalService
         return $this->request('GET', $this->portalPath($orgId, 'reports/overview'), $params, $opts);
     }
 
+    /**
+     * How many reports `list()` holds under the same filters and the time worked, also by month, author and schema.
+     */
+    public function summary(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->portalPath($orgId, 'reports/summary'), $params, $opts, EnlivyObject::class);
+    }
+
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
         $this->validateIncludes($params);

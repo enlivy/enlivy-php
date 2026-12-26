@@ -19,6 +19,9 @@ use Enlivy\ApiResource;
  * @property array|null $custom_inbound_success_title_lang_map
  * @property array|null $custom_inbound_success_message_lang_map
  * @property array|null $custom_inbound_success_actions
+ * @property string|null $branding_name
+ * @property string|null $branding_logo_organization_file_id
+ * @property string|null $branding_icon_organization_file_id
  * @property string|null $deleted_by_user_id
  * @property string|null $deleted_at
  * @property string $created_at

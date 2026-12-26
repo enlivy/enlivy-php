@@ -239,7 +239,7 @@ $proposal = $client->proposals->create([
                     'order' => 2,
                 ],
             ],
-        },
+        ],
     ],
 ]);
 ```
@@ -277,7 +277,7 @@ $proposal = $client->proposals->create([
                     'order' => 2,
                 ],
             ],
-        },
+        ],
     ],
 ]);
 ```
@@ -307,7 +307,7 @@ $proposal = $client->proposals->create([
                     'order' => 1,
                 ],
             ],
-        },
+        ],
     ],
 ]);
 ```

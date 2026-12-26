@@ -8,6 +8,7 @@ use Enlivy\Collection;
 use Enlivy\EnlivyObject;
 use Enlivy\Organization\TaxFilingPeriod;
 use Enlivy\Service\AbstractService;
+use Enlivy\Service\Concern\HasEventTrails;
 use Enlivy\Service\Concern\HasRestore;
 use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Service\Concern\HasIncludes;
@@ -18,11 +19,12 @@ use Enlivy\Util\RequestOptions;
  */
 class TaxFilingPeriodService extends AbstractService
 {
+    use HasEventTrails;
     use HasRestore;
     use HasIncludes;
     use HasFilters;
 
-    protected const string RESOURCE = 'tax-filing-periods';
+    protected const string RESOURCE = 'tax-filings/periods';
     protected const ?string RESOURCE_CLASS = TaxFilingPeriod::class;
 
     public const array AVAILABLE_INCLUDES = [
@@ -110,5 +112,73 @@ class TaxFilingPeriodService extends AbstractService
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
         return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/return"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * What the return file asks a person for, with the answers Enlivy already holds.
+     */
+    public function returnFileInputs(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/return-file"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * The return its file would state: its lines, what refuses it, what the period misses, and the `content_hash`
+     * `confirmReturnFile()` takes. Writes nothing.
+     */
+    public function previewReturnFile(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/return-file/preview"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Confirm what nobody stated in the return, as the preview lists it under `unstated`. A `409` without a code
+     * means the records moved: preview again.
+     */
+    public function confirmReturnFile(string $id, array $params, ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/return-file/confirmation"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * Write the file the tax authority takes and keep it in `taxReturnFiles`, for a person to validate, sign and
+     * submit. `content` is base64; `return_file` is the file kept, null when none was.
+     */
+    public function writeReturnFile(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/return-file"), $params, $opts, EnlivyObject::class);
+    }
+
+    public function salesJournal(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/sales-journal"), $params, $opts, EnlivyObject::class);
+    }
+
+    public function purchaseJournal(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/purchase-journal"), $params, $opts, EnlivyObject::class);
+    }
+
+    /**
+     * The return beside what Enlivy works out for it today, the documents it lists and the other returns it must
+     * agree with. Writes nothing.
+     */
+    public function reconciliations(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    {
+        $orgId = $this->resolveOrganizationId($params, $opts);
+
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/reconciliations"), $params, $opts, EnlivyObject::class);
     }
 }
