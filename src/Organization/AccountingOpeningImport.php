@@ -15,7 +15,7 @@ use Enlivy\EnlivyObject;
  * @property string $format
  * @property int $file_size
  * @property string $content_hash
- * @property EnlivyObject $mapping
+ * @property EnlivyObject|array{} $mapping
  * @property string $balance_date
  * @property int $row_count
  * @property string $debit_total
@@ -27,8 +27,12 @@ use Enlivy\EnlivyObject;
  * @property string|null $replaced_at
  * @property array $to_state_next
  * @property string|null $created_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_accounting_entry
+ * @property (EnlivyObject&object{data: mixed})|null $organization_accounting_fiscal_year
  */
 class AccountingOpeningImport extends ApiResource
 {

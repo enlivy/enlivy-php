@@ -1,0 +1,2313 @@
+[
+  {
+    "operations": ["GET /organizations/{organization}/users"],
+    "query": {
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"},
+      "organization_user_role_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/users/{organizationUser}/activity"],
+    "query": {
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospects", "GET /organizations/{organization}/projects", "GET /organizations/{organization}/reusable-content"],
+    "query": {
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/guidelines"],
+    "query": {
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/playbooks"],
+    "query": {
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "parent_organization_playbook_id": {"type":"string"},
+      "id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/project-roles"],
+    "query": {
+      "alias": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/projects/{organizationProject}/prospect-stages"],
+    "query": {
+      "organization_prospect_stage_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoice-prefixes"],
+    "query": {
+      "type": {"type":"string","enum":["standard","reversal","proforma","advance"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/products"],
+    "query": {
+      "is_sold": {"type":"boolean"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tax-rates"],
+    "query": {
+      "has_eu_vat_properties": {"type":"boolean"},
+      "organization_tax_class_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/report-schemas"],
+    "query": {
+      "kind": {"type":"string","enum":["daily_log","work_report","meeting_notes","acceptance","feedback","general"]},
+      "id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/reports"],
+    "query": {
+      "organization_user_id": {"type":"array","items":{"type":"string"}},
+      "organization_project_id": {"type":"array","items":{"type":"string"}},
+      "awaiting_acknowledgement": {"type":"boolean"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/message-deliveries"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "channel": {"type":"string","enum":["email","sms"]},
+      "purpose": {"type":"string"},
+      "status": {"type":"string","enum":["pending","accepted","sent","delivered","undelivered","failed","unknown","bounced","complained","suppressed"]},
+      "subject_type": {"type":"string","when":["required_with:subject_id"]},
+      "subject_id": {"type":"string"},
+      "notification_log_type": {"type":"string","enum":["notification","invoice","proposal","report","contract_signature"],"when":["required_with:notification_log_id"]},
+      "notification_log_id": {"type":"string"},
+      "dispatch_id": {"type":"string"},
+      "organization_api_credential_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/message-suppressions"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "channel": {"type":"string","enum":["email","sms"]},
+      "recipient": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tenant-billing/payment-methods"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "payment_provider": {"type":"string","enum":["stripe","paypal"]},
+      "type": {"type":"string","enum":["card","apple_pay","google_pay","paypal","sepa_debit","us_bank_account","bacs_debit","ach_debit","klarna","ideal"]},
+      "origin": {"type":"string","enum":["platform_setup","imported_off_platform","manual_entry","api_bind"]},
+      "status": {"type":"string","enum":["active","inactive","expired","requires_verification","removed_by_user","removed_by_admin","removed_by_provider"]},
+      "is_default": {"type":"boolean"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/setting-localizations"],
+    "query": {
+      "group": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-account-data/bridge"],
+    "query": {
+      "requisition_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /users/{user}/organizations/{organization}/settings"],
+    "query": {
+      "keys": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/helpdesk/conversations/analytics/reply-performance"],
+    "query": {
+      "days": {"type":"integer"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/accounting/fiscal-years/{accountingFiscalYear}/profit-tax-base"],
+    "query": {
+      "on": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices/network-exchanges/{institutionId}/pull"],
+    "query": {
+      "date_from": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/payslips/{organizationPayslip}/download"],
+    "query": {
+      "locale": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tenant-billing/invoices/{organizationInvoice}/download"],
+    "query": {
+      "locale": {"type":"string"},
+      "type": {"type":"string","enum":["pdf","at_gov_xml","at_nat_xml","es_xml","nl_xml","it_xml","ro_xml","peppol","cii","de_xml","de_cii_xml","facturx"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/playbooks/{organizationPlaybook}/download"],
+    "query": {
+      "layout": {"type":"string","enum":["standard","standard_with_toc"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/search"],
+    "query": {
+      "q": {"type":"string","required":true},
+      "locale": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/calculate-tax-total"],
+    "query": {
+      "organization_tax_rate_id": {"type":"string","required":true},
+      "organization_receiver_user_id": {"type":"string","required":true},
+      "amount": {"type":"number","required":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/calculate-currency-conversion"],
+    "query": {
+      "amount": {"type":"number","required":true},
+      "from_currency": {"type":"string","required":true},
+      "to_currency": {"type":"string","required":true},
+      "date": {"type":"string"},
+      "conversion_fee": {"type":"number"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/calculate-due-date"],
+    "query": {
+      "issued_at": {"type":"string","required":true},
+      "payment_method": {"type":"string","enum":["bank_transfer","card_payment","stripe_card_payment","paypal","cash","paid_by_personal_funds"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/translate"],
+    "query": {
+      "entity": {"type":"string"},
+      "field": {"type":"string","when":["required_with:entity"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/determine-payslip-line-codes"],
+    "query": {
+      "organization_employment_id": {"type":"string"},
+      "period_end": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-transactions/analytics/{analyticsType}"],
+    "query": {
+      "organization_bank_account_id": {"type":"string"},
+      "direction": {"type":"string","enum":["inbound","outbound"]},
+      "entity_state": {"type":"string","enum":["any","attached","unattached","type_assigned","type_assigned_no_connections"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices/analytics/{analyticsType}"],
+    "query": {
+      "direction": {"type":"string","enum":["inbound","outbound"]},
+      "group_by_user_role": {"type":"string","enum":["sender","receiver"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/payslips/analytics/{analyticsType}"],
+    "query": {
+      "group_by_user_role": {"type":"string","enum":["sender","receiver","organization_sender_user_id","organization_receiver_user_id"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/receipts/analytics/{analyticsType}"],
+    "query": {
+      "convert_to_currency": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospects/analytics"],
+    "query": {
+      "start_date": {"type":"string","required":true},
+      "end_date": {"type":"string","required":true},
+      "assigned_organization_user_id": {"type":"string"},
+      "assigned_organization_project_id": {"type":"string"},
+      "source_type": {"type":"string","enum":["inbound","outbound"]},
+      "convert_to_currency": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/calculate-billing-package-price"],
+    "query": {
+      "line_quantities": {"type":"array","items":{"type":"object","properties":{"id":{"type":"string","required":true},"quantity":{"type":"integer","required":true}}}},
+      "selected_group_items": {"type":"array","items":{"type":"object","properties":{"id":{"type":"string","required":true},"quantity":{"type":"integer","nullable":true}}}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/*/event-trails"],
+    "query": {
+      "event_type": {"type":"array","items":{"type":"string","enum":["created","updated","status_changed","deleted","restored","finalized","migrated","reversed","unposted","attested","charged","charge_failed","refunded","refund_failed","payment_method_changed","cancelled","payment_generated","prorated_adjustment_generated","line_item_changed","tax_breakdown_changed","phase_changed","scheduled_payment_changed","jurisdiction_changed","agreement_changed","needs_attention","connection_changed","network_exchange_changed","reversal_changed","replaced","file_changed","identity_document_changed"]}},
+      "origin": {"type":"array","items":{"type":"string","enum":["back_office","client_portal","cron","webhook","system"]}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices/charge-logs"],
+    "query": {
+      "status": {"type":"array","items":{"type":"string","enum":["in_progress","succeeded","failed","requires_action","already_paid"]}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices"],
+    "query": {
+      "bank_account_id": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/receipts"],
+    "query": {
+      "bank_account_id": {"type":"array","items":{"type":"string"}},
+      "organization_invoice_id": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/receipts"],
+    "query": {
+      "organization_invoice_id": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/users/imports", "GET /organizations/{organization}/prospects/imports", "GET /organizations/{organization}/products/imports"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "ids": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/reports"],
+    "body": {
+      "period_from": {"type":"string","when":["required when the report schema covers a period"]},
+      "period_to": {"type":"string","when":["required when the report schema covers a period"]},
+      "recipient_organization_user_id": {"type":"string","nullable":true,"when":["taken when the report schema names a recipient"]},
+      "organization_task_id": {"type":"string","nullable":true},
+      "status": {"type":"string","enum":["draft","submitted"]},
+      "links": {"type":"array","items":{"type":"object","properties":{"type":{"type":"string","enum":["invoice","contract","receipt","proposal","billing_schedule","prospect","task"],"required":true},"id":{"type":"string","required":true}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/reports/{organizationReport}"],
+    "body": {
+      "period_from": {"type":"string"},
+      "period_to": {"type":"string"},
+      "recipient_organization_user_id": {"type":"string","nullable":true,"when":["taken when the report schema names a recipient"]},
+      "organization_task_id": {"type":"string","nullable":true},
+      "status": {"type":"string","enum":["submitted"]},
+      "links": {"type":"array","items":{"type":"object","properties":{"type":{"type":"string","enum":["invoice","contract","receipt","proposal","billing_schedule","prospect","task"],"required":true},"id":{"type":"string","required":true}}}}
+    }
+  },
+  {
+    "operations": ["POST /user-client-portal/organizations/{organization}/reports"],
+    "body": {
+      "period_from": {"type":"string","when":["required when the report schema covers a period"]},
+      "period_to": {"type":"string","when":["required when the report schema covers a period"]},
+      "recipient_organization_user_id": {"type":"string","nullable":true,"when":["taken when the report schema names a recipient"]},
+      "organization_task_id": {"type":"string","nullable":true},
+      "status": {"type":"string","enum":["draft","submitted"]}
+    }
+  },
+  {
+    "operations": ["PUT /user-client-portal/organizations/{organization}/reports/{organizationReport}"],
+    "body": {
+      "period_from": {"type":"string"},
+      "period_to": {"type":"string"},
+      "recipient_organization_user_id": {"type":"string","nullable":true,"when":["taken when the report schema names a recipient"]},
+      "organization_task_id": {"type":"string","nullable":true},
+      "status": {"type":"string","enum":["submitted"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/contracts", "PUT /organizations/{organization}/contracts/{organizationContract}"],
+    "body": {
+      "organization_contract_prefix_id": {"type":"string","when":["taken for an internal contract of the category core"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-events", "PUT /organizations/{organization}/tax-events/{organizationTaxEvent}"],
+    "body": {
+      "revenue_type": {"type":"string","enum":["interest","other_operating_income","other_financial_income","fixed_asset_sale","discounts_received","subsidy","insurance_compensation","provision_reversal","exchange_difference","dividends","foreign_income_taxed"],"nullable":true,"when":["taken for a manual event of the direction output"]},
+      "organization_bank_transaction_id": {"type":"string","nullable":true,"when":["taken beside revenue_type"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/book-files/signed-copies"],
+    "body": {
+      "format": {"type":"string","enum":["pdf","csv"],"required":true},
+      "retention": {"type":"string","enum":["temporary","kept"],"nullable":true},
+      "disposition_number": {"type":"string","nullable":true},
+      "disposition_date": {"type":"string","nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/service-integration/stripe/connect", "POST /organizations/{organization}/service-integration/anaf/connect", "POST /organizations/{organization}/service-integration/slack/connect"],
+    "body": {
+      "success_url": {"type":"string","required":true},
+      "failed_url": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices", "PUT /organizations/{organization}/invoices/{organizationInvoice}"],
+    "body": {
+      "organization_sender_user": {"type":"object","properties":{"country_code":{"type":"string","required":true},"organization_user_role_id":{"type":"string"},"name":{"type":"string","when":["required for a business role"]},"first_name":{"type":"string","when":["required for a role of a person"]},"last_name":{"type":"string","when":["required for a role of a person"]},"email":{"type":"string","nullable":true},"phone_number":{"type":"string"},"phone_number_country_code":{"type":"string","nullable":true},"address_line_1":{"type":"string"},"address_line_2":{"type":"string","nullable":true},"address_city":{"type":"string"},"address_county":{"type":"string"},"address_state":{"type":"string"},"address_zip_code":{"type":"string","nullable":true},"address_iso_3166":{"type":"string","nullable":true},"national_identifier":{"type":"string","nullable":true},"organization_type":{"type":"string","nullable":true},"organization_information":{"type":"object"},"locale":{"type":"string"},"timezone":{"type":"string"},"birthdate":{"type":"string","nullable":true},"birthplace":{"type":"string","nullable":true},"citizenship":{"type":"string","nullable":true},"payment_stripe_customer_id":{"type":"string","nullable":true},"payment_stripe_customer_ids":{"type":"array","items":{"type":"string"},"when":["required_with:payment_stripe_customer_id"],"nullable":true}}},
+      "organization_receiver_user": {"type":"object","properties":{"country_code":{"type":"string","required":true},"organization_user_role_id":{"type":"string"},"name":{"type":"string","when":["required for a business role"]},"first_name":{"type":"string","when":["required for a role of a person"]},"last_name":{"type":"string","when":["required for a role of a person"]},"email":{"type":"string","nullable":true},"phone_number":{"type":"string"},"phone_number_country_code":{"type":"string","nullable":true},"address_line_1":{"type":"string"},"address_line_2":{"type":"string","nullable":true},"address_city":{"type":"string"},"address_county":{"type":"string"},"address_state":{"type":"string"},"address_zip_code":{"type":"string","nullable":true},"address_iso_3166":{"type":"string","nullable":true},"national_identifier":{"type":"string","nullable":true},"organization_type":{"type":"string","nullable":true},"organization_information":{"type":"object"},"locale":{"type":"string"},"timezone":{"type":"string"},"birthdate":{"type":"string","nullable":true},"birthplace":{"type":"string","nullable":true},"citizenship":{"type":"string","nullable":true},"payment_stripe_customer_id":{"type":"string","nullable":true},"payment_stripe_customer_ids":{"type":"array","items":{"type":"string"},"when":["required_with:payment_stripe_customer_id"],"nullable":true}}},
+      "organization_receiver_user_address": {"type":"object","properties":{"country_code":{"type":"string","required":true},"name":{"type":"string","nullable":true},"address_line_1":{"type":"string","required":true},"address_line_2":{"type":"string","nullable":true},"address_city":{"type":"string","required":true},"address_county":{"type":"string","nullable":true},"address_state":{"type":"string","nullable":true},"address_zip_code":{"type":"string","nullable":true},"address_iso_3166":{"type":"string","required":true}},"nullable":true},
+      "organization_bank_account": {"type":"object","properties":{"name":{"type":"string","required":true},"currency":{"type":"string","required":true},"bank_name":{"type":"string","required":true},"bank_address":{"type":"string","required":true},"bank_country_code":{"type":"string","required":true},"account_information":{"type":"object","required":true},"type":{"type":"string","enum":["standard","paypal","stripe"]},"balance":{"type":"number"},"payment_qr_types":{"type":"array","items":{"type":"string","enum":["iso_20022","ropay","sepa"]},"nullable":true}},"nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/apps"],
+    "in_document": false,
+    "body": {
+      "manifest": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true},
+      "documents": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true,"note":"each document under its key, and `new \\stdClass` for none, since an empty array is sent as a list"},
+      "organization_id": {"type":"string","nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/apps/validate"],
+    "in_document": false,
+    "body": {
+      "manifest": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true},
+      "documents": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true,"note":"each document under its key, and `new \\stdClass` for none, since an empty array is sent as a list"}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/apps/{userApp}/revisions"],
+    "in_document": false,
+    "body": {
+      "manifest": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true},
+      "documents": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true,"note":"each document under its key, and `new \\stdClass` for none, since an empty array is sent as a list"},
+      "api_version": {"type":"string","nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/apps/{userApp}/oauth-clients"],
+    "in_document": false,
+    "body": {
+      "redirect_uris": {"type":"array","items":{"type":"string"},"required":true},
+      "recipient_key": {"type":"string","nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/apps/{userApp}/oauth-clients/{oauthClient}/rotate-secret", "POST /users/{user}/apps/{userApp}/webhook-secret/rotate"],
+    "in_document": false,
+    "body": {
+      "recipient_key": {"type":"string","nullable":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/app-registration-requests"],
+    "in_document": false,
+    "body": {
+      "manifest": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true},
+      "documents": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true,"note":"each document under its key, and `new \\stdClass` for none, since an empty array is sent as a list"},
+      "organization_id": {"type":"string","required":true},
+      "redirect_uris": {"type":"array","items":{"type":"string"},"required":true},
+      "permissions": {"type":"object","properties":{"oauth_scopes":{"type":"array","items":{"type":"string"},"required":true},"connector_capabilities":{"type":"array","items":{"type":"string"},"required":true},"context_fields":{"type":"array","items":{"type":"string","enum":["organization_user_id","helpdesk_conversation_id","organization_report_id","organization_invoice_id","organization_billing_schedule_id","actor_email","actor_name"]},"required":true}},"required":true},
+      "recipient_key": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/app-registration-requests/validate"],
+    "in_document": false,
+    "body": {
+      "manifest": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true},
+      "documents": {"type":"object","names":"array<string, mixed>|\\stdClass","required":true,"note":"each document under its key, and `new \\stdClass` for none, since an empty array is sent as a list"},
+      "organization_id": {"type":"string","required":true},
+      "redirect_uris": {"type":"array","items":{"type":"string"},"required":true},
+      "permissions": {"type":"object","properties":{"oauth_scopes":{"type":"array","items":{"type":"string"},"required":true},"connector_capabilities":{"type":"array","items":{"type":"string"},"required":true},"context_fields":{"type":"array","items":{"type":"string","enum":["organization_user_id","helpdesk_conversation_id","organization_report_id","organization_invoice_id","organization_billing_schedule_id","actor_email","actor_name"]},"required":true}},"required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/app-installations"],
+    "in_document": false,
+    "body": {
+      "user_app_id": {"type":"string","required":true},
+      "user_app_revision_id": {"type":"string","required":true},
+      "permissions": {"type":"object","properties":{"oauth_scopes":{"type":"array","items":{"type":"string"},"required":true},"connector_capabilities":{"type":"array","items":{"type":"string"},"required":true},"context_fields":{"type":"array","items":{"type":"string","enum":["organization_user_id","helpdesk_conversation_id","organization_report_id","organization_invoice_id","organization_billing_schedule_id","actor_email","actor_name"]},"required":true}},"required":true},
+      "capability_holders": {"type":"string","enum":["everyone","admins","roles"],"nullable":true},
+      "capability_holder_role_ids": {"type":"array","items":{"type":"string"},"when":["required_if:capability_holders,roles","prohibited_unless:capability_holders,roles"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/app-install-requests"],
+    "in_document": false,
+    "body": {
+      "user_app_id": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "reported_by_organization_user_id": {"type":"string"},
+      "report_date_from": {"type":"string"},
+      "report_date_to": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "organization_report_schema_id": {"type":"string"},
+      "organization_task_id": {"type":"string"},
+      "recipient_organization_user_id": {"type":"string"},
+      "kind": {"type":"string","enum":["daily_log","work_report","meeting_notes","acceptance","feedback","general"]},
+      "status": {"type":"string","enum":["draft","submitted","acknowledged"]},
+      "awaiting_acknowledgement": {"type":"boolean"},
+      "from_others": {"type":"boolean"},
+      "linked_type": {"type":"string","enum":["invoice","contract","receipt","proposal","billing_schedule","prospect","task"],"when":["required_with:linked_id"]},
+      "linked_id": {"type":"string","when":["required_with:linked_type"]},
+      "organization_user_id": {"type":"array","items":{"type":"string"}},
+      "organization_user_role_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports/summary"],
+    "query": {
+      "reported_by_organization_user_id": {"type":"string"},
+      "report_date_from": {"type":"string"},
+      "report_date_to": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "organization_report_schema_id": {"type":"string"},
+      "organization_task_id": {"type":"string"},
+      "recipient_organization_user_id": {"type":"string"},
+      "kind": {"type":"string","enum":["daily_log","work_report","meeting_notes","acceptance","feedback","general"]},
+      "status": {"type":"string","enum":["draft","submitted","acknowledged"]},
+      "awaiting_acknowledgement": {"type":"boolean"},
+      "from_others": {"type":"boolean"},
+      "linked_type": {"type":"string","enum":["invoice","contract","receipt","proposal","billing_schedule","prospect","task"],"when":["required_with:linked_id"]},
+      "linked_id": {"type":"string","when":["required_with:linked_type"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports/overview"],
+    "query": {
+      "reported_by_organization_user_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/report-schemas"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "access_ability": {"type":"string","enum":["create","view_own","view_others","edit_own"]},
+      "access_project_id": {"type":"string"},
+      "kind": {"type":"string","enum":["daily_log","work_report","meeting_notes","acceptance","feedback","general"]},
+      "id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/guidelines"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "access_ability": {"type":"string","enum":["view","edit","view_revisions","download"]},
+      "access_project_id": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/playbooks"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "access_ability": {"type":"string","enum":["view","edit","view_revisions","download"]},
+      "access_project_id": {"type":"string"},
+      "organization_project_id": {"type":"string"},
+      "id": {"type":"string"},
+      "parent_organization_playbook_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/payment-methods"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "payment_provider": {"type":"string","enum":["stripe","paypal"]},
+      "type": {"type":"string","enum":["card","apple_pay","google_pay","paypal","sepa_debit","us_bank_account","bacs_debit","ach_debit","klarna","ideal"]},
+      "origin": {"type":"string","enum":["platform_setup","imported_off_platform","manual_entry","api_bind"]},
+      "status": {"type":"string","enum":["active","inactive","expired","requires_verification","removed_by_user","removed_by_admin","removed_by_provider"]},
+      "is_default": {"type":"boolean"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/prospects", "GET /user-client-portal/organizations/{organization}/prospects"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"},
+      "ids": {"type":"array","items":{"type":"string"}},
+      "organization_prospect_stage_id": {"type":"string"},
+      "organization_prospect_pipeline_id": {"type":"string"},
+      "assigned_organization_user_id": {"type":"string"},
+      "assigned_organization_project_id": {"type":"string"},
+      "source_type": {"type":"string","enum":["inbound","outbound"]},
+      "email": {"type":"string"},
+      "source_channel": {"type":"string"},
+      "source_medium": {"type":"string"},
+      "source_campaign": {"type":"string"},
+      "is_stalled": {"type":"boolean"},
+      "state_qualified_at_from": {"type":"string"},
+      "state_qualified_at_to": {"type":"string"},
+      "state_disqualified_at_from": {"type":"string"},
+      "state_disqualified_at_to": {"type":"string"},
+      "state_won_at_from": {"type":"string"},
+      "state_won_at_to": {"type":"string"},
+      "state_lost_at_from": {"type":"string"},
+      "state_lost_at_to": {"type":"string"},
+      "assignment": {"type":"string","enum":["mine","unassigned","all"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/prospects"],
+    "query": {
+      "organization_project_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/pipelines/{organizationProspectPipeline}/board", "GET /user-client-portal/organizations/{organization}/pipelines/{organizationProspectPipeline}/board"],
+    "query": {
+      "stage_types": {"type":"array","items":{"type":"string","enum":["open","qualified","disqualified","won","lost"]}},
+      "source_type": {"type":"string","enum":["inbound","outbound"]},
+      "assignment": {"type":"string","enum":["mine","unassigned","all"]},
+      "assigned_organization_user_id": {"type":"string"},
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/pipelines/{organizationProspectPipeline}/board"],
+    "query": {
+      "organization_project_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/working-time-days/month"],
+    "query": {
+      "organization_employment_id": {"type":"string","required":true},
+      "month": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/billing-schedules"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "name": {"type":"string"},
+      "status": {"type":"string","enum":["pending","active","payment_method_required","payment_failed","paused","awaiting_payment","completed","cancelled"]},
+      "status_group": {"type":"array","items":{"type":"string","enum":["ongoing","payment_issue","ended"]}},
+      "ids": {"type":"array","items":{"type":"string"}},
+      "direction": {"type":"string","enum":["inbound","outbound"]},
+      "organization_sender_user_id": {"type":"string"},
+      "organization_receiver_user_id": {"type":"string"},
+      "organization_contract_id": {"type":"string"},
+      "organization_bank_account_id": {"type":"string"},
+      "subscription_only": {"type":"boolean"},
+      "starts_at_from": {"type":"string"},
+      "starts_at_to": {"type":"string"},
+      "ends_at_from": {"type":"string"},
+      "ends_at_to": {"type":"string"},
+      "ends_within_last_days": {"type":"integer"},
+      "cancelled_within_last_days": {"type":"integer"},
+      "product_ids": {"type":"array","items":{"type":"string"}},
+      "frequency": {"type":"array","items":{"type":"string","enum":["weekly","biweekly","monthly","every_3_months","every_6_months","yearly"]}},
+      "organization_billing_package_subscription_term_id": {"type":"string"},
+      "organization_billing_package_id": {"type":"string","nullable":true},
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"},
+      "updated_at_from": {"type":"string"},
+      "updated_at_to": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/network-exchanges"],
+    "query": {
+      "response": {"type":"string","enum":["objected"]},
+      "resolution": {"type":"string","enum":["corrected","resolved","open"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/prospects/{organizationProspect}/activities"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "performed_by_organization_user_id": {"type":"string"},
+      "organization_report_id": {"type":"string"},
+      "organization_file_id": {"type":"string"},
+      "organization_prospect_stage_path_id": {"type":"string"},
+      "activity_at_from": {"type":"string"},
+      "activity_at_to": {"type":"string"},
+      "created_at_from": {"type":"string"},
+      "created_at_to": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/projects"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"},
+      "order": {"type":"string","enum":["asc","desc"]},
+      "title": {"type":"string"},
+      "description": {"type":"string"},
+      "ids": {"type":"array","items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/billing-packages", "GET /user-client-portal/organizations/{organization}/proposals", "GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/members", "GET /user-client-portal/organizations/{organization}/helpdesk/conversations", "GET /user-client-portal/organizations/{organization}/pipelines"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/accounting/accountants/{accountant}"],
+    "body": {
+      "professional_body": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices"],
+    "body": {
+      "organization_receiver_user_id": {"when":["required without `organization_receiver_user`, unless `direction` is `inbound`","missing_with:organization_receiver_user"],"required":false}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/files"],
+    "query": {
+      "q": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/user-client-portal-sessions", "GET /organizations/{organization}/user-client-portal-sessions/{userClientPortalSession}"],
+    "query": {
+      "include": {"type":"array","items":{"type":"string","enum":["organization","organization_user"]}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/products/imports"],
+    "body": {
+      "field_position_price_map": {"type":"object","nullable":true,"values":{"type":"integer"}},
+      "field_position_name_map": {"type":"object","nullable":true,"values":{"type":"integer"}},
+      "field_position_description_map": {"type":"object","nullable":true,"values":{"type":"integer"}},
+      "field_position_note_map": {"type":"object","nullable":true,"values":{"type":"integer"}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/imports"],
+    "body": {
+      "field_position_identity_map": {"type":"object","nullable":true,"values":{"type":"integer"}},
+      "field_position_information_map": {"type":"object","nullable":true,"values":{"type":"integer"}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/accountants"],
+    "body": {
+      "professional_body": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/helpdesk/conversations/{helpdeskConversation}/assign"],
+    "body": {
+      "organization_helpdesk_teammate_id": {"type":"string","when":["required_without:organization_helpdesk_team_id"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/misc/upload-links"],
+    "body": {
+      "extension": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/engagement/lists", "POST /organizations/{organization}/engagement/lists/preview"],
+    "body": {
+      "rules": {"type":"array","items":{"type":"object","properties":{"type":{"type":"string","enum":["group","person","has","has_none","prospect"],"required":true,"note":"`person`, `has` and `has_none` for an audience of `organization_users`, `prospect` for one of `prospects`, and `group` for either"},"match":{"type":"string","enum":["all","any"],"when":["required_if:rules.*.type,group","prohibited_unless:rules.*.type,group"]},"field":{"type":"string","enum":["organization_user_role_id","tag_ids","address_country_code","country_code","locale","created_at"],"when":["required_if:rules.*.type,person","prohibited_unless:rules.*.type,person"]},"condition":{"type":"string","enum":["is","is_not","in","not_in","is_set","is_not_set","within_last_days"],"when":["required_if:rules.*.type,person","prohibited_unless:rules.*.type,person"],"note":"`tag_ids` takes `in`, `not_in`, `is_set` and `is_not_set`, `created_at` takes `within_last_days` alone, and every other field takes all but that one"},"value":{"type":"mixed","names":"string|int|array<string>","nullable":true,"when":["prohibited_unless:rules.*.type,person"],"note":"one value for `is` and `is_not`, a list for `in` and `not_in`, a number of days for `within_last_days`, and none for `is_set` and `is_not_set`"},"relation":{"type":"string","enum":["invoices","billing_schedules","proposals"],"when":["required_if:rules.*.type,has,has_none","prohibited_unless:rules.*.type,has,has_none"]},"filters":{"type":"object","nullable":true,"when":["prohibited_unless:rules.*.type,has,has_none,prospect"],"note":"the filters the list of that `relation` takes, or the list of prospects for `prospect`. Refused are `q`, `q_in`, `ids`, `deleted`, `direction`, `include`, `order`, `order_by`, `limit`, `page`, `organization_user_id`, `organization_sender_user_id` and `organization_receiver_user_id`"},"rules":{"type":"array","when":["required_if:rules.*.type,group","prohibited_unless:rules.*.type,group"],"items":{"type":"object","properties":{"type":{"type":"string","enum":["person","has","has_none","prospect"],"required":true},"field":{"type":"string","enum":["organization_user_role_id","tag_ids","address_country_code","country_code","locale","created_at"],"when":["required_if:rules.*.rules.*.type,person","prohibited_unless:rules.*.rules.*.type,person"]},"condition":{"type":"string","enum":["is","is_not","in","not_in","is_set","is_not_set","within_last_days"],"when":["required_if:rules.*.rules.*.type,person","prohibited_unless:rules.*.rules.*.type,person"]},"value":{"type":"mixed","names":"string|int|array<string>","nullable":true,"when":["prohibited_unless:rules.*.rules.*.type,person"]},"relation":{"type":"string","enum":["invoices","billing_schedules","proposals"],"when":["required_if:rules.*.rules.*.type,has,has_none","prohibited_unless:rules.*.rules.*.type,has,has_none"]},"filters":{"type":"object","nullable":true,"when":["prohibited_unless:rules.*.rules.*.type,has,has_none,prospect"]}}},"note":"each as a rule outside a group, and a group holds no other group"}}},"required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/prospects/{organizationProspect}/merge"],
+    "body": {
+      "field_choices": {"type":"object","nullable":true,"values":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tenant-billing/invoices", "GET /organizations/{organization}/tenant-billing/invoices/{organizationInvoice}"],
+    "query": {
+      "include": {"type":"array","items":{"type":"string","enum":["receiver_user","receiver_user_address","line_items","receipts","party_locales","taxes","charge_logs","latest_charge_log","reversal_invoices","parent_invoice"]}}
+    }
+  },
+  {
+    "operations": ["DELETE /organizations/{organization}/user-roles/{organizationUserRole}/abilities"],
+    "query": {
+      "abilities": {"type":"array","required":true,"items":{"type":"string"}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices"],
+    "body": {
+      "payment_method": {"when":["required_unless:source,external"]},
+      "line_items": {"when":["required_unless:source,external"],"items":{"properties":{"advance_organization_invoice_id":{"when":["prohibited_if:type,reversal,proforma,advance"]},"sub_total":{"when":["exclude_unless:source,external","exclude_unless:direction,inbound"]}}}},
+      "receiver_custom_identity_is_business": {"when":["required_if:receiver_has_custom_identity,true"]},
+      "receiver_custom_identity_name": {"when":["required_if:receiver_has_custom_identity,true"]},
+      "sender_custom_identity_is_business": {"when":["required_if:sender_has_custom_identity,true"]},
+      "sender_custom_identity_name": {"when":["required_if:sender_has_custom_identity,true"]},
+      "sub_total": {"when":["exclude_unless:source,external"]},
+      "tax_total": {"when":["exclude_unless:source,external"]},
+      "discount": {"when":["exclude_unless:source,external"]},
+      "total": {"when":["exclude_unless:source,external"]},
+      "taxes": {"when":["exclude_unless:source,external","refused for an external invoice that charges no tax"],"items":{"properties":{"deduction_rate":{"when":["prohibited_unless:direction,inbound"]},"organization_tax_class_id":{"required":true}}}},
+      "sender_applies_cash_accounting": {"when":["prohibited_unless:direction,inbound"]},
+      "payment_provider_reference": {"when":["missing_unless:payment_method,stripe_card_payment"]},
+      "organization_user_payment_method_id": {"when":["missing_unless:payment_method,stripe_card_payment"]},
+      "bank_account_payment_qr_types": {"when":["exclude_unless:payment_method,bank_transfer"]},
+      "locale_list": {"when":["prohibited_if:source,external"]},
+      "issued_at": {"when":["at most tomorrow unless the status is scheduled"]},
+      "organization_cash_register_z_report_id": {"when":["prohibited_unless:direction,outbound","prohibited_if:type,reversal,proforma"]},
+      "organization_invoice_prefix_id": {"when":["prohibits:organization_invoice_prefix","a prefix of the type of the invoice"]},
+      "organization_sender_user": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]},"national_identifier":{"when":["refused for a business role"]},"payment_stripe_customer_id":{"when":["required_with:organization_sender_user.payment_stripe_customer_ids","one of payment_stripe_customer_ids"]}}},
+      "organization_receiver_user": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]},"national_identifier":{"when":["refused for a business role"]},"payment_stripe_customer_id":{"when":["required_with:organization_receiver_user.payment_stripe_customer_ids","one of payment_stripe_customer_ids"]}}},
+      "organization_receiver_user_address": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/invoices/{organizationInvoice}"],
+    "body": {
+      "organization_receiver_user_id": {"when":["missing_with:organization_receiver_user","required when the direction becomes outbound and the invoice has no receiver"]},
+      "organization_sender_user_id": {"when":["missing_with:organization_sender_user","required when the direction becomes inbound and the invoice has no sender"]},
+      "receiver_custom_identity_is_business": {"when":["required_if:receiver_has_custom_identity,true"]},
+      "receiver_custom_identity_name": {"when":["required_if:receiver_has_custom_identity,true"]},
+      "sender_custom_identity_is_business": {"when":["required_if:sender_has_custom_identity,true"]},
+      "sender_custom_identity_name": {"when":["required_if:sender_has_custom_identity,true"]},
+      "sub_total": {"when":["exclude_unless:source,external"]},
+      "tax_total": {"when":["exclude_unless:source,external"]},
+      "discount": {"when":["exclude_unless:source,external"]},
+      "total": {"when":["exclude_unless:source,external"]},
+      "taxes": {"when":["exclude_unless:source,external","refused for an external invoice that charges no tax"],"items":{"properties":{"deduction_rate":{"when":["prohibited_unless:direction,inbound"]}}}},
+      "sender_applies_cash_accounting": {"when":["prohibited_unless:direction,inbound"]},
+      "line_items": {"items":{"properties":{"advance_organization_invoice_id":{"when":["prohibited_if:type,reversal,proforma,advance"]},"sub_total":{"when":["exclude_unless:source,external","exclude_unless:direction,inbound"]}}}},
+      "payment_provider_reference": {"when":["missing_unless:payment_method,stripe_card_payment"]},
+      "organization_user_payment_method_id": {"when":["missing_unless:payment_method,stripe_card_payment"]},
+      "bank_account_payment_qr_types": {"when":["exclude_unless:payment_method,bank_transfer"]},
+      "locale_list": {"when":["prohibited_if:source,external"]},
+      "issued_at": {"when":["at most tomorrow unless the status is scheduled"]},
+      "organization_cash_register_z_report_id": {"when":["prohibited_unless:direction,outbound","prohibited_if:type,reversal,proforma"]},
+      "organization_invoice_prefix_id": {"when":["prohibits:organization_invoice_prefix","a prefix of the type of the invoice"]},
+      "organization_sender_user": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]},"national_identifier":{"when":["refused for a business role"]},"payment_stripe_customer_id":{"when":["required_with:organization_sender_user.payment_stripe_customer_ids","one of payment_stripe_customer_ids"]}}},
+      "organization_receiver_user": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]},"national_identifier":{"when":["refused for a business role"]},"payment_stripe_customer_id":{"when":["required_with:organization_receiver_user.payment_stripe_customer_ids","one of payment_stripe_customer_ids"]}}},
+      "organization_receiver_user_address": {"properties":{"address_iso_3166":{"when":["a subdivision of country_code"]}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices/{organizationInvoice}/email", "POST /organizations/{organization}/invoices/{organizationInvoice}/payment-link"],
+    "body": {
+      "send_to": {"when":["required when the receiver has no email address"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/receipts"],
+    "body": {
+      "organization_receiver_user_id": {"when":["required_if:direction,outbound"]},
+      "organization_receipt_prefix_id": {"when":["required_without:receipt_number","missing_with:receipt_number"]},
+      "issued_at": {"when":["at most tomorrow unless the status is scheduled"]},
+      "currency": {"when":["the currency of organization_bank_account_id when that account is cash"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/receipts/{organizationReceipt}"],
+    "body": {
+      "organization_receipt_prefix_id": {"when":["missing_with:receipt_number"]},
+      "issued_at": {"when":["at most tomorrow unless the status is scheduled"]},
+      "organization_receiver_user_id": {"when":["required when the direction becomes outbound and the receipt has no receiver"]},
+      "organization_sender_user_id": {"when":["required when the direction becomes inbound and the receipt has no sender"]},
+      "currency": {"when":["the currency of organization_bank_account_id when that account is cash"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/contracts"],
+    "body": {
+      "number": {"when":["required_unless:source,internal"]},
+      "signed_by_all_parties_at": {"when":["missing_if:source,internal"]},
+      "organization_contract_prefix_id": {"when":["required when `source` is `internal` and `category` is `core`","missing_unless:source,internal","missing_unless:category,core"]},
+      "organization_contract_id": {"when":["required_unless:category,core","a contract of the category core when required"]},
+      "parties": {"items":{"properties":{"identity_documents":{"when":["prohibited_if:parties.*.party_type,organization"],"items":{"properties":{"id":{"when":["required_without:parties.*.identity_documents.*.kind"]},"country_code":{"when":["required_with:parties.*.identity_documents.*.kind"]},"information":{"when":["required_with:parties.*.identity_documents.*.kind"]},"issued_on":{"when":["prohibited_if:parties.*.identity_documents.*.kind,national_identifier"]},"expiration_date":{"when":["prohibited_if:parties.*.identity_documents.*.kind,national_identifier"]}}}},"information":{"when":["prohibited_unless:parties.*.party_type,organization"]},"organization_information":{"when":["missing_if:parties.*.party_type,individual"]}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/contracts/{organizationContract}"],
+    "body": {
+      "signed_by_all_parties_at": {"when":["missing_if:source,internal"]},
+      "organization_contract_prefix_id": {"when":["required when `source` is `internal` and `category` is `core`","missing_unless:source,internal","missing_unless:category,core"]},
+      "organization_contract_id": {"when":["required_unless:category,core","a contract of the category core when required"]},
+      "parties": {"items":{"properties":{"identity_documents":{"when":["prohibited_if:parties.*.party_type,organization"],"items":{"properties":{"id":{"when":["required_without:parties.*.identity_documents.*.kind"]},"country_code":{"when":["required_with:parties.*.identity_documents.*.kind"]},"information":{"when":["required_with:parties.*.identity_documents.*.kind"]},"issued_on":{"when":["prohibited_if:parties.*.identity_documents.*.kind,national_identifier"]},"expiration_date":{"when":["prohibited_if:parties.*.identity_documents.*.kind,national_identifier"]}}}},"information":{"when":["prohibited_unless:parties.*.party_type,organization"]},"organization_information":{"when":["missing_if:parties.*.party_type,individual"]}}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/billing-packages"],
+    "body": {
+      "contract_templates": {"items":{"properties":{"contract_trigger":{"when":["`on_acceptance` alone for an outcome_mode other than sale"]},"parties":{"items":{"properties":{"identity_documents":{"when":["refused for a party that is a company"],"items":{"properties":{"id":{"when":["required_without:contract_templates.*.parties.*.identity_documents.*.kind"]},"country_code":{"when":["required_with:contract_templates.*.parties.*.identity_documents.*.kind"]},"information":{"when":["required_with:contract_templates.*.parties.*.identity_documents.*.kind"]},"issued_on":{"when":["prohibited_if:contract_templates.*.parties.*.identity_documents.*.kind,national_identifier"]},"expiration_date":{"when":["prohibited_if:contract_templates.*.parties.*.identity_documents.*.kind,national_identifier"]}}}},"address_iso_3166":{"when":["a subdivision of address_country_code, or of party_country_code"]},"information":{"type":"object","nullable":true,"when":["refused for a party that is a person"]},"organization_information":{"type":"object","nullable":true,"when":["refused when it states nothing the country asks for"]}}}}}}},
+      "groups": {"items":{"properties":{"items":{"items":{"properties":{"quantity_price_tiers":{"when":["prohibited_unless:groups.*.allow_quantity,true","stated as a percent of the baseline price alone"]}}}}}}},
+      "payment_plans": {"items":{"properties":{"phases":{"items":{"properties":{"line_items":{"items":{"properties":{"quantity_price_tiers":{"when":["prohibited_unless:payment_plans.*.phases.*.line_items.*.allow_quantity,true"]}}}}}}}}}},
+      "portal_discovery_mode": {"when":["`checkout` for the outcome_mode sale alone"]},
+      "currency": {"when":["one of currency_list"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-packages/{organizationBillingPackage}"],
+    "body": {
+      "contract_templates": {"items":{"properties":{"contract_trigger":{"when":["`on_acceptance` alone for an outcome_mode other than sale"]},"parties":{"items":{"properties":{"identity_documents":{"when":["refused for a party that is a company"],"items":{"properties":{"id":{"when":["required_without:contract_templates.*.parties.*.identity_documents.*.kind"]},"country_code":{"when":["required_with:contract_templates.*.parties.*.identity_documents.*.kind"]},"information":{"when":["required_with:contract_templates.*.parties.*.identity_documents.*.kind"]},"issued_on":{"when":["prohibited_if:contract_templates.*.parties.*.identity_documents.*.kind,national_identifier"]},"expiration_date":{"when":["prohibited_if:contract_templates.*.parties.*.identity_documents.*.kind,national_identifier"]}}}},"address_iso_3166":{"when":["a subdivision of address_country_code, or of party_country_code"]},"information":{"type":"object","nullable":true,"when":["refused for a party that is a person"]},"organization_information":{"type":"object","nullable":true,"when":["refused when it states nothing the country asks for"]}}}}}}},
+      "groups": {"items":{"properties":{"items":{"items":{"properties":{"quantity_price_tiers":{"when":["prohibited_unless:groups.*.allow_quantity,true","stated as a percent of the baseline price alone"]}}}}}}},
+      "payment_plans": {"items":{"properties":{"phases":{"items":{"properties":{"line_items":{"items":{"properties":{"quantity_price_tiers":{"when":["prohibited_unless:payment_plans.*.phases.*.line_items.*.allow_quantity,true"]}}}}}}}}}},
+      "portal_discovery_mode": {"when":["`checkout` for the outcome_mode sale alone"]},
+      "currency": {"when":["required_with:currency_list","one of currency_list"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/contract-signatures/{organizationContractSignature}"],
+    "body": {
+      "is_signed": {"when":["exclude_if:signature_source,user_flow"]},
+      "signature_drawing": {"when":["exclude_if:signature_source,user_flow"]},
+      "signed_contract": {"when":["exclude_if:signature_source,user_flow"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/proposals/from-billing-package", "POST /user-client-portal/organizations/{organization}/billing-packages/{organizationBillingPackage}/claim"],
+    "body": {
+      "organization_billing_package_payment_plan_id": {"when":["required for a one_time package","refused for a subscription package"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/billing-schedules"],
+    "body": {
+      "payment_provider_billing_reference": {"when":["prohibited_unless:payment_method,stripe_card_payment"]},
+      "phases": {"when":["missing_if:management_type,stripe_hosted"]},
+      "renewal_policy": {"when":["`on_cycle_date` alone for an inbound schedule or one a saved payment method pays"]},
+      "proforma_days_before": {"when":["refused for an inbound schedule or one a saved payment method pays"]},
+      "organization_user_payment_method_id": {"when":["a payment method of organization_receiver_user_id"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-schedules/{organizationBillingSchedule}"],
+    "body": {
+      "phases": {"when":["missing_if:management_type,stripe_hosted"]},
+      "renewal_policy": {"when":["`on_cycle_date` alone for an inbound schedule or one a saved payment method pays"]},
+      "proforma_days_before": {"when":["refused for an inbound schedule or one a saved payment method pays"]},
+      "status": {"when":["`cancelled`, or the value it has, while the schedule is awaiting_payment; never awaiting_payment for another schedule; only the value it has while a payment provider charges"]},
+      "organization_user_payment_method_id": {"when":["a payment method of organization_receiver_user_id"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-accounts"],
+    "body": {
+      "account_information": {"when":["required_unless:type,cash","prohibited_if:type,cash","the keys of the account type"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/bank-accounts/{organizationBankAccount}"],
+    "body": {
+      "account_information": {"when":["prohibited_if:type,cash","the keys of the account type"]},
+      "type": {"when":["refused when it changes to or from cash"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transaction-cost-types"],
+    "body": {
+      "connection_types": {"when":["required_if:connection_required,true"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/bank-transaction-cost-types/{bankTransactionCostType}"],
+    "body": {
+      "connection_types": {"when":["required for connection_required when the cost type holds none"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transactions"],
+    "body": {
+      "organization_bank_transaction_cost_type_id": {"when":["required_with:connection_entities"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/bank-transactions/{organizationBankTransaction}"],
+    "body": {
+      "organization_bank_transaction_cost_type_id": {"when":["required for a new connection when the transaction has no cost type"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transactions/imports"],
+    "body": {
+      "type": {"enum":["bank_account_statement_upload"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/api-credentials"],
+    "body": {
+      "credentials": {"properties":{"host":{"when":["required_if:service,smtp"]},"port":{"when":["required_if:service,smtp"]},"username":{"when":["required_if:service,smtp"]},"password":{"when":["required_if:service,smtp"]},"encryption":{"when":["required_if:service,smtp"]},"imap_host":{"when":["missing_unless:service,smtp"]},"imap_port":{"when":["missing_unless:service,smtp"]},"imap_encryption":{"when":["missing_unless:service,smtp"]},"imap_username":{"when":["missing_unless:service,smtp"]},"imap_password":{"when":["missing_unless:service,smtp"]},"api_key":{"when":["required_if:service,openai,anthropic,elastic_email"]},"key":{"when":["required_if:service,amazon_ses"]},"secret":{"when":["required_if:service,amazon_ses"]},"region":{"when":["required_if:service,amazon_ses"]},"account_sid":{"when":["required_if:service,twilio"]},"auth_token":{"when":["required_if:service,twilio"]}}},
+      "settings": {"when":["required_if:service,smtp,amazon_ses,elastic_email,twilio"],"properties":{"email_address":{"when":["required_if:service,smtp,amazon_ses,elastic_email"]},"email_address_name":{"when":["required_if:service,smtp,amazon_ses,elastic_email"]},"sender":{"when":["required_if:service,twilio"]},"countries":{"when":["taken for the service twilio"]}}},
+      "organization_user_id": {"when":["prohibited_if:service,twilio"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/api-credentials/{organizationApiCredential}"],
+    "body": {
+      "credentials": {"when":["refused for a connected Gmail account"],"properties":{"host":{"when":["taken for the service smtp"]},"port":{"when":["taken for the service smtp"]},"username":{"when":["taken for the service smtp"]},"password":{"when":["taken for the service smtp"]},"encryption":{"when":["taken for the service smtp"]},"imap_host":{"when":["missing_unless:service,smtp"]},"imap_port":{"when":["missing_unless:service,smtp"]},"imap_encryption":{"when":["missing_unless:service,smtp"]},"imap_username":{"when":["missing_unless:service,smtp"]},"imap_password":{"when":["missing_unless:service,smtp"]},"account_sid":{"when":["taken for the service twilio"]},"auth_token":{"when":["taken for the service twilio"]},"key":{"type":"string","when":["required_if:service,amazon_ses"]},"secret":{"type":"string","when":["required_if:service,amazon_ses"]},"region":{"type":"string","when":["required_if:service,amazon_ses"]},"api_key":{"type":"string","nullable":true,"when":["required_if:service,elastic_email"]}}},
+      "settings": {"when":["required beside credentials of amazon_ses or elastic_email"],"properties":{"email_address":{"when":["required beside credentials of amazon_ses or elastic_email","refused for a connected Gmail account"]},"email_address_name":{"when":["required beside credentials of amazon_ses or elastic_email"]},"sender":{"when":["taken for the service twilio"]},"countries":{"when":["taken for the service twilio"]}}},
+      "organization_user_id": {"when":["prohibited_if:service,twilio"]},
+      "service": {"when":["refused when it changes for an SMS service"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/files"],
+    "body": {
+      "extension": {"when":["required_unless:_action,completed"]},
+      "source_file_name": {"when":["required_if:_action,completed"]},
+      "name": {"when":["required_if:_action,completed"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/helpdesk/conversations/bulk"],
+    "body": {
+      "organization_helpdesk_teammate_id": {"when":["required when `action` is `assign`, without `organization_helpdesk_team_id`"]},
+      "snoozed_until": {"when":["required_if:action,snooze"]},
+      "waiting_on": {"when":["required_if:action,waiting_on"]},
+      "priority": {"when":["required_if:action,priority"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/payment-methods", "POST /user-client-portal/organizations/{organization}/payment-methods"],
+    "body": {
+      "stripe_data": {"when":["required_if:payment_provider,stripe","prohibited_unless:payment_provider,stripe"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/payment-methods/bind"],
+    "body": {
+      "stripe_payment_method_id": {"when":["required_if:payment_provider,stripe"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/access-grants"],
+    "body": {
+      "organization_project_id": {"when":["required when `grantee_type` is `project_role` or `project_member`, without `organization_resource_bundle_id`","required when `resource_type` is `prospect_pipeline`, without `organization_resource_bundle_id`"]},
+      "settings": {"properties":{"edit_window_seconds":{"when":["prohibited_unless:resource_type,report_schema"]}}},
+      "abilities": {"when":["the abilities of the resource_type"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/access-grants/{accessGrant}"],
+    "body": {
+      "settings": {"properties":{"edit_window_seconds":{"when":["taken for a grant on a report_schema"]}}},
+      "abilities": {"when":["the abilities of the resource_type"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/accounting/accountants/{accountant}"],
+    "body": {
+      "professional_number": {"when":["prohibited_if:professional_body,none","required for a professional_body other than none when the accountant holds no number"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/assets"],
+    "body": {
+      "kind": {"when":["a low_value_item or a fixed_asset: goods are held by their acquisition"],"enum":["fixed_asset","low_value_item"]},
+      "class_code": {"when":["required_if:kind,fixed_asset","prohibited_unless:kind,fixed_asset"]},
+      "depreciation": {"when":["prohibited_unless:kind,fixed_asset"]},
+      "put_in_use_on": {"when":["required_with:depreciation","prohibited_if:kind,goods_for_resale"]},
+      "brought_in_on": {"when":["refused for an asset bought with a recorded bill"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/accounting/assets/{accountingAsset}"],
+    "body": {
+      "class_code": {"when":["required for a fixed_asset that holds none","prohibited_unless:kind,fixed_asset"]},
+      "depreciation": {"when":["prohibited_unless:kind,fixed_asset"]},
+      "put_in_use_on": {"when":["required_with:depreciation","prohibited_if:kind,goods_for_resale"]},
+      "brought_in_on": {"when":["refused for an asset bought with a recorded bill"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/fiscal-years/{accountingFiscalYear}/opening-imports"],
+    "body": {
+      "mapping": {"properties":{"decimal_separator":{"when":["required for a csv file"]}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/book-files", "POST /organizations/{organization}/accounting/book-files/signed-copies"],
+    "body": {
+      "parameters": {"properties":{"date_from":{"type":"string","nullable":true,"when":["required_if:book_document_kind,journal,general_ledger,account_statement,trial_balance,partner_statement,money_journal,goods_card,goods_balance"]},"date_to":{"type":"string","when":["required_if:book_document_kind,journal,general_ledger,account_statement,trial_balance,partner_statement,money_journal,goods_card,goods_balance"]},"on":{"type":"string","nullable":true,"when":["required_if:book_document_kind,partner_balances"]},"organization_accounting_fiscal_year_id":{"type":"string","when":["required_if:book_document_kind,inventory_register,financial_statements"]},"organization_accounting_account_id":{"type":"string","nullable":true,"when":["required_if:book_document_kind,account_statement,money_journal"]},"organization_user_id":{"type":"string","nullable":true,"when":["required_if:book_document_kind,partner_statement"]},"organization_asset_type_id":{"type":"string","when":["required_if:book_document_kind,goods_card"]},"organization_tax_filing_period_id":{"type":"string","when":["required_if:book_document_kind,sales_journal,purchase_journal"]},"organization_asset_place_id":{"type":"string","nullable":true,"when":["taken for goods_card and goods_balance"]},"organization_accounting_journal_id":{"type":"string","nullable":true,"when":["taken for journal"]},"organization_accounting_account_ids":{"type":"array","nullable":true,"items":{"type":"string"},"when":["taken for general_ledger"]},"level":{"type":"string","nullable":true,"enum":["synthetic","analytic","partner"],"when":["taken for trial_balance, and for general_ledger without partner"]},"form":{"type":"string","nullable":true,"enum":["four_equalities","five_equalities"],"when":["taken for trial_balance"]},"source_currency":{"type":"string","nullable":true,"when":["taken for account_statement, partner_balances and partner_statement"]},"control_of":{"type":"string","nullable":true,"enum":["customers","suppliers"],"when":["taken for partner_balances"]},"only_open":{"type":"boolean","nullable":true,"when":["taken for partner_balances"]},"age_buckets":{"type":"array","nullable":true,"items":{"type":"integer"},"when":["taken for partner_balances and partner_statement"]}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/entries", "PUT /organizations/{organization}/accounting/entries/{accountingEntry}"],
+    "body": {
+      "lines": {"items":{"properties":{"partner_organization_user_id":{"when":["required for a line on a customers or suppliers account"]}}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/profit-tax-adjustments", "PUT /organizations/{organization}/accounting/profit-tax-adjustments/{accountingProfitTaxAdjustment}", "POST /organizations/{organization}/accounting/profit-tax-carryforwards", "PUT /organizations/{organization}/accounting/profit-tax-carryforwards/{accountingProfitTaxCarryforward}"],
+    "body": {
+      "kind": {"when":["one of the kinds of the country of the organization"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/profit-tax-adjustments/{accountingProfitTaxAdjustment}/approve"],
+    "body": {
+      "reason": {"when":["required for a kind that asks for a reason when the adjustment holds none"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/posting-rules"],
+    "body": {
+      "role": {"when":["bank or cash for a bank_account, revenue or expense for a bank_transaction_cost_type, and those or receivables or payables for a user"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/assets", "PUT /organizations/{organization}/assets/{asset}"],
+    "body": {
+      "serial_number": {"when":["taken for a quantity of 1"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/assets/movements"],
+    "body": {
+      "from_organization_asset_place_id": {"when":["required_without_all:from_organization_user_id,to_organization_asset_place_id,to_organization_user_id","prohibits:from_organization_user_id","required without from_organization_user_id, unless every line brings a lot in or every line gives back a sale"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/assets/movements/from-documents"],
+    "body": {
+      "organization_asset_place_id": {"when":["required when the organization has more than one place, or none"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/cash-registers/z-reports", "PUT /organizations/{organization}/cash-registers/z-reports/{cashRegisterZReport}"],
+    "body": {
+      "currency": {"when":["the currency the country of the organization files in"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/engagement/emails/{engagementEmail}"],
+    "body": {
+      "status": {"when":["taken for an evergreen email"]},
+      "organization_engagement_list_ids": {"when":["taken for a one_off email"]},
+      "scheduled_at": {"when":["taken for a one_off email"]},
+      "ignores_opt_outs": {"when":["true for a one_off email alone"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/engagement/emails"],
+    "body": {
+      "ignores_opt_outs": {"when":["true for a one_off email alone"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-rates"],
+    "body": {
+      "vatex_code": {"when":["required_if:is_vat_exempt,true"]},
+      "locations": {"items":{"properties":{"iso_3166":{"when":["a subdivision of country_code"]}}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-registrations", "PUT /organizations/{organization}/tax-registrations/{organizationTaxRegistration}"],
+    "body": {
+      "scheme": {"when":["micro_enterprise, profit_tax, self_employed_income or not_registered for income_tax, employer or not_registered for payroll, not_registered for sales_tax, and not_registered or any other for vat"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/payments"],
+    "body": {
+      "status": {"when":["`cleared` alone beside organization_bank_transaction_id"]},
+      "currency": {"when":["the currency of the filing period"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/payments/{taxFilingPeriodPayment}"],
+    "body": {
+      "status": {"when":["`cleared` alone beside organization_bank_transaction_id"]},
+      "currency": {"when":["the currency of the filing period"]},
+      "organization_bank_account_id": {"when":["required for the payment_method bank_transfer when the payment holds none"]},
+      "bank_transaction_connection_amount": {"when":["taken beside a bank transaction"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/return-files"],
+    "body": {
+      "organization_tax_filing_period_id": {"when":["prohibits:country_code,period_start,period_end"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/return-file", "POST /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/return-file/preview", "POST /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/return-file/confirmation"],
+    "body": {
+      "inputs": {"when":["what the return of the filing period asks for"]},
+      "return_key": {"when":["the return of the filing period"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/periods"],
+    "body": {
+      "status": {"when":["open or closed: a filed period follows its filings"],"enum":["open","closed"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}"],
+    "body": {
+      "status": {"when":["open or closed: filed and submitted follow the filings of the period"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tasks", "PUT /organizations/{organization}/tasks/{organizationTask}"],
+    "body": {
+      "organization_project_id": {"when":["missing_with:parent_organization_task_id"]},
+      "organization_task_stage_id": {"when":["missing_with:parent_organization_task_id"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/report-schemas", "PUT /organizations/{organization}/report-schemas/{organizationReportSchema}"],
+    "body": {
+      "acknowledgement": {"when":["`none` alone for the kinds daily_log and feedback, and `required` alone for acceptance"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/reports"],
+    "body": {
+      "recipient_organization_user_id": {"when":["taken when the report schema names a recipient","required when the report schema requires a recipient"]},
+      "period_from": {"when":["required when the report schema covers a period","refused when the report schema covers no period"]},
+      "period_to": {"when":["required when the report schema covers a period","refused when the report schema covers no period"]},
+      "links": {"items":{"properties":{"type":{"when":["the link types of the kind of the report schema"]}}}}
+    }
+  },
+  {
+    "operations": ["POST /user-client-portal/organizations/{organization}/reports"],
+    "body": {
+      "recipient_organization_user_id": {"when":["taken when the report schema names a recipient","required when the report schema requires a recipient"]},
+      "period_from": {"when":["required when the report schema covers a period","refused when the report schema covers no period"]},
+      "period_to": {"when":["required when the report schema covers a period","refused when the report schema covers no period"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/reports/{organizationReport}"],
+    "body": {
+      "period_from": {"when":["refused when the report schema covers no period"]},
+      "period_to": {"when":["refused when the report schema covers no period"]},
+      "links": {"items":{"properties":{"type":{"when":["the link types of the kind of the report schema"]}}}}
+    }
+  },
+  {
+    "operations": ["PUT /user-client-portal/organizations/{organization}/reports/{organizationReport}"],
+    "body": {
+      "period_from": {"when":["refused when the report schema covers no period"]},
+      "period_to": {"when":["refused when the report schema covers no period"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/reports/{organizationReport}/email"],
+    "body": {
+      "send_to": {"when":["required when the recipient of the report has no email address"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users"],
+    "body": {
+      "first_name": {"when":["required_if:kind,individual,agent","required for a role of a person when no kind is sent"]},
+      "last_name": {"when":["required_if:kind,individual,agent","required for a role of a person when no kind is sent"]},
+      "name": {"when":["required_if:kind,organization","required for a business role when no kind is sent"]},
+      "parent_organization_user_id": {"when":["required_if:kind,agent"]},
+      "payment_stripe_customer_id": {"when":["required_with:payment_stripe_customer_ids","one of payment_stripe_customer_ids"]},
+      "address_iso_3166": {"when":["a subdivision of address_country_code, or of country_code"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/users/{organizationUser}"],
+    "body": {
+      "first_name": {"when":["required when the kind becomes individual"]},
+      "last_name": {"when":["required when the kind becomes individual"]},
+      "name": {"when":["required when the kind becomes organization"]},
+      "payment_stripe_customer_id": {"when":["one of payment_stripe_customer_ids"]},
+      "address_iso_3166": {"when":["a subdivision of address_country_code, or of country_code"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/identity-documents", "POST /user-client-portal/organizations/{organization}/profile/identity-documents"],
+    "body": {
+      "information": {"when":["the keys of the kind in the country"]},
+      "country_code": {"when":["a country that has the kind"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/users/{organizationUser}/identity-documents/{organizationUserIdentityDocument}"],
+    "body": {
+      "issued_on": {"when":["refused for a national_identifier"]},
+      "expiration_date": {"when":["refused for a national_identifier"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/user-roles", "PUT /organizations/{organization}/user-roles/{organizationUserRole}"],
+    "body": {
+      "has_full_backoffice_access": {"when":["true only beside can_use_backoffice true"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/recap-email"],
+    "body": {
+      "send_to": {"when":["required when the person has no email address"]},
+      "period_to": {"when":["required_with:period_from","at most 92 days from period_from"]}
+    }
+  },
+  {
+    "operations": ["PUT /users/{user}/api-tokens/{personalAccessToken}"],
+    "body": {
+      "api_version": {"when":["taken for an API key"]},
+      "abilities": {"when":["refused as every ability for a token with scopes"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations"],
+    "body": {
+      "locale": {"when":["required_with:locale_list","one of locale_list"]},
+      "currency": {"when":["required_with:currency_list","one of currency_list"]},
+      "address_iso_3166": {"when":["a subdivision of country_code"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}"],
+    "body": {
+      "locale": {"when":["one of locale_list"]},
+      "currency": {"when":["one of currency_list"]},
+      "address_iso_3166": {"when":["a subdivision of country_code"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/projects"],
+    "body": {
+      "locale": {"when":["required_with:locale_list","one of locale_list"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/projects/{organizationProject}"],
+    "body": {
+      "locale": {"when":["one of locale_list"]}
+    }
+  },
+  {
+    "operations": ["POST /ai-agents/{aiAgent}/run"],
+    "body": {
+      "organization_entity_id": {"when":["required for an agent that reads a record"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/proposals", "PUT /organizations/{organization}/proposals/{organizationProposal}"],
+    "body": {
+      "currency": {"when":["one of allowed_currencies"]},
+      "billed_currency": {"when":["one of allowed_currencies"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/proposals/{organizationProposal}/accept"],
+    "body": {
+      "payment_method_kind": {"when":["required when the proposal leaves the payment method open"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/payslips", "PUT /organizations/{organization}/payslips/{organizationPayslip}"],
+    "body": {
+      "lines": {"items":{"properties":{"code":{"when":["a line code of the payroll country"]}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/working-time-days/month"],
+    "body": {
+      "days": {"items":{"properties":{"started_at":{"when":["required beside hours where the country of the employment records start and end"]},"ended_at":{"when":["required beside hours where the country of the employment records start and end"]},"break_minutes":{"when":["missing_with:days.*.breaks"]},"worked_hours":{"when":["refused with `days.*.started_at` and `days.*.ended_at`","required for worked without started_at and ended_at","refused for any other disposition"]},"night_hours":{"when":["above 0 for worked alone"]},"overtime_hours":{"when":["above 0 for worked alone"]},"weekend_hours":{"when":["above 0 for worked alone"]},"absence_reason":{"when":["required_if:days.*.disposition,absent"]}}}}
+    }
+  },
+  {
+    "operations": ["POST /oauth/token"],
+    "body": {
+      "code": {"when":["required_if:grant_type,authorization_code"]},
+      "redirect_uri": {"when":["required_if:grant_type,authorization_code"]},
+      "refresh_token": {"when":["required_if:grant_type,refresh_token"]},
+      "device_code": {"when":["required_if:grant_type,urn:ietf:params:oauth:grant-type:device_code"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/addresses", "PUT /organizations/{organization}/users/{organizationUser}/addresses/{organizationUserAddress}", "PUT /user-client-portal/organizations/{organization}/profile"],
+    "body": {
+      "address_iso_3166": {"when":["a subdivision of country_code"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/employments", "PUT /organizations/{organization}/employments/{organizationEmployment}"],
+    "body": {
+      "jurisdiction_subdivision_iso_3166": {"when":["a subdivision of jurisdiction_code"]}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/tax-rates/{organizationTaxRate}"],
+    "body": {
+      "locations": {"items":{"properties":{"iso_3166":{"when":["a subdivision of country_code"]}}}}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/invoices"],
+    "query": {
+      "status": {"type":"string","enum":["approval_required","draft","scheduled","pending","sent_email","sent_physical","payment_partial","paid","solved","overdue","cancelled"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/invoices", "GET /user-client-portal/organizations/{organization}/receipts", "GET /user-client-portal/organizations/{organization}/contracts", "GET /user-client-portal/organizations/{organization}/payslips", "GET /user-client-portal/organizations/{organization}/network-exchanges"],
+    "query": {
+      "organization_user_id": null
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transactions"],
+    "body": {
+      "hash": {"note":"your own key for the line, such as the bank's reference, never used before on that bank account, so that the same line is not recorded twice"},
+      "amount": {"note":"negative for money that leaves the account, positive for money that comes in; there is no field for the direction"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transactions/imports"],
+    "body": {
+      "field_position_created_at": {"note":"the number of the column that holds the date, where the first column is 1; every other `field_position_` is counted the same way"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-rates"],
+    "body": {
+      "rate": {"note":"a percentage: 19 for 19%"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/products"],
+    "body": {
+      "price_map": {"note":"the price in each currency, such as `['EUR' => 150.00]`, with two decimals at most"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/accounting/fiscal-years/{accountingFiscalYear}/opening-imports"],
+    "body": {
+      "preview_hash": {"note":"the `preview_hash` that `preview()` answered for the same file and mapping"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/users/{organizationUser}/bank-accounts"],
+    "body": {
+      "information": {"note":"`iban`, and `bic` if known, for a `standard` account; `routing_number` and `account_number` for one in the US; `email_address` for `paypal`; `account_id` for `stripe`"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/prospects/{organizationProspect}/advance"],
+    "body": {
+      "organization_prospect_stage_path_id": {"note":"a path that leaves the prospect's current stage; `prospectStages->retrieve()` lists them under the include `paths`"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/api-credentials"],
+    "body": {
+      "credentials": {"note":"`host`, `port`, `username`, `password` and `encryption` for `smtp`; `key`, `secret` and `region` for `amazon_ses`; `account_sid` and `auth_token` for `twilio`; `api_key` for the others"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/return-file/confirmation"],
+    "body": {
+      "content_hash": {"note":"the `unstated.content_hash` that `previewReturnFile()` answered: what it showed is what you confirm"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-filings/corrections"],
+    "body": {
+      "line_key": {"note":"the line of the filed return, by its key in the file, such as `R9`"}
+    }
+  },
+  {
+    "operations": ["POST /users/{user}/app-registration-requests"],
+    "in_document": false,
+    "body": {
+      "recipient_key": {"note":"an X25519 public key of your own, 32 bytes in base64url, which the secrets are sealed to"}
+    }
+  },
+  {
+    "records": ["ClientPortal.OrganizationReport"],
+    "fields": {
+      "can_edit": true,
+      "can_edit_until": true,
+      "can_acknowledge": true
+    }
+  },
+  {
+    "records": ["TenantBilling"],
+    "fields": {
+      "tb": null,
+      "pack": null,
+      "addon": null
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/contracts"],
+    "query": {
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]},
+      "issued_at_from": {"when":["required_with:issued_at_to"]},
+      "issued_at_to": {"when":["required_with:issued_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/invoices", "GET /user-client-portal/organizations/{organization}/payslips", "GET /user-client-portal/organizations/{organization}/receipts", "GET /organizations/{organization}/payslips"],
+    "query": {
+      "paid_at_from": {"when":["required_with:paid_at_to"]},
+      "paid_at_to": {"when":["required_with:paid_at_from"]},
+      "issued_at_from": {"when":["required_with:issued_at_to"]},
+      "issued_at_to": {"when":["required_with:issued_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/pipelines/{organizationProspectPipeline}/board", "GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/pipelines/{organizationProspectPipeline}/board", "GET /organizations/{organization}/event-destinations/deliveries", "GET /organizations/{organization}/prospects/board", "GET /organizations/{organization}/prospect-pipelines/{organizationProspectPipeline}/board"],
+    "query": {
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports", "GET /user-client-portal/organizations/{organization}/reports/summary", "GET /organizations/{organization}/reports"],
+    "query": {
+      "report_date_from": {"when":["required_with:report_date_to"]},
+      "report_date_to": {"when":["required_with:report_date_from"]}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports/overview", "GET /organizations/{organization}/users/{organizationUser}/overview/reports"],
+    "query": {
+      "report_date_from": {"when":["required_with:report_date_to"]},
+      "report_date_to": {"when":["required_with:report_date_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-transactions", "GET /organizations/{organization}/guidelines", "GET /organizations/{organization}/invoices/network-exchanges", "GET /organizations/{organization}/playbooks", "GET /organizations/{organization}/projects", "GET /organizations/{organization}/reusable-content", "GET /organizations/{organization}/users", "GET /organizations/{organization}/users/{organizationUser}/activity", "GET /organizations/{organization}/user-client-portal-sessions"],
+    "query": {
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/billing-schedules"],
+    "query": {
+      "starts_at_from": {"when":["required_with:starts_at_to"]},
+      "starts_at_to": {"when":["required_with:starts_at_from"]},
+      "ends_at_from": {"when":["required_with:ends_at_to"]},
+      "ends_at_to": {"when":["required_with:ends_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/contracts"],
+    "query": {
+      "issued_at_from": {"when":["required_with:issued_at_to"]},
+      "issued_at_to": {"when":["required_with:issued_at_from"]},
+      "ends_at_from": {"when":["required_with:ends_at_to"]},
+      "ends_at_to": {"when":["required_with:ends_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices", "GET /organizations/{organization}/receipts"],
+    "query": {
+      "paid_at_from": {"when":["required_with:paid_at_to"]},
+      "paid_at_to": {"when":["required_with:paid_at_from"]},
+      "issued_at_from": {"when":["required_with:issued_at_to"]},
+      "issued_at_to": {"when":["required_with:issued_at_from"]},
+      "due_at_from": {"when":["required_with:due_at_to"]},
+      "due_at_to": {"when":["required_with:due_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospect-activities"],
+    "query": {
+      "activity_at_from": {"when":["required_with:activity_at_to"]},
+      "activity_at_to": {"when":["required_with:activity_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospects"],
+    "query": {
+      "state_qualified_at_from": {"when":["required_with:state_qualified_at_to"]},
+      "state_qualified_at_to": {"when":["required_with:state_qualified_at_from"]},
+      "state_disqualified_at_from": {"when":["required_with:state_disqualified_at_to"]},
+      "state_disqualified_at_to": {"when":["required_with:state_disqualified_at_from"]},
+      "state_won_at_from": {"when":["required_with:state_won_at_to"]},
+      "state_won_at_to": {"when":["required_with:state_won_at_from"]},
+      "state_lost_at_from": {"when":["required_with:state_lost_at_to"]},
+      "state_lost_at_to": {"when":["required_with:state_lost_at_from"]},
+      "created_at_from": {"when":["required_with:created_at_to"]},
+      "created_at_to": {"when":["required_with:created_at_from"]},
+      "updated_at_from": {"when":["required_with:updated_at_to"]},
+      "updated_at_to": {"when":["required_with:updated_at_from"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-transactions"],
+    "query": {
+      "connection_entity_type": {"when":["required_with:connection_entity_id"]},
+      "connection_entity_id": {"when":["required_with:connection_entity_type"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/reports"],
+    "query": {
+      "linked_type": {"when":["required_with:linked_id"]},
+      "linked_id": {"when":["required_with:linked_type"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/assets"],
+    "query": {
+      "organization_asset_place_id": {"when":["prohibits:organization_user_id"]}
+    }
+  },
+  {
+    "operations": ["GET /users/{user}/organizations/{organization}/settings"],
+    "query": {
+      "ids": {"type":"array","items":{"type":"string"},"when":["prohibits:keys"]}
+    }
+  },
+  {
+    "operations": ["GET /frontend"],
+    "query": {
+      "locale": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /invitation-codes/referrals", "GET /invitation-codes/{userInvitationCode}/referrals", "GET /organizations/{organization}/guidelines/{organizationGuideline}/revisions", "GET /organizations/{organization}/playbooks/{organizationPlaybook}/revisions", "GET /user-client-portal/organizations/{organization}/guidelines/{organizationGuideline}/revisions", "GET /user-client-portal/organizations/{organization}/playbooks/{organizationPlaybook}/revisions", "GET /user-client-portal/organizations/{organization}/engagement/received-emails", "GET /organizations/{organization}/tenant-billing/invoices"],
+    "query": {
+      "limit": {"type":"integer"},
+      "page": {"type":"integer"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/service-integration/gmail/connect"],
+    "body": {
+      "success_url": {"type":"string","required":true},
+      "failed_url": {"type":"string","required":true}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/service-integration/slack/test"],
+    "body": {
+      "type": {"type":"string","enum":["bank_account.created","bank_account.updated","bank_account.deleted","bank_account.restored","bank_transaction.created","bank_transaction.updated","bank_transaction.deleted","bank_transaction.restored","invoice.created","invoice.updated","invoice.deleted","invoice.restored","invoice.paid","payslip.created","payslip.updated","payslip.deleted","payslip.restored","receipt.created","receipt.updated","receipt.deleted","receipt.restored","user.created","user.updated","user.deleted","user.restored","network_exchange.created","network_exchange.updated","network_exchange.restored","contract.created","contract.updated","contract.deleted","contract.restored","billing_schedule.created","billing_schedule.updated","billing_schedule.deleted","billing_schedule.restored","billing_scheduled_payment.created","billing_scheduled_payment.updated","playbook.created","playbook.updated","playbook.deleted","playbook.restored","project.created","project.updated","project.deleted","project.restored","project.member.created","project.member.updated","project.member.deleted","prospect.created","prospect.updated","prospect.deleted","prospect.restored","prospect_activity.created","prospect_activity.updated","prospect_activity.deleted","prospect_activity.restored","billing_package.created","billing_package.updated","billing_package.deleted","billing_package.restored","proposal.created","proposal.updated","proposal.deleted","proposal.restored","proposal.sent","proposal.accepted","proposal.rejected","proposal.expired","proposal.viewed","proposal.reopened","checkout_session.completed","checkout_session.expired","product.created","product.updated","product.deleted","product.restored","contract_signature.created","contract_signature.updated","contract_signature.deleted","contract_signature.restored","contract.all_parties_signed","helpdesk_conversation.created","helpdesk_conversation.assigned","helpdesk_conversation.resolved","helpdesk_conversation.closed","helpdesk_conversation.reopened","helpdesk_conversation.rated","helpdesk_conversation.deleted","helpdesk_conversation.restored","helpdesk_conversation.snoozed","helpdesk_conversation.unsnoozed","helpdesk_conversation.unanswered","helpdesk_conversation.overdue","helpdesk_conversation_message.created","helpdesk_conversation_message.updated","engagement_email_recipient.clicked","engagement_opt_out.created"],"required":true,"note":"the event whose message is sent, filled with sample values"},
+      "channel": {"type":"string","required":true},
+      "id": {"type":"string","nullable":true,"note":"the record the message links to"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/preferences"],
+    "query": {
+      "locale": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/report-schemas"],
+    "query": {
+      "title": {"type":"string"},
+      "description": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/guidelines/{organizationGuideline}/download", "GET /user-client-portal/organizations/{organization}/playbooks/{organizationPlaybook}/download"],
+    "query": {
+      "layout": {"type":"string","enum":["standard"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospects/analytics"],
+    "query": {
+      "start_date": null,
+      "end_date": null,
+      "assigned_organization_user_id": null,
+      "assigned_organization_project_id": null,
+      "source_type": null,
+      "convert_to_currency": null
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/billing-schedules/analytics/{analyticsType}"],
+    "query": {
+      "direction": {"required":false}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tenant-billing/catalog"],
+    "query": {
+      "currency": {"type":"string","note":"the currency of the prices; that of the organization when you send none"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/determine-is-tax-charged", "GET /organizations/{organization}/misc/determine-tax-rate-id", "GET /organizations/{organization}/misc/calculate-billing-package-price"],
+    "query": {
+      "country_code": {"when":["required_without:organization_receiver_user_id"]},
+      "is_business_entity": {"when":["required_without:organization_receiver_user_id"]}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/misc/determine-tax-treatment"],
+    "query": {
+      "counterparty_country_code": {"when":["required_without:organization_user_id"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/tax-events", "PUT /organizations/{organization}/tax-events/{organizationTaxEvent}"],
+    "body": {
+      "document_date": {"when":["required_with:revenue_type"]}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices", "PUT /organizations/{organization}/invoices/{organizationInvoice}"],
+    "body": {
+      "organization_invoice_prefix_id": {"note":"the series the number comes from. With neither it nor `organization_invoice_prefix` nor a `number` of your own, the invoice never gets a number. With it, the number is given once the status is past `draft`, `scheduled` and `approval_required`"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/contracts"],
+    "body": {
+      "organization_contract_prefix_id": {"note":"the series the number comes from. The number is given at once, whatever the status, unless you send `number`"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/contracts/{organizationContract}"],
+    "body": {
+      "organization_contract_prefix_id": {"note":"send it with every update of an `internal` contract of the category `core`, even of its title alone: it is asked for each time"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/receipts"],
+    "body": {
+      "organization_receipt_prefix_id": {"note":"the series the number comes from. The number is given at once, whatever the status"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/receipts/{organizationReceipt}"],
+    "body": {
+      "organization_receipt_prefix_id": {"note":"each time you send it, the receipt takes the next number of that series. Leave it out to keep the number"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-schedules/{organizationBillingSchedule}"],
+    "body": {
+      "phases": {"rows":"changed","items":{"properties":{"id":{"type":"string"},"_deleted":{"type":"boolean"},"line_items":{"rows":"changed","items":{"properties":{"id":{"type":"string"},"_deleted":{"type":"boolean"}}}}}}},
+      "payments": {"rows":"changed","items":{"properties":{"_deleted":{"type":"boolean"}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/contracts/{organizationContract}"],
+    "body": {
+      "chapters": {"rows":"changed","items":{"properties":{"_deleted":{"type":"boolean"}}}},
+      "parties": {"rows":"changed","items":{"properties":{"_deleted":{"type":"boolean"},"identity_documents":{"rows":"replaced"}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/invoices/{organizationInvoice}"],
+    "body": {
+      "line_items": {"rows":"changed","items":{"properties":{"_deleted":{"type":"boolean"}}}},
+      "taxes": {"rows":"read only where `source` is `external`. On an invoice without lines, a row with the `id` of a stored one changes it, one without `id` is added beside the stored ones, and one with `id` and `_deleted` is removed. Where the invoice has lines, they decide its taxes: on an inbound one a row changes the `amount` and the `deduction_rate` of a tax the lines carry, any other tax is refused and `_deleted` does nothing, and on an outbound one any row is refused"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/bank-transactions/{organizationBankTransaction}"],
+    "body": {
+      "connection_entities": {"rows":"changed","items":{"properties":{"_deleted":{"type":"boolean"}}}}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/bank-transactions"],
+    "body": {
+      "connection_entities": {"items":{"properties":{"id":null}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/receipts/{organizationReceipt}"],
+    "body": {
+      "taxes": {"rows":"changed"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/tax-rates/{organizationTaxRate}"],
+    "body": {
+      "locations": {"rows":"changed"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/prospect-stages/{organizationProspectStage}"],
+    "body": {
+      "paths": {"rows":"changed"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/proposals/{organizationProposal}"],
+    "body": {
+      "payments": {"rows":"changed","items":{"properties":{"line_items":{"rows":"changed"}}}},
+      "proposal_contracts": {"rows":"changed"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-packages/{organizationBillingPackage}"],
+    "body": {
+      "subscription_terms": {"rows":"kept","items":{"properties":{"items":{"rows":"kept","items":{"properties":{"prices":{"rows":"replaced"}}}}}}},
+      "groups": {"rows":"changed","items":{"properties":{"items":{"rows":"changed"}}}},
+      "payment_plans": {"rows":"changed","items":{"properties":{"phases":{"rows":"changed","items":{"properties":{"line_items":{"rows":"changed"}}}}}}},
+      "contract_templates": {"rows":"changed","items":{"properties":{"sections":{"rows":"changed"},"parties":{"rows":"changed","items":{"properties":{"identity_documents":{"rows":"replaced"}}}}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/accounting/entries/{accountingEntry}"],
+    "body": {
+      "lines": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/accounting/fiscal-years/{accountingFiscalYear}/statement-facts"],
+    "body": {
+      "facts": {"rows":"a cell already stated is changed, one with a null `value` is removed, and one you leave out stays"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/helpdesk/proactive-messages/{helpdeskProactiveMessage}"],
+    "body": {
+      "conditions": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/helpdesk/teams/{helpdeskTeam}/members"],
+    "body": {
+      "members": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-schedules/{organizationBillingSchedule}/reconfigure"],
+    "body": {
+      "selected_group_items": {"rows":"what you send takes the place of every stored row, so send them all. Left out, the stored ones are removed"},
+      "custom_line_items": {"rows":"what you send takes the place of every stored row, so send them all. Left out, the stored ones are removed"}
+    }
+  },
+  {
+    "operations": ["PUT /user-client-portal/organizations/{organization}/billing-schedules/{organizationBillingSchedule}/reconfigure"],
+    "body": {
+      "selected_group_items": {"rows":"what you send takes the place of every stored row, so send them all. Left out, the stored ones are removed"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/working-time-days/month"],
+    "body": {
+      "days": {"rows":"a day already recorded is changed, and one you leave out stays","items":{"properties":{"breaks":{"rows":"replaced"}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/employments/{organizationEmployment}"],
+    "body": {
+      "jurisdictions": {"rows":"replaced"},
+      "agreements": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/contract-signatures/{organizationContractSignature}"],
+    "body": {
+      "signature_events_log": {"rows":"replaced"},
+      "evidence_consent": {"properties":{"interaction":{"properties":{"scroll_events":{"rows":"replaced"}}}}}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/engagement/lists/{engagementList}"],
+    "body": {
+      "rules": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/engagement/sequences/{engagementSequence}"],
+    "body": {
+      "steps": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/payslips/{organizationPayslip}"],
+    "body": {
+      "lines": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/playbooks/{organizationPlaybook}", "PUT /user-client-portal/organizations/{organization}/playbooks/{organizationPlaybook}"],
+    "body": {
+      "procedure_process_steps": {"rows":"replaced"},
+      "procedure_faqs": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/projects/{organizationProject}"],
+    "body": {
+      "custom_inbound_success_actions": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/prospects/{organizationProspect}", "PUT /user-client-portal/organizations/{organization}/projects/{organizationProject}/prospects/{organizationProspect}"],
+    "body": {
+      "links": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/reports/{organizationReport}"],
+    "body": {
+      "links": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/cash-registers/z-reports/{cashRegisterZReport}"],
+    "body": {
+      "taxes": {"rows":"replaced"},
+      "lines": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/assets/counts/{assetCount}"],
+    "body": {
+      "lines": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/event-destinations/{eventDestination}"],
+    "body": {
+      "events": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/invoices/{organizationInvoice}/tax-treatment"],
+    "body": {
+      "taxes": {"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["GET /invitation-codes/referrals", "GET /invitation-codes/{userInvitationCode}/referrals", "GET /organizations", "GET /users/{user}/organizations/{organization}/settings"],
+    "query": {
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/analytics/cashflow/{analyticsType}"],
+    "query": {
+      "entities": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/accounting/accounts", "GET /organizations/{organization}/accounting/posting-rules", "GET /organizations/{organization}/accounting/journals", "GET /organizations/{organization}/accounting/entries", "GET /organizations/{organization}/accounting/assets", "GET /organizations/{organization}/accounting/spreads", "GET /organizations/{organization}/accounting/profit-tax-adjustments", "GET /organizations/{organization}/accounting/profit-tax-carryforwards", "GET /organizations/{organization}/accounting/fiscal-years", "GET /organizations/{organization}/accounting/periods", "GET /organizations/{organization}/accounting/book-files", "GET /organizations/{organization}/accounting/accountants", "GET /organizations/{organization}/helpdesk/teammates", "GET /organizations/{organization}/helpdesk/proactive-messages", "GET /organizations/{organization}/helpdesk/inbound-email-rules", "GET /organizations/{organization}/helpdesk/visitors", "GET /organizations/{organization}/bank-accounts/{organizationBankAccount}/statements", "GET /organizations/{organization}/bank-transactions/imports", "GET /organizations/{organization}/checkout-sessions", "GET /organizations/{organization}/billing-schedules/imports", "GET /organizations/{organization}/working-time-days", "GET /organizations/{organization}/working-time-terms", "GET /organizations/{organization}/employments", "GET /organizations/{organization}/contract-prefixes", "GET /organizations/{organization}/contract-signatures", "GET /organizations/{organization}/contract-signature-notification-logs", "GET /organizations/{organization}/contracts", "GET /organizations/{organization}/data-exports", "GET /organizations/{organization}/guidelines", "GET /organizations/{organization}/invoice-prefixes", "GET /organizations/{organization}/invoices/network-exchanges", "GET /organizations/{organization}/billing-packages", "GET /organizations/{organization}/engagement/opt-outs", "GET /organizations/{organization}/engagement/emails/{engagementEmail}/recipients", "GET /organizations/{organization}/engagement/sequences/{engagementSequence}/enrollments", "GET /organizations/{organization}/payslips", "GET /organizations/{organization}/products/imports", "GET /organizations/{organization}/prospect-activities", "GET /organizations/{organization}/prospects", "GET /organizations/{organization}/prospects/imports", "GET /organizations/{organization}/receipt-prefixes", "GET /organizations/{organization}/reusable-content", "GET /organizations/{organization}/tags", "GET /organizations/{organization}/cash-registers", "GET /organizations/{organization}/cash-registers/z-reports", "GET /organizations/{organization}/assets/types", "GET /organizations/{organization}/assets/places", "GET /organizations/{organization}/assets/movements", "GET /organizations/{organization}/assets/counts", "GET /organizations/{organization}/assets", "GET /organizations/{organization}/tax-registrations", "GET /organizations/{organization}/tax-events", "GET /organizations/{organization}/tax-filings/periods", "GET /organizations/{organization}/tax-filings/periods/{organizationTaxFilingPeriod}/payments", "GET /organizations/{organization}/tax-filings/return-files", "GET /organizations/{organization}/user-client-portal-sessions", "GET /organizations/{organization}/users/imports", "GET /organizations/{organization}/users/{organizationUser}/addresses", "GET /organizations/{organization}/users/{organizationUser}/bank-accounts", "GET /organizations/{organization}/users/{organizationUser}/identity-documents", "GET /organizations/{organization}/event-destinations", "GET /organizations/{organization}/event-destinations/subscriptions", "GET /user-client-portal/organizations/{organization}/profile/identity-documents", "GET /user-client-portal/organizations/{organization}/payslips", "GET /user-client-portal/organizations/{organization}/contracts", "GET /user-client-portal/organizations/{organization}/network-exchanges", "GET /user-client-portal/organizations/{organization}/prospects", "GET /user-client-portal/organizations/{organization}/projects", "GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/prospects"],
+    "query": {
+      "ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/accounting/accounts/event-trails", "GET /organizations/{organization}/accounting/posting-rules/event-trails", "GET /organizations/{organization}/accounting/journals/event-trails", "GET /organizations/{organization}/accounting/entries/event-trails", "GET /organizations/{organization}/accounting/assets/event-trails", "GET /organizations/{organization}/accounting/spreads/event-trails", "GET /organizations/{organization}/accounting/profit-tax-adjustments/event-trails", "GET /organizations/{organization}/accounting/profit-tax-carryforwards/event-trails", "GET /organizations/{organization}/accounting/fiscal-years/event-trails", "GET /organizations/{organization}/accounting/periods/event-trails", "GET /organizations/{organization}/accounting/book-files/event-trails", "GET /organizations/{organization}/accounting/accountants/event-trails", "GET /organizations/{organization}/bank-transactions/event-trails", "GET /organizations/{organization}/billing-schedules/event-trails", "GET /organizations/{organization}/invoices/event-trails", "GET /organizations/{organization}/engagement/lists/event-trails", "GET /organizations/{organization}/engagement/opt-outs/event-trails", "GET /organizations/{organization}/engagement/emails/event-trails", "GET /organizations/{organization}/engagement/sequences/event-trails", "GET /organizations/{organization}/receipts/event-trails", "GET /organizations/{organization}/cash-registers/event-trails", "GET /organizations/{organization}/cash-registers/z-reports/event-trails", "GET /organizations/{organization}/assets/types/event-trails", "GET /organizations/{organization}/assets/places/event-trails", "GET /organizations/{organization}/assets/movements/event-trails", "GET /organizations/{organization}/assets/counts/event-trails", "GET /organizations/{organization}/assets/event-trails", "GET /organizations/{organization}/tasks/event-trails", "GET /organizations/{organization}/tax-filings/periods/event-trails", "GET /organizations/{organization}/tax-filings/periods/payments/event-trails", "GET /organizations/{organization}/users/event-trails"],
+    "query": {
+      "ids": {"one":true},
+      "event_type": {"one":true},
+      "origin": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/helpdesk/inboxes", "GET /organizations/{organization}/helpdesk/teams", "GET /organizations/{organization}/helpdesk/inbound-emails", "GET /organizations/{organization}/engagement/lists", "GET /organizations/{organization}/engagement/emails", "GET /organizations/{organization}/engagement/sequences", "GET /organizations/{organization}/project-roles", "GET /organizations/{organization}/access-grants", "GET /organizations/{organization}/resource-bundles/{organizationResourceBundle}/attachments"],
+    "query": {
+      "ids": {"one":true},
+      "include_meta": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/helpdesk/conversations"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true},
+      "include_meta": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-accounts", "GET /organizations/{organization}/user-roles", "GET /user-client-portal/organizations/{organization}/receipts"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true},
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/blocked-identifiers"],
+    "query": {
+      "ids": {"one":true},
+      "type": {"one":true},
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-transaction-cost-types", "GET /organizations/{organization}/products"],
+    "query": {
+      "ids": {"one":true},
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/bank-transactions"],
+    "query": {
+      "tag_ids": {"one":true},
+      "organization_bank_transaction_cost_type_id": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/billing-schedules"],
+    "query": {
+      "status_group": {"one":true},
+      "product_ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/files"],
+    "query": {
+      "tag_ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true},
+      "status": {"one":true},
+      "status_group": {"one":true},
+      "type": {"one":true},
+      "product_ids": {"one":true},
+      "bank_account_id": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices/charge-logs"],
+    "query": {
+      "ids": {"one":true},
+      "status": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices/notification-logs", "GET /organizations/{organization}/proposals/notification-logs", "GET /organizations/{organization}/reports/notification-logs"],
+    "query": {
+      "types": {"one":true},
+      "ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/proposals"],
+    "query": {
+      "ids": {"one":true},
+      "status_group": {"one":true},
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/prospect-pipelines/{organizationProspectPipeline}/board", "GET /organizations/{organization}/prospects/board", "GET /user-client-portal/organizations/{organization}/pipelines/{organizationProspectPipeline}/board", "GET /user-client-portal/organizations/{organization}/projects/{organizationProject}/pipelines/{organizationProspectPipeline}/board"],
+    "query": {
+      "stage_types": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/receipts"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true},
+      "q_in": {"one":true},
+      "bank_account_id": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/reports"],
+    "query": {
+      "ids": {"one":true},
+      "q_in": {"one":true},
+      "organization_user_id": {"one":true},
+      "organization_project_id": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tasks"],
+    "query": {
+      "ids": {"one":true},
+      "status": {"one":true},
+      "q_in": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/tasks/board"],
+    "query": {
+      "status": {"one":true}
+    }
+  },
+  {
+    "operations": ["DELETE /organizations/{organization}/user-roles/{organizationUserRole}/abilities"],
+    "query": {
+      "abilities": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/users"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/event-destinations/deliveries"],
+    "query": {
+      "ids": {"one":true},
+      "event": {"one":true},
+      "status": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/invoices"],
+    "query": {
+      "ids": {"one":true},
+      "tag_ids": {"one":true},
+      "status_group": {"one":true},
+      "type": {"one":true},
+      "product_ids": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/reports"],
+    "query": {
+      "organization_user_id": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/billing-schedules"],
+    "query": {
+      "status_group": {"one":true},
+      "ids": {"one":true},
+      "product_ids": {"one":true},
+      "frequency": {"one":true}
+    }
+  },
+  {
+    "operations": ["GET /ai-agents"],
+    "query": {
+      "ids": null
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/settings/{key}"],
+    "body": {
+      "value": {"type":"mixed","names":"string|int|float|bool|array<mixed>","nullable":true,"note":"an array for six settings. `receipt_auto_issue_payment_methods`, `invoice_payment_reminder_days_before` and `enabled_focus_areas` take a list, `default_organization_bank_account_id_by_currency` and `stripe_sync_billing_schedules_bank_account_id_by_currency` the id of a bank account by currency, and `default_invoice_due_date_terms_by_payment_method` the terms by payment method. Every other setting takes one value, and null clears any"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/engagement/lists/{engagementList}"],
+    "body": {
+      "rules": {"type":"array","items":{"type":"object","properties":{"type":{"type":"string","enum":["group","person","has","has_none","prospect"],"required":true,"note":"`person`, `has` and `has_none` for an audience of `organization_users`, `prospect` for one of `prospects`, and `group` for either"},"match":{"type":"string","enum":["all","any"],"when":["required_if:rules.*.type,group","prohibited_unless:rules.*.type,group"]},"field":{"type":"string","enum":["organization_user_role_id","tag_ids","address_country_code","country_code","locale","created_at"],"when":["required_if:rules.*.type,person","prohibited_unless:rules.*.type,person"]},"condition":{"type":"string","enum":["is","is_not","in","not_in","is_set","is_not_set","within_last_days"],"when":["required_if:rules.*.type,person","prohibited_unless:rules.*.type,person"],"note":"`tag_ids` takes `in`, `not_in`, `is_set` and `is_not_set`, `created_at` takes `within_last_days` alone, and every other field takes all but that one"},"value":{"type":"mixed","names":"string|int|array<string>","nullable":true,"when":["prohibited_unless:rules.*.type,person"],"note":"one value for `is` and `is_not`, a list for `in` and `not_in`, a number of days for `within_last_days`, and none for `is_set` and `is_not_set`"},"relation":{"type":"string","enum":["invoices","billing_schedules","proposals"],"when":["required_if:rules.*.type,has,has_none","prohibited_unless:rules.*.type,has,has_none"]},"filters":{"type":"object","nullable":true,"when":["prohibited_unless:rules.*.type,has,has_none,prospect"],"note":"the filters the list of that `relation` takes, or the list of prospects for `prospect`. Refused are `q`, `q_in`, `ids`, `deleted`, `direction`, `include`, `order`, `order_by`, `limit`, `page`, `organization_user_id`, `organization_sender_user_id` and `organization_receiver_user_id`"},"rules":{"type":"array","when":["required_if:rules.*.type,group","prohibited_unless:rules.*.type,group"],"items":{"type":"object","properties":{"type":{"type":"string","enum":["person","has","has_none","prospect"],"required":true},"field":{"type":"string","enum":["organization_user_role_id","tag_ids","address_country_code","country_code","locale","created_at"],"when":["required_if:rules.*.rules.*.type,person","prohibited_unless:rules.*.rules.*.type,person"]},"condition":{"type":"string","enum":["is","is_not","in","not_in","is_set","is_not_set","within_last_days"],"when":["required_if:rules.*.rules.*.type,person","prohibited_unless:rules.*.rules.*.type,person"]},"value":{"type":"mixed","names":"string|int|array<string>","nullable":true,"when":["prohibited_unless:rules.*.rules.*.type,person"]},"relation":{"type":"string","enum":["invoices","billing_schedules","proposals"],"when":["required_if:rules.*.rules.*.type,has,has_none","prohibited_unless:rules.*.rules.*.type,has,has_none"]},"filters":{"type":"object","nullable":true,"when":["prohibited_unless:rules.*.rules.*.type,has,has_none,prospect"]}}},"note":"each as a rule outside a group, and a group holds no other group"}}},"rows":"replaced"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/receipts/analytics/{analyticsType}"],
+    "query": {
+      "organization_sender_user_id": {"type":"string"},
+      "organization_receiver_user_id": {"type":"string"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/invoices"],
+    "query": {
+      "total": {"type":"number"},
+      "total_from": {"type":"number"},
+      "total_to": {"type":"number"}
+    }
+  },
+  {
+    "operations": ["GET /organizations/{organization}/receipts"],
+    "query": {
+      "total": {"type":"number"}
+    }
+  },
+  {
+    "operations": ["POST /organizations/{organization}/invoices"],
+    "body": {
+      "taxes": {"note":"read only where `source` is `external`, for an invoice sent without `line_items`. Beside them, a row states the `amount` or the `deduction_rate` of a tax the lines of an inbound invoice carry, and any other row is refused"}
+    }
+  },
+  {
+    "operations": ["PUT /organizations/{organization}/billing-schedules/{organizationBillingSchedule}"],
+    "body": {
+      "phases": {"items":{"properties":{"line_items":{"items":{"properties":{"name_lang_map":{"note":"every line you send needs it or `organization_product_id`, one with its `id` too, and one you remove"}}}}}}}
+    }
+  },
+  {
+    "records": ["Invoice"],
+    "nullable": {
+      "charge_retry_count": true
+    }
+  },
+  {
+    "records": ["HelpdeskConversation"],
+    "nullable": {
+      "lifecycle": true
+    }
+  },
+  {
+    "records": ["HelpdeskSettings"],
+    "nullable": {
+      "inbox_defaults": true
+    }
+  },
+  {
+    "records": ["ReportSchema"],
+    "nullable": {
+      "access": true
+    }
+  },
+  {
+    "records": ["ClientPortal.OrganizationReportSchema"],
+    "nullable": {
+      "access": true,
+      "kind_locked": true
+    }
+  },
+  {
+    "records": ["Guideline"],
+    "nullable": {
+      "access": true
+    }
+  },
+  {
+    "records": ["ClientPortal.OrganizationGuideline"],
+    "nullable": {
+      "access": true
+    }
+  },
+  {
+    "records": ["Playbook"],
+    "nullable": {
+      "access": true
+    }
+  },
+  {
+    "records": ["ClientPortal.OrganizationPlaybook"],
+    "nullable": {
+      "access": true
+    }
+  },
+  {
+    "records": ["AssetCount"],
+    "nullable": {
+      "lines": true,
+      "book_quantities": true
+    }
+  },
+  {
+    "records": ["POST /oauth/token"],
+    "nullable": {
+      "enlivy_connection": true
+    }
+  },
+  {
+    "records": ["ClientPortal.OrganizationReport"],
+    "nullable": {
+      "can_edit_until": true
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/contracts"],
+    "query": {
+      "include": {"type":"array","items":{"type":"string","enum":["sender_user","receiver_user","file","contract_status","contract_chapters","contract_parties","contract_prefix","abilities"]}}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/invoices"],
+    "query": {
+      "total": {"type":"number"},
+      "total_from": {"type":"number"},
+      "total_to": {"type":"number"}
+    }
+  },
+  {
+    "operations": ["GET /user-client-portal/organizations/{organization}/receipts"],
+    "query": {
+      "total": {"type":"number"}
+    }
+  },
+  {
+    "records": ["EmploymentAgreement"],
+    "nullable": {
+      "value": true
+    }
+  }
+]

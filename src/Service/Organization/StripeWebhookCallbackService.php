@@ -18,6 +18,16 @@ class StripeWebhookCallbackService extends AbstractService
 
     public const array AVAILABLE_FILTERS = [];
 
+    /**
+     * @param array{
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     organization_id?: string|null,
+     * } $params
+     * @return Collection<EnlivyObject>
+     */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
         $this->validateFilters($params);
@@ -26,17 +36,19 @@ class StripeWebhookCallbackService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 }

@@ -34,9 +34,16 @@ use Enlivy\EnlivyObject;
  * @property string|null $created_by_user_id
  * @property string|null $sent_by_user_id
  * @property string|null $deleted_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $lists
+ * @property (EnlivyObject&object{data: mixed})|null $organization_project
+ * @property (EnlivyObject&object{data: mixed})|null $reply_inbox
+ * @property (EnlivyObject&object{data: mixed})|null $sent_by_user
+ * @property mixed $stats
  */
 class EngagementEmail extends ApiResource
 {

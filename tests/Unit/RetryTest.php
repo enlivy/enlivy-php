@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Enlivy\Tests\Unit;
 
 use Enlivy\EnlivyClient;
+use Enlivy\Exception\ApiConnectionException;
 use Enlivy\Exception\NotFoundException;
 use Enlivy\Exception\ServerException;
 use Enlivy\Tests\Mock\MockHttpClient;
+use Enlivy\Tests\Mock\UnreachableHttpClient;
 use Enlivy\Util\RequestOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RetryTest extends TestCase
@@ -40,6 +43,23 @@ final class RetryTest extends TestCase
 
         $this->assertSame('org_inv_1', $invoice->id);
         $this->assertSame(2, $this->httpClient->getRequestCount());
+    }
+
+    #[DataProvider('statusesOfAServerThatMayAnswerLater')]
+    public function testAReadIsRetriedOnEachStatusThatMayPass(int $status): void
+    {
+        $this->httpClient->addResponse($status, ['message' => 'Later'])->addResponse(200, ['data' => ['id' => 'org_inv_1']]);
+
+        $this->assertSame('org_inv_1', $this->makeClient()->invoices->retrieve('org_inv_1')->id);
+        $this->assertSame(2, $this->httpClient->getRequestCount());
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function statusesOfAServerThatMayAnswerLater(): iterable
+    {
+        foreach ([429, 500, 502, 503, 504] as $status) {
+            yield (string) $status => [$status];
+        }
     }
 
     public function testGetIsNotRetriedOnClientError(): void
@@ -84,6 +104,50 @@ final class RetryTest extends TestCase
 
         foreach ($this->httpClient->getRequests() as $request) {
             $this->assertSame('idem_123', $request['headers']['Idempotency-Key'] ?? null);
+        }
+    }
+
+    /** @param callable(EnlivyClient): mixed $call */
+    #[DataProvider('getsThatAct')]
+    public function testAGetThatActsIsNotRepeated(callable $call): void
+    {
+        $http = new UnreachableHttpClient();
+
+        try {
+            $call(new EnlivyClient(['api_key' => '1|a', 'http_client' => $http, 'max_retries' => 2]));
+            $this->fail('It answered.');
+        } catch (ApiConnectionException) {
+            $this->assertSame(1, $http->requestCount);
+        }
+
+        $this->httpClient->addResponse(503, [])->addResponse(200, ['status' => 'ok']);
+
+        try {
+            $call($this->makeClient());
+            $this->fail('It was repeated.');
+        } catch (ServerException) {
+            $this->assertSame(1, $this->httpClient->getRequestCount());
+        }
+    }
+
+    /** @return iterable<string, array{callable(EnlivyClient): mixed}> */
+    public static function getsThatAct(): iterable
+    {
+        yield 'the summary email' => [static fn(EnlivyClient $client): mixed => $client->users->sendSummaryEmail('usr_1')];
+        yield 'the sign-out' => [static fn(EnlivyClient $client): mixed => $client->authentication->logout()];
+        yield 'the translation' => [static fn(EnlivyClient $client): mixed => $client->misc->translate(['organization_id' => 'org_1', 'text' => 'Salut'])];
+        yield 'the fetch of received invoices' => [static fn(EnlivyClient $client): mixed => $client->invoiceNetworkExchanges->pull('ro_anaf', ['organization_id' => 'org_1'])];
+    }
+
+    public function testAGetThatReadsIsRepeatedAfterALostConnection(): void
+    {
+        $http = new UnreachableHttpClient();
+
+        try {
+            (new EnlivyClient(['api_key' => '1|a', 'http_client' => $http, 'max_retries' => 1]))->users->retrieve('usr_1');
+            $this->fail('It answered.');
+        } catch (ApiConnectionException) {
+            $this->assertSame(2, $http->requestCount);
         }
     }
 

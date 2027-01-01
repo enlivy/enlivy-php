@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
- * @property string|null $name
+ * @property string $name
  * @property string|null $description
  * @property int $current_number
  * @property string|null $prefix
@@ -21,9 +21,12 @@ use Enlivy\ApiResource;
  * @property bool $reset_yearly
  * @property int|null $counter_year
  * @property string $formatted_number
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $receipts
  */
 class ReceiptPrefix extends ApiResource
 {

@@ -21,7 +21,7 @@ $renewal = $priced['renewal'] ?? null;
                     <div class="hint">Original price <?= h(View::money($line['original']['unit_price'], $line['original']['currency'])) ?><?= (float) $line['quantity'] !== 1.0 ? ' each' : '' ?></div>
                 <?php endif; ?>
             </td>
-            <td class="num"><?= h(rtrim(rtrim((string) $line['quantity'], '0'), '.')) ?></td>
+            <td class="num"><?= h(number_text($line['quantity'])) ?></td>
             <td class="num"><?= h(View::money($line['unit_price'] ?? null, $currency)) ?></td>
             <td class="num"><?= h(View::money($line['sub_total'] ?? null, $currency)) ?></td>
         </tr>
@@ -38,7 +38,7 @@ $renewal = $priced['renewal'] ?? null;
 <?php if ($conversion): ?>
     <p class="muted">
         Converted at 1 <?= h(strtoupper($conversion['source'])) ?> = <?= h(rtrim(rtrim(number_format((float) $conversion['rate'], 4, '.', ''), '0'), '.')) ?> <?= h(strtoupper($conversion['target'])) ?>, the rate held for this order.
-        <?php if ((float) ($conversion['fee'] ?? 0) > 0): ?>This includes a <?= h(rtrim(rtrim((string) $conversion['fee'], '0'), '.')) ?>% conversion fee.<?php endif; ?>
+        <?php if ((float) ($conversion['fee'] ?? 0) > 0): ?>This includes a <?= h(number_text($conversion['fee'])) ?>% conversion fee.<?php endif; ?>
     </p>
 <?php endif; ?>
 <?php if ($renewal): ?>

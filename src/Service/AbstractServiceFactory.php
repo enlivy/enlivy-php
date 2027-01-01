@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Enlivy\Service;
 
 use Enlivy\EnlivyClientInterface;
+use Enlivy\Util\Suggestion;
 
+/**
+ * @internal
+ */
 abstract class AbstractServiceFactory
 {
     /** @var array<string, AbstractService> */
@@ -21,7 +25,7 @@ abstract class AbstractServiceFactory
             $map = $this->getServiceMap();
 
             if (!isset($map[$name])) {
-                throw new \InvalidArgumentException("Unknown service: {$name}");
+                throw new \InvalidArgumentException("Unknown service: {$name}" . Suggestion::ofService($name, array_keys($map)));
             }
 
             $class = $map[$name];

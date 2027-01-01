@@ -318,7 +318,7 @@ final class HelpdeskServiceTest extends TestCase
 
         $params = $this->httpClient->getLastRequest()['params'];
         $this->assertSame('unassigned', $params['assignment']);
-        $this->assertTrue($params['has_unread']);
+        $this->assertSame('1', $params['has_unread']);
     }
 
     public function testEachInboundEmailVerbPostsToItsOwnPath(): void

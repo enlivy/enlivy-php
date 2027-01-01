@@ -4,34 +4,13 @@ declare(strict_types=1);
 
 namespace Enlivy\Util;
 
+/**
+ * A record serialized by 5.0.0 holds one, and some readers of a cache or a queue refuse a class that is missing.
+ *
+ * @internal
+ */
 final class Set
 {
-    /** @var array<string, true> */
+    /** @var array<string, true> @phpstan-ignore property.onlyWritten */
     private array $items = [];
-
-    public function add(string $key): void
-    {
-        $this->items[$key] = true;
-    }
-
-    public function contains(string $key): bool
-    {
-        return isset($this->items[$key]);
-    }
-
-    public function remove(string $key): void
-    {
-        unset($this->items[$key]);
-    }
-
-    public function clear(): void
-    {
-        $this->items = [];
-    }
-
-    /** @return list<string> */
-    public function toArray(): array
-    {
-        return array_keys($this->items);
-    }
 }

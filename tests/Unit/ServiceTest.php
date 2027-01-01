@@ -485,24 +485,24 @@ final class ServiceTest extends TestCase
             'http_client' => $this->httpClient,
         ]);
 
-        $this->httpClient->addResponse(200, ['data' => ['amount' => '4995.00', 'currency' => 'RON']]);
+        $this->httpClient->addResponse(200, ['data' => ['amount' => 4995.5, 'currency' => 'RON']]);
         $conversion = $portal->proposals->refreshConversion('org_prop_1');
 
         $request = $this->httpClient->getLastRequest();
         $this->assertSame('POST', $request['method']);
         $this->assertStringContainsString('proposals/org_prop_1/refresh-conversion', $request['url']);
-        $this->assertSame('4995.00', $conversion->amount);
+        $this->assertSame(4995.5, $conversion->amount);
 
         $this->httpClient->addResponse(200, ['data' => ['id' => 'org_prop_1', 'object' => 'proposal']]);
         $portal->proposals->accept('org_prop_1', [
             'billed_currency' => 'RON',
-            'displayed_amount' => 4995.00,
+            'displayed_amount' => 4995.50,
         ]);
 
         $request = $this->httpClient->getLastRequest();
         $this->assertStringContainsString('proposals/org_prop_1/accept', $request['url']);
         $this->assertSame('RON', $request['params']['billed_currency']);
-        $this->assertSame(4995.00, $request['params']['displayed_amount']);
+        $this->assertSame(4995.50, $request['params']['displayed_amount']);
     }
 
     public function testPortalProposalPaysInOneCallAndAnswersWhatTheBrowserConfirms(): void
@@ -575,7 +575,7 @@ final class ServiceTest extends TestCase
     {
         $this->httpClient->addResponse(200, ['data' => [
             'mode' => 'payment',
-            'total' => '121.000000',
+            'total' => 121,
             'payments' => [['frequency' => 'monthly', 'occurrences' => null]],
         ]]);
 
@@ -979,6 +979,30 @@ final class ServiceTest extends TestCase
             '/organizations/org_default/tenant-billing/invoices/org_inv_1/charge',
             $request['url'],
         );
+    }
+
+    public function testEventTrailsTakeTheIncludesOfEveryOtherCall(): void
+    {
+        $this->httpClient->addResponse(200, ['data' => []]);
+        $this->client->organizationUsers->eventTrails(['include' => new \ArrayIterator(['changes', 'charge_log'])]);
+
+        $this->assertSame('changes,charge_log', $this->httpClient->getLastRequest()['params']['include']);
+
+        foreach ([['user_role'], [5]] as $include) {
+            try {
+                $this->client->organizationUsers->retrieveEventTrail('org_et_1', ['include' => $include]);
+                $this->fail('The include was accepted.');
+            } catch (InvalidArgumentException) {
+                $this->assertSame(1, $this->httpClient->getRequestCount());
+            }
+        }
+    }
+
+    public function testOrganizationUsersAreNotFilteredByAStatusTheyDoNotHave(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->client->organizationUsers->list(['status' => 'active']);
     }
 
     public function testOrganizationUsersExposeEventTrails(): void

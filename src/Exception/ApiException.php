@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Enlivy\Exception;
 
+use Enlivy\ApiResponse;
+use Enlivy\Util\Headers;
+
 class ApiException extends \Exception
 {
+    /** What to quote to support about this call; null when nothing was answered. */
+    public readonly ?string $requestReference;
+
     public function __construct(
         string $message,
         public readonly int $statusCode = 0,
@@ -14,6 +20,8 @@ class ApiException extends \Exception
         ?\Throwable $previous = null,
     ) {
         parent::__construct($message, $statusCode, $previous);
+
+        $this->requestReference = Headers::text($headers, 'X-Request-Id');
     }
 
     public function getStatusCode(): int
@@ -29,6 +37,11 @@ class ApiException extends \Exception
     public function getHeaders(): array
     {
         return $this->headers;
+    }
+
+    public function getRequestReference(): ?string
+    {
+        return $this->requestReference;
     }
 
     /**
@@ -71,9 +84,12 @@ class ApiException extends \Exception
         return $this->statusCode === 409 && $this->getRefusalCode() === null;
     }
 
-    public static function factory(int $statusCode, ?array $body, array $headers = []): self
+    /**
+     * @internal
+     */
+    public static function factory(int $statusCode, ?array $body, array $headers = [], string $prefix = ''): self
     {
-        $message = $body['message'] ?? "API error: HTTP {$statusCode}";
+        $message = $prefix . (is_string($body['message'] ?? null) ? $body['message'] : "API error: HTTP {$statusCode}");
 
         return match (true) {
             $statusCode === 401 => new AuthenticationException($message, $statusCode, $body, $headers),
@@ -84,5 +100,20 @@ class ApiException extends \Exception
             $statusCode >= 500 => new ServerException($message, $statusCode, $body, $headers),
             default => new self($message, $statusCode, $body, $headers),
         };
+    }
+
+    /**
+     * A success status over an answer that cannot be what was asked for, such as the page of a proxy.
+     *
+     * @internal
+     */
+    public static function unexpectedAnswer(string $reason, ?ApiResponse $response = null): self
+    {
+        return new self(
+            "The API's answer cannot be read: {$reason}.",
+            $response->statusCode ?? 0,
+            $response?->json,
+            $response->headers ?? [],
+        );
     }
 }

@@ -30,6 +30,13 @@ class MessageSuppressionService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     channel?: 'email'|'sms'|\Enlivy\Enums\MessageDelivery\MessageChannels,
+     *     recipient?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<MessageSuppression>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -44,6 +51,8 @@ class MessageSuppressionService extends AbstractService
 
     /**
      * Sending to that recipient resumes.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): MessageSuppression
     {
@@ -51,6 +60,6 @@ class MessageSuppressionService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var MessageSuppression */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 }

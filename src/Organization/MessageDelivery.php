@@ -32,8 +32,8 @@ use Enlivy\ApiResource;
  * @property string|null $accepted_at
  * @property string|null $delivered_at
  * @property string|null $failed_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  */
 class MessageDelivery extends ApiResource
 {

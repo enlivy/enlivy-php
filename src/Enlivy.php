@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Enlivy;
 
+use Enlivy\Exception\InvalidArgumentException;
+use Enlivy\Util\Settings;
+
 /**
  * Global configuration singleton for Enlivy SDK.
  *
@@ -16,9 +19,14 @@ namespace Enlivy;
  */
 final class Enlivy
 {
-    public const string VERSION = '5.0.0';
+    public const string VERSION = '6.0.0';
+
+    /** The version of the API this release was written for, stated on every request. */
+    public const string API_VERSION = '2026-12-30';
 
     public const string DEFAULT_API_BASE = 'https://api.enlivy.com';
+
+    public const int DEFAULT_MAX_RETRY_AFTER = 30;
 
     private static ?string $apiKey = null;
 
@@ -44,6 +52,10 @@ final class Enlivy
 
     private static int $timeout = 30;
 
+    private static string $apiVersion = self::API_VERSION;
+
+    private static int $maxRetryAfter = self::DEFAULT_MAX_RETRY_AFTER;
+
     private static ?string $portalToken = null;
 
     /**
@@ -58,7 +70,7 @@ final class Enlivy
         return self::$apiKey;
     }
 
-    public static function setApiKey(?string $apiKey): void
+    public static function setApiKey(#[\SensitiveParameter] ?string $apiKey): void
     {
         self::$apiKey = $apiKey;
     }
@@ -78,7 +90,7 @@ final class Enlivy
         return self::$clientSecret;
     }
 
-    public static function setClientSecret(?string $clientSecret): void
+    public static function setClientSecret(#[\SensitiveParameter] ?string $clientSecret): void
     {
         self::$clientSecret = $clientSecret;
     }
@@ -88,7 +100,7 @@ final class Enlivy
         return self::$accessToken;
     }
 
-    public static function setAccessToken(?string $accessToken): void
+    public static function setAccessToken(#[\SensitiveParameter] ?string $accessToken): void
     {
         self::$accessToken = $accessToken;
     }
@@ -98,7 +110,7 @@ final class Enlivy
         return self::$refreshToken;
     }
 
-    public static function setRefreshToken(?string $refreshToken): void
+    public static function setRefreshToken(#[\SensitiveParameter] ?string $refreshToken): void
     {
         self::$refreshToken = $refreshToken;
     }
@@ -118,7 +130,7 @@ final class Enlivy
         return self::$portalToken;
     }
 
-    public static function setPortalToken(?string $portalToken): void
+    public static function setPortalToken(#[\SensitiveParameter] ?string $portalToken): void
     {
         self::$portalToken = $portalToken;
     }
@@ -128,9 +140,23 @@ final class Enlivy
         return self::$apiBase;
     }
 
-    public static function setApiBase(string $apiBase): void
+    /**
+     * @throws InvalidArgumentException When it is not an http or https URL, or carries a query or a fragment
+     */
+    public static function setApiBase(#[\SensitiveParameter] string $apiBase): void
     {
+        self::assertApiBase($apiBase);
         self::$apiBase = $apiBase;
+    }
+
+    /**
+     * @internal
+     */
+    public static function assertApiBase(#[\SensitiveParameter] string $apiBase): void
+    {
+        if (preg_match('~^https?://[^/\\\\?#\x00-\x20\x7F]+(?:/[^?#\x00-\x20\x7F]*)?$~iD', $apiBase) !== 1) {
+            throw new InvalidArgumentException('The API base is an http or https URL with no query and no fragment, such as "' . self::DEFAULT_API_BASE . '".');
+        }
     }
 
     public static function getVerifySslCerts(): bool
@@ -187,6 +213,45 @@ final class Enlivy
         self::$timeout = $timeout;
     }
 
+    public static function getApiVersion(): string
+    {
+        return self::$apiVersion;
+    }
+
+    /**
+     * The API version every request states, unless a client or a call names another.
+     *
+     * @throws InvalidArgumentException When it is not written as a date (YYYY-MM-DD)
+     */
+    public static function setApiVersion(string $apiVersion): void
+    {
+        self::assertApiVersion($apiVersion);
+        self::$apiVersion = $apiVersion;
+    }
+
+    /**
+     * @internal
+     */
+    public static function assertApiVersion(string $apiVersion): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $apiVersion) !== 1) {
+            throw new InvalidArgumentException('An API version is written as a date, such as "' . self::API_VERSION . '".');
+        }
+    }
+
+    public static function getMaxRetryAfter(): int
+    {
+        return self::$maxRetryAfter;
+    }
+
+    /**
+     * The longest wait, in seconds, the API may ask for before a retry. Asked for longer, the call fails at once.
+     */
+    public static function setMaxRetryAfter(int $seconds): void
+    {
+        self::$maxRetryAfter = $seconds;
+    }
+
     /**
      * @return callable|null
      */
@@ -220,11 +285,15 @@ final class Enlivy
      *     ca_bundle_path?: string|null,
      *     max_network_retries?: int,
      *     timeout?: int,
+     *     api_version?: string,
+     *     max_retry_after?: int,
      *     on_token_refresh?: callable|null,
      * } $config
      */
-    public static function configure(array $config): void
+    public static function configure(#[\SensitiveParameter] array $config): void
     {
+        Settings::assertKnown($config, Settings::GLOBAL);
+
         if (isset($config['api_key'])) {
             self::setApiKey($config['api_key']);
         }
@@ -261,6 +330,12 @@ final class Enlivy
         if (isset($config['timeout'])) {
             self::setTimeout($config['timeout']);
         }
+        if (isset($config['api_version'])) {
+            self::setApiVersion($config['api_version']);
+        }
+        if (isset($config['max_retry_after'])) {
+            self::setMaxRetryAfter($config['max_retry_after']);
+        }
         if (array_key_exists('on_token_refresh', $config)) {
             self::setOnTokenRefresh($config['on_token_refresh']);
         }
@@ -286,27 +361,38 @@ final class Enlivy
         self::$maxNetworkRetries = 2;
         self::$enableTelemetry = true;
         self::$timeout = 30;
+        self::$apiVersion = self::API_VERSION;
+        self::$maxRetryAfter = self::DEFAULT_MAX_RETRY_AFTER;
         self::$onTokenRefresh = null;
     }
 
     /**
+     * The settings in force. A credential reads `(set)` or null, never its value.
+     *
      * @return array<string, mixed>
      */
     public static function toArray(): array
     {
         return [
-            'api_key' => self::$apiKey,
+            'api_key' => self::masked(self::$apiKey),
             'client_id' => self::$clientId,
-            'client_secret' => self::$clientSecret,
-            'access_token' => self::$accessToken,
-            'refresh_token' => self::$refreshToken,
-            'portal_token' => self::$portalToken,
+            'client_secret' => self::masked(self::$clientSecret),
+            'access_token' => self::masked(self::$accessToken),
+            'refresh_token' => self::masked(self::$refreshToken),
+            'portal_token' => self::masked(self::$portalToken),
             'organization_id' => self::$organizationId,
             'api_base' => self::$apiBase,
             'verify_ssl_certs' => self::$verifySslCerts,
             'ca_bundle_path' => self::$caBundlePath,
             'max_network_retries' => self::$maxNetworkRetries,
             'timeout' => self::$timeout,
+            'api_version' => self::$apiVersion,
+            'max_retry_after' => self::$maxRetryAfter,
         ];
+    }
+
+    private static function masked(#[\SensitiveParameter] ?string $secret): ?string
+    {
+        return $secret === null ? null : '(set)';
     }
 }

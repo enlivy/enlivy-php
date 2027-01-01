@@ -6,49 +6,83 @@ namespace Enlivy\Service\ClientPortal;
 
 use Enlivy\Collection;
 use Enlivy\EnlivyObject;
-use Enlivy\Exception\InvalidArgumentException;
 use Enlivy\Organization\BillingPackage;
 use Enlivy\Organization\Proposal;
+use Enlivy\Service\Concern\HasIncludes;
+use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Util\RequestOptions;
 
 class BillingPackageService extends AbstractPortalService
 {
+    use HasIncludes;
+    use HasFilters;
+
     protected const ?string RESOURCE_CLASS = BillingPackage::class;
+
+    public const array AVAILABLE_INCLUDES = [
+        'organization',
+        'project',
+        'groups',
+        'payment_plans',
+        'subscription_terms',
+        'contract_templates',
+        'created_by_user',
+        'deleted_by_user',
+        'expired_by_user',
+    ];
 
     public const array CLAIM_INCLUDES = ProposalService::AVAILABLE_INCLUDES;
 
+    public const array AVAILABLE_FILTERS = [];
+
+    /**
+     * @param array{
+     *     limit?: int,
+     *     page?: int,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     * @return Collection<BillingPackage>
+     */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
+        $this->validateIncludes($params);
+        $this->validateFilters($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
+        /** @var Collection<BillingPackage> */
         return $this->requestCollection('GET', $this->portalPath($orgId, 'billing-packages'), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): BillingPackage
     {
+        $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var BillingPackage */
-        return $this->request('GET', $this->portalPath($orgId, "billing-packages/{$id}"), $params, $opts);
+        return $this->request('GET', $this->portalPath($orgId, "billing-packages/{$this->segment($id)}"), $params, $opts);
     }
 
     /**
      * @param array{
-     *     organization_id?: string,
-     *     organization_billing_package_subscription_term_id?: string,
-     *     organization_billing_package_payment_plan_id?: string,
-     *     selected_group_items?: list<array{id: string, quantity?: int}>,
-     *     line_quantities?: list<array{id: string, quantity: int}>,
-     *     include?: string|list<string>,
-     * } $params
+     *     organization_billing_package_payment_plan_id?: string|null,
+     *     organization_billing_package_subscription_term_id?: string|null,
+     *     selected_group_items?: array<array{id: string, quantity?: int|null}>|null,
+     *     line_quantities?: array<array{id: string, quantity: int}>|null,
+     *     include?: string|array<value-of<self::CLAIM_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `organization_billing_package_payment_plan_id` is required for a `one_time` package, and refused for a
+     *   subscription package
      */
     public function claim(string $id, array $params = [], ?RequestOptions $opts = null): Proposal
     {
-        $this->validateClaimIncludes($params);
+        $this->validateIncludes($params, self::CLAIM_INCLUDES);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var Proposal */
-        return $this->request('POST', $this->portalPath($orgId, "billing-packages/{$id}/claim"), $params, $opts, Proposal::class);
+        return $this->request('POST', $this->portalPath($orgId, "billing-packages/{$this->segment($id)}/claim"), $params, $opts, Proposal::class);
     }
 
     /**
@@ -57,47 +91,24 @@ class BillingPackageService extends AbstractPortalService
      * sends it as `X-Enlivy-Checkout-Session-Token`.
      *
      * @param array{
-     *     organization_id?: string,
-     *     organization_billing_package_subscription_term_id?: string,
-     *     organization_billing_package_payment_plan_id?: string,
-     *     selected_group_items?: list<array{id: string, quantity?: int}>,
-     *     line_quantities?: list<array{id: string, quantity: int}>,
-     *     currency?: string,
-     *     source_channel?: string,
-     *     source_medium?: string,
-     *     source_campaign?: string,
-     *     source_term?: string,
-     *     source_content?: string,
-     *     source_click_id?: string,
+     *     organization_billing_package_subscription_term_id?: string|null,
+     *     organization_billing_package_payment_plan_id?: string|null,
+     *     line_quantities?: array<array{id: string, quantity: int}>|null,
+     *     selected_group_items?: array<array{id: string, quantity?: int|null}>|null,
+     *     currency?: string|null,
+     *     source_channel?: string|null,
+     *     source_medium?: string|null,
+     *     source_campaign?: string|null,
+     *     source_term?: string|null,
+     *     source_content?: string|null,
+     *     source_click_id?: string|null,
+     *     organization_id?: string|null,
      * } $params
      */
     public function openCheckoutSession(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->portalPath($orgId, "billing-packages/{$id}/checkout-session"), $params, $opts, EnlivyObject::class);
-    }
-
-    private function validateClaimIncludes(array &$params): void
-    {
-        if (!isset($params['include'])) {
-            return;
-        }
-
-        $requested = is_array($params['include'])
-            ? $params['include']
-            : array_map('trim', explode(',', $params['include']));
-        $requested = array_values(array_filter($requested, fn (string $v): bool => $v !== ''));
-
-        $invalid = array_diff($requested, self::CLAIM_INCLUDES);
-        if (count($invalid) > 0) {
-            throw new InvalidArgumentException(sprintf(
-                'Invalid include(s): %s. Available includes for this resource: %s',
-                implode(', ', $invalid),
-                implode(', ', self::CLAIM_INCLUDES),
-            ));
-        }
-
-        $params['include'] = implode(',', $requested);
+        return $this->request('POST', $this->portalPath($orgId, "billing-packages/{$this->segment($id)}/checkout-session"), $params, $opts, EnlivyObject::class);
     }
 }

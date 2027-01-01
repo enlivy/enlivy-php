@@ -13,7 +13,7 @@ This is the entity you use when you need to invoice someone.
 | Entity | Purpose | Can Be Invoiced? |
 |--------|---------|------------------|
 | **OrganizationUser** | Actual person/company in your system | Yes (with proper role) |
-| **Prospect** | Sales lead in your pipeline | No - must be linked first |
+| **Prospect** | Sales lead in your pipeline | No, link them first |
 
 ### User Roles
 
@@ -36,6 +36,7 @@ carrying it picks up abilities added in later releases without being edited.
 ```php
 $admin = $client->userRoles->create([
     'name' => 'Administrator',
+    'alias' => 'administrator',
     'can_use_backoffice' => true,
     'has_full_backoffice_access' => true,
 ]);
@@ -43,8 +44,8 @@ $admin = $client->userRoles->create([
 
 Three rules follow from it being a grant, all enforced server-side:
 
-- It requires `can_use_backoffice`. Sending it without — or switching
-  `can_use_backoffice` off on a role that already has it — is a 422.
+- It requires `can_use_backoffice`. Sending it without, or switching
+  `can_use_backoffice` off on a role that already has it, is a 422.
 - Only the organization owner and platform administrators may **grant** it.
   Anyone who may edit roles can take it away, and can re-save a role that
   already has it.
@@ -55,24 +56,24 @@ Abilities are addressed by **name**, and the endpoints answer with a plain list
 rather than a paginated resource:
 
 ```php
-$abilities = $client->userRoleAbilities->list($roleId);
+$abilities = $client->userRoleAbilities->list('org_userrole_xxx');
 
 foreach ($abilities->toArray() as $row) {
     echo $row['ability'] . "\n";
 }
 
-$client->userRoleAbilities->sync($roleId, [
+$client->userRoleAbilities->sync('org_userrole_xxx', [
     'abilities' => ['invoices.manage', 'products.manage'],
 ]);
 
-$client->userRoleAbilities->delete($roleId, [
+$client->userRoleAbilities->delete('org_userrole_xxx', [
     'abilities' => ['products.manage'],
 ]);
 ```
 
 Listing reports what the role **answers**, not what it stores, so a full-access
 role returns the whole ability list rather than an empty set. Those stand-in
-entries carry `id => null` because no row backs them — which is also why removal
+entries carry `id => null` because no row backs them, which is also why removal
 addresses abilities by name.
 
 ### Kind and Parent
@@ -93,9 +94,9 @@ use Enlivy\Enums\User\Kinds;
 
 // A person at a company
 $person = $client->organizationUsers->create([
-    'organization_user_role_id' => $customerRole->id,
+    'organization_user_role_id' => 'org_userrole_xxx',
     'kind' => Kinds::INDIVIDUAL->value,
-    'parent_organization_user_id' => $company->id,
+    'parent_organization_user_id' => 'org_user_company_xxx',
     'first_name' => 'John',
     'last_name' => 'Doe',
     'country_code' => 'RO',
@@ -104,7 +105,7 @@ $person = $client->organizationUsers->create([
 // Everyone right under the company
 $people = $client->organizationUsers->list([
     'kind' => Kinds::INDIVIDUAL->value,
-    'parent_organization_user_id' => $company->id,
+    'parent_organization_user_id' => 'org_user_company_xxx',
 ]);
 
 $person = $client->organizationUsers->retrieve($person->id, ['include' => 'parent_organization_user']);
@@ -126,25 +127,30 @@ $person = $client->organizationUsers->retrieve($person->id, ['include' => 'paren
 
 This affects:
 
-1. **Required billing fields**, by what the contact is (an agent takes the individual's):
+1. **Its fields.** `create()` requires the role, `country_code`, and the names marked below; the rest can come later. A
+   checkout, a portal purchase and a proposal's billing schedule ask for everything marked, and for `address_line_1` and
+   `address_city`:
 
    | Field | Individual (`false`) | Business (`true`) |
    |-------|---------------------|-------------------|
    | `first_name` | Required | Optional |
    | `last_name` | Required | Optional |
    | `name` | Optional | Required |
-   | `organization_type` | Not needed | Required |
-   | `organization_information` | Not needed | Required |
+   | `organization_type` | Not needed | To be billed there |
+   | `organization_information` | Not needed | To be billed there |
 
-   A business contact's `organization_information` needs only the fields its country's schema marks
+   `organization_information` is checked once `organization_type` is sent. It needs only the fields its country's schema marks
    `required_for_contact`; read them with `$client->frontend->informationSchema('RO')`
    (`GET /frontend/information-schema/{country}`). The keys are the country's own: a Romanian
    company takes `cui` (required), `j` (the trade register number) and `eu_vat`. Register numbers a company prints on its own documents may be left out of a contact's
    record, and stay required on the organization's own profile.
+   An update replaces the whole object, so send every key you keep.
 
-2. **UI display** — use `is_business_entity` to decide what to show:
+2. **UI display**: use `is_business_entity` to decide what to show:
 
 ```php
+$user = $client->organizationUsers->retrieve('org_user_xxx');
+
 if ($user->is_business_entity) {
     echo "Company: {$user->name}\n";
     echo "Type: {$user->organization_type}\n";
@@ -157,16 +163,16 @@ if ($user->is_business_entity) {
 
 Each user has an `avatar_url` in the API response. The URL is resolved in this order:
 
-1. **Uploaded avatar** — if the user has a custom avatar (512×512 JPEG)
-2. **Gravatar** — if the user has an email, falls back to `gravatar.com` with the `mp` (mystery person) default
-3. **`null`** — no email and no uploaded avatar
+1. **Uploaded avatar**: if the user has a custom avatar (512×512 JPEG)
+2. **Gravatar**: if the user has an email, falls back to `gravatar.com` with the `mp` (mystery person) default
+3. **`null`**: no email and no uploaded avatar
 
 To upload an avatar, pass a `CURLFile` in the create or update params:
 
 ```php
 // Upload avatar on create
 $user = $client->organizationUsers->create([
-    'organization_user_role_id' => $roleId,
+    'organization_user_role_id' => 'org_userrole_xxx',
     'first_name' => 'John',
     'last_name' => 'Doe',
     'country_code' => 'RO',
@@ -180,7 +186,7 @@ $user = $client->organizationUsers->update('org_user_xxx', [
     'avatar' => new \CURLFile('/path/to/new-photo.png', 'image/png', 'avatar.png'),
 ]);
 
-// Remove avatar (set to null — reverts to Gravatar fallback)
+// Remove avatar (set to null: reverts to Gravatar fallback)
 $user = $client->organizationUsers->update('org_user_xxx', [
     'avatar' => null,
 ]);
@@ -204,18 +210,17 @@ $client = new EnlivyClient([
     'organization_id' => 'org_xxx',
 ]);
 
-// Find existing customer role
-$roles = $client->userRoles->list([
-    'can_be_invoiced' => true,
-    'is_business_entity' => false, // for individuals
-]);
+// Find an existing customer role, for individuals
+$roles = $client->userRoles->list(['limit' => 50]);
+$customerRoles = array_filter($roles->data, fn ($role) => $role->can_be_invoiced && !$role->is_business_entity);
 
-$customerRole = $roles->data[0] ?? null;
+$customerRole = reset($customerRoles) ?: null;
 
 // Or create a new role
 if (!$customerRole) {
     $customerRole = $client->userRoles->create([
         'name' => 'Customer',
+        'alias' => 'customer',
         'can_be_invoiced' => true,
         'can_be_invoicing' => false,
         'is_business_entity' => false,
@@ -230,7 +235,7 @@ if (!$customerRole) {
 
 $customer = $client->organizationUsers->create([
     // Required fields
-    'organization_user_role_id' => $customerRole->id,
+    'organization_user_role_id' => 'org_userrole_xxx',
     'country_code' => 'RO',
 
     // Required for individual (non-business) role
@@ -266,13 +271,12 @@ echo "Full name: {$customer->first_name} {$customer->last_name}\n";
 <?php
 
 // First, get or create a business role
-$businessRoles = $client->userRoles->list([
-    'can_be_invoiced' => true,
-    'is_business_entity' => true,
-]);
+$roles = $client->userRoles->list(['limit' => 50]);
+$businessRoles = array_filter($roles->data, fn ($role) => $role->can_be_invoiced && $role->is_business_entity);
 
-$businessRole = $businessRoles->data[0] ?? $client->userRoles->create([
+$businessRole = reset($businessRoles) ?: $client->userRoles->create([
     'name' => 'Business Customer',
+    'alias' => 'business_customer',
     'can_be_invoiced' => true,
     'can_be_invoicing' => false,
     'is_business_entity' => true,
@@ -323,26 +327,26 @@ echo "Created company: {$company->name}\n";
 <?php
 
 $customer = $client->organizationUsers->create([
-    'organization_user_role_id' => $businessRole->id,
+    'organization_user_role_id' => 'org_userrole_business_xxx',
     'country_code' => 'RO',
     'name' => 'Supplier Company SRL',
     'organization_type' => 'SRL',
+    'organization_information' => ['cui' => '87654321'],
 
-    // Bank account fields (for receiving payments)
-    'bank_account_bank_name' => 'Banca Transilvania',
-    'bank_account_type' => 'standard', // standard, stripe_external
-    'bank_account_currency' => 'EUR',
-    'bank_account_country_code' => 'RO',
-    'bank_account_address' => 'Str. George Baritiu 8, Cluj-Napoca',
-
-    // Bank account details (JSON based on type)
-    'bank_account_information' => [
-        'iban' => 'RO49BTRLEURCRT0123456789',
-        'swift' => 'BTRLRO22',
-    ],
-
-    // Contact
     'email' => 'finance@supplier.ro',
+]);
+
+$client->userBankAccounts->create($customer->id, [
+    'type' => 'standard', // standard, paypal or stripe
+    'bank_name' => 'Banca Transilvania',
+    'currency' => 'RON',
+    'country_code' => 'RO',
+    'address' => 'Str. George Baritiu 8, Cluj-Napoca',
+    'information' => [
+        'iban' => 'RO49AAAA1B31007593840000',
+        'bic' => 'BTRLRO22', // optional
+    ],
+    'is_primary' => true,
 ]);
 ```
 
@@ -352,7 +356,7 @@ $customer = $client->organizationUsers->create([
 <?php
 
 $customer = $client->organizationUsers->create([
-    'organization_user_role_id' => $customerRole->id,
+    'organization_user_role_id' => 'org_userrole_xxx',
     'country_code' => 'US',
     'first_name' => 'Jane',
     'last_name' => 'Smith',
@@ -360,7 +364,7 @@ $customer = $client->organizationUsers->create([
 
     // Link to Stripe customer (optional)
     'payment_stripe_customer_id' => 'cus_xxx',
-    'payment_stripe_customer_ids' => ['cus_xxx'], // Array when multiple Stripe accounts
+    'payment_stripe_customer_ids' => ['cus_xxx'], // all of them, the one above included
 ]);
 ```
 
@@ -392,16 +396,9 @@ $users = $client->organizationUsers->list([
 echo "Total: {$users->getTotalCount()}\n";
 echo "Page {$users->getCurrentPage()} of {$users->getTotalPages()}\n";
 
-// Iterate through all pages
-while ($users->hasMore()) {
-    $users = $client->organizationUsers->list([
-        'page' => $users->getCurrentPage() + 1,
-        'limit' => 25,
-    ]);
-
-    foreach ($users as $user) {
-        // Process user
-    }
+// Every user of every page, this one included
+foreach ($users->autoPagingIterator() as $user) {
+    echo "{$user->email}\n";
 }
 ```
 
@@ -412,7 +409,7 @@ while ($users->hasMore()) {
 
 // Customers only (can be invoiced)
 $customers = $client->organizationUsers->list([
-    'role.can_be_invoiced' => true,
+    'can_be_invoiced' => true,
 ]);
 
 // Search by email
@@ -423,11 +420,6 @@ $users = $client->organizationUsers->list([
 // Companies only
 $companies = $client->organizationUsers->list([
     'kind' => 'organization',
-]);
-
-// By country
-$romanianUsers = $client->organizationUsers->list([
-    'country_code' => 'RO',
 ]);
 ```
 
@@ -505,19 +497,18 @@ $company = $client->organizationUsers->update('org_user_xxx', [
 <?php
 
 // Soft delete
-$customer = $client->organizationUsers->delete('org_user_xxx');
-
-echo "Deleted at: {$customer->deleted_at}\n";
+$client->organizationUsers->delete('org_user_xxx'); // answers {"status": "ok"}
 ```
+
+A contact in use is refused with `409`: `asset_in_use` while they hold assets, `bank_account_in_use` while one
+of your bank or cash accounts names them as its holder, and `organization_user_in_use` while an agent sits under them.
 
 ## Restoring a Deleted Customer
 
 ```php
 <?php
 
-$customer = $client->organizationUsers->restore('org_user_xxx');
-
-echo "Restored: {$customer->email}\n";
+$client->organizationUsers->restore('org_user_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Customer Activity
@@ -531,16 +522,21 @@ $activity = $client->organizationUsers->activity('org_user_xxx', [
     'limit' => 50,
 ]);
 
-foreach ($activity as $event) {
-    echo "[{$event->created_at}] {$event->description}\n";
+foreach ($activity as $record) {
+    echo "[{$record->created_at}] {$record->entity} {$record->id}\n"; // such as: organization_invoice org_inv_xxx
 }
 ```
+
+Each row names a record that concerns the customer: `entity` is its kind (`organization_invoice`,
+`organization_receipt`, `organization_payslip`, `organization_contract`, `organization_report` or
+`organization_task`) and `id` what its own service
+retrieves. `types`, an array, keeps some kinds, and the `created_at` and `updated_at` ranges (`_from` / `_to`) narrow it.
 
 ## Reports Overview
 
 The reports written by and for a person, one row per schema and role: `author` for the reports they
 filed, `recipient` for the ones written for them (`Enums\Report\Roles`). `role` keeps one side;
-`organization_report_schema_id`, `organization_project_id` and the `report_date`, `created_at` and
+`organization_report_schema_id`, `organization_project_id` (each an array, also for one id) and the `report_date`, `created_at` and
 `updated_at` ranges (`_from` / `_to`) narrow it.
 
 ```php
@@ -567,12 +563,12 @@ foreach ($summary->money ?? [] as $row) {
 | Section | Holds |
 |---------|-------|
 | `documents` | `received` and `sent` counts for each of `invoice`, `receipt`, `billing_schedule`, `contract`, `payslip` |
-| `money` | One row per currency, amounts as decimal strings: for each side (`receivable`, `payable`) `_open`, `_open_count`, `_overdue`, `_overdue_count` and `_oldest_overdue_due_at`; and `invoiced_` and `billed_` for `this_month`, `last_month_to_date`, `this_year`, `last_year_to_date` and `last_year` |
+| `money` | One row per currency, amounts as text with six decimals (`"1190.000000"`): for each side (`receivable`, `payable`) `_open`, `_open_count`, `_overdue`, `_overdue_count` and `_oldest_overdue_due_at`; and `invoiced_` and `billed_` for `this_month`, `last_month_to_date`, `this_year`, `last_year_to_date` and `last_year` |
 | `periods` | The `from` and `to` of each window `money` counts in (`month`, `last_month_to_date`, `year`, `last_year_to_date`, `last_year`), in the organization's time zone |
 | `year` | The same as `periods.year` |
 | `proposals` | `live`: proposals to this customer still open |
 | `helpdesk` | `conversations` and `open_conversations` with this contact |
-| `reports` | `total` reports filed for this person |
+| `reports` | `as_author`, the reports they filed, `as_recipient`, the ones written for them, and the two added up in `total` |
 | `card` | Counts of `addresses`, `bank_accounts` and `payment_methods` |
 | `activity` | `total` entries in the customer's activity |
 | `last_activity_at` | When the latest activity happened, or null |
@@ -602,7 +598,8 @@ $client->organizationUsers->recapEmail('org_user_xxx', [
 ]);
 ```
 
-Recaps keep no send history.
+It needs a connected email account, `409` `email_sending_not_connected` without one: see
+[Is an email account connected?](invoices.md#is-an-email-account-connected). Recaps keep no send history.
 
 ## Email Notifications
 
@@ -661,7 +658,7 @@ it away.
 
 ## Change History
 
-Organization users carry an event trail — a read-only audit history of what changed on the record,
+Organization users carry an event trail, a read-only audit history of what changed on the record,
 when, and who did it:
 
 ```php
@@ -669,12 +666,12 @@ $trail = $client->organizationUsers->eventTrails([
     'include' => 'changes,actor_organization_user',
 ]);
 
-$entry = $client->organizationUsers->retrieveEventTrail('org_evt_trl_xxx', [
+$entry = $client->organizationUsers->retrieveEventTrail('org_evt_xxx', [
     'include' => 'changes',
 ]);
 ```
 
-This is the same surface invoices, receipts and billing schedules expose — see
+This is the same surface invoices, receipts and billing schedules expose: see
 [Event Trails](event-trails.md) for filters, event types and the field-level change shape. It is
 distinct from `activity()` above, which reports what the user did rather than what was done to their
 record.
@@ -684,13 +681,13 @@ record.
 ```php
 <?php
 
-// Add existing tags by id or alias (create them with $client->tags)
-$client->organizationUsers->addTag('org_user_xxx', 'vip');
-$client->organizationUsers->addTag('org_user_xxx', 'wholesale');
+// The id of a tag that exists: see tags.md to find or create one. One the record already has is a 422
+$client->organizationUsers->addTag('org_user_xxx', 'org_tag_xxx');
 
-// Remove tags
-$client->organizationUsers->removeTag('org_user_xxx', 'wholesale');
+$client->organizationUsers->removeTag('org_user_xxx', 'org_tag_xxx');
 ```
+
+See [Tags](tags.md).
 
 ## Managing Addresses
 
@@ -798,8 +795,8 @@ $client->userIdentityDocuments->restore('org_user_xxx', $card->id);
 | `kind` | string | `individual`, `organization` or `agent`; the role suggests it when left out |
 | `parent_organization_user_id` | string\|null | The contact this one sits under |
 | `avatar` | file (CURLFile) | Avatar image (JPEG/PNG/GIF/WebP, max 10 MB). Set to `null` to remove |
-| `email` | string | Email address (unique per org) |
-| `phone_number` | string | Phone number |
+| `email` | string | Email address; its domain must exist |
+| `phone_number` | string | Phone number, digits alone |
 | `phone_number_country_code` | string | Phone country code |
 | `address_line_1` | string | Street address line 1 |
 | `address_line_2` | string | Street address line 2 |
@@ -809,21 +806,17 @@ $client->userIdentityDocuments->restore('org_user_xxx', $card->id);
 | `address_zip_code` | string | Postal/ZIP code |
 | `address_iso_3166` | string | ISO 3166-2 subdivision code |
 | `address_country_code` | string | Country the address is in, when it differs from `country_code` |
-| `locale` | string | Language locale (e.g., 'en', 'ro'). Must be one the organization operates in — see below. |
+| `locale` | string | Language locale (e.g., 'en', 'ro'). Must be one the organization operates in, see below. |
 | `timezone` | string\|null | Timezone (e.g., 'Europe/Bucharest') |
 | `birthdate` | string | Birth date (YYYY-MM-DD) |
 | `birthplace` | string | Place of birth |
 | `citizenship` | string | Citizenship, as a 2-letter country code |
 | `organization_type` | string | Company type (SRL, SA, etc.) |
 | `organization_information` | object | Company info (tax ID, etc.) (JSON) |
-| `bank_account_bank_name` | string | Bank name |
-| `bank_account_type` | string | 'standard' or 'stripe_external' |
-| `bank_account_currency` | string | ISO 4217 currency code |
-| `bank_account_country_code` | string | Bank country code |
-| `bank_account_information` | object | Bank details (IBAN, SWIFT, etc.) |
-| `bank_account_address` | string | Bank address |
-| `payment_stripe_customer_id` | string | Primary Stripe customer ID |
-| `payment_stripe_customer_ids` | array | All linked Stripe customer IDs |
+| `payment_stripe_customer_id` | string | Primary Stripe customer ID, one of `payment_stripe_customer_ids` |
+| `payment_stripe_customer_ids` | array | All linked Stripe customer IDs. Required with `payment_stripe_customer_id` |
+
+Bank accounts are records of their own: see [Bank Accounts](#bank-accounts).
 
 A user's `locale` must be one of the organization's own locales (its `locale` plus its
 `locale_list`); anything else is a 422 rather than a silently stored value. Widen the organization's
@@ -839,11 +832,11 @@ The whole address block is optional for every organization user, whatever their 
 `address_line_1` may be left out or sent as `null`, which clears a stored street.
 
 `birthplace` and `citizenship` sit alongside `birthdate`. They are what a company registry asks for
-when a contract has to identify a person by civil-registry data — see
-[Contracts — Party Identity](contracts.md#party-identity). Both are writable on the customer-portal
+when a contract has to identify a person by civil-registry data, see
+[Contracts: Party Identity](contracts.md#party-identity). Both are writable on the customer-portal
 profile lane too.
 
-`address_city`, `address_county`, `address_state` and `timezone` accept `null` — send it to clear a
+`address_city`, `address_county`, `address_state` and `timezone` accept `null`: send it to clear a
 value that no longer applies. Plenty of countries have no county or state layer at all, so requiring
 one made those addresses unstorable. On the organization itself, `address_county`, `address_state`
 and `timezone` are clearable the same way.
@@ -864,11 +857,9 @@ $client = new EnlivyClient();
 
 try {
     // 1. Get customer role
-    $roles = $client->userRoles->list([
-        'can_be_invoiced' => true,
-        'is_business_entity' => false,
-    ]);
-    $customerRole = $roles->data[0];
+    $roles = $client->userRoles->list(['limit' => 50]);
+    $customerRoles = array_filter($roles->data, fn ($role) => $role->can_be_invoiced && !$role->is_business_entity);
+    $customerRole = reset($customerRoles) ?: throw new RuntimeException('Create a customer role first.');
 
     // 2. Create customer
     $customer = $client->organizationUsers->create([
@@ -886,9 +877,8 @@ try {
         'timezone' => 'Europe/Bucharest',
     ]);
 
-    // 3. Add tags
-    $client->organizationUsers->addTag($customer->id, 'new-customer');
-    $client->organizationUsers->addTag($customer->id, '2026');
+    // 3. Tag it: see tags.md
+    $client->organizationUsers->addTag($customer->id, 'org_tag_xxx');
 
     // 4. Add shipping address
     $shippingAddress = $client->userAddresses->create($customer->id, [
@@ -908,7 +898,7 @@ try {
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 
@@ -926,7 +916,12 @@ $methods = $client->userPaymentMethods->list('org_user_xxx', [
 $method = $client->userPaymentMethods->create('org_user_xxx', [
     'payment_provider' => 'stripe',
     'type' => 'card',
-    'origin' => 'manual',
+    'origin' => 'manual_entry',
+    'stripe_data' => [
+        'stripe_account_id' => 'acct_xxx',
+        'stripe_customer_id' => 'cus_xxx',
+        'stripe_payment_method_id' => 'pm_xxx',
+    ],
 ]);
 
 $client->userPaymentMethods->setAsDefault('org_user_xxx', $method->id);
@@ -946,6 +941,9 @@ $client->userPaymentMethods->delete('org_user_xxx', $method->id);
 $client->userPaymentMethods->restore('org_user_xxx', $method->id);
 ```
 
+Deleting a payment method pauses the billing schedules that charge it. When it was the default, the oldest one left becomes
+the default.
+
 ## Bank Accounts
 
 Organization-user bank accounts live in their own table, nested under the user ID.
@@ -956,7 +954,7 @@ $accounts = $client->userBankAccounts->list('org_user_xxx', [
 ]);
 
 $account = $client->userBankAccounts->create('org_user_xxx', [
-    'type' => 'iban',
+    'type' => 'standard', // standard, paypal or stripe
     'information' => ['iban' => 'RO49AAAA1B31007593840000'],
     'is_primary' => true,
 ]);

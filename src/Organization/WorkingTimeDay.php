@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $organization_employment_id
  * @property string $date
@@ -26,20 +26,23 @@ use Enlivy\ApiResource;
  * @property string|null $source_reference
  * @property string|null $started_at
  * @property string|null $ended_at
- * @property int|null $break_minutes
- * @property float|null $worked_hours
- * @property float|null $worked_days
- * @property float|null $night_hours
- * @property float|null $overtime_hours
- * @property float|null $weekend_hours
+ * @property int $break_minutes
+ * @property string $worked_hours
+ * @property string $worked_days
+ * @property string $night_hours
+ * @property string $overtime_hours
+ * @property string $weekend_hours
  * @property string|null $absence_reason
  * @property bool $absence_reason_redacted
  * @property string|null $work_site
  * @property int $version
- * @property string|null $content_hash
+ * @property string $content_hash
  * @property string|null $derived_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_employment
+ * @property (EnlivyObject&object{data: mixed})|null $organization_working_time_day_breaks
  */
 class WorkingTimeDay extends ApiResource
 {

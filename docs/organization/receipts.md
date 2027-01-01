@@ -8,8 +8,8 @@ Create and manage receipts for payments received or made. Receipts can be linked
 
 | Direction | Description |
 |-----------|-------------|
-| `outbound` | Payment received (you receive money) |
-| `inbound` | Payment made (you pay money) |
+| `outbound` | You received the money: the payer is the receiver (`organization_receiver_user_id`) |
+| `inbound` | You paid the money: whoever you paid is the sender (`organization_sender_user_id`) |
 
 ### Status
 
@@ -17,11 +17,11 @@ Receipts use the same status values as invoices:
 
 | Status | Description |
 |--------|-------------|
-| `draft` | Not yet finalized |
-| `pending` | Awaiting payment (default) |
-| `paid` | Payment completed |
-| `canceled` | Receipt canceled |
-| `scheduled` | Scheduled for future |
+| `pending` | Waiting for payment (default) |
+| `paid` | Paid |
+| `payment_partial` | Paid in part |
+| `cancelled` | Cancelled |
+| `draft`, `scheduled`, `approval_required`, `sent_email`, `sent_physical`, `overdue`, `solved` | As on an [invoice](invoices.md#statuses) |
 
 ## Creating Receipts
 
@@ -39,7 +39,7 @@ $client = new EnlivyClient([
 
 $receipt = $client->receipts->create([
     // Required fields
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'currency' => 'EUR',
     'sub_total' => 420.17,
@@ -52,7 +52,7 @@ $receipt = $client->receipts->create([
 
     // Optional
     'direction' => 'outbound', // outbound (receiving) or inbound (paying)
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 ]);
 
 echo "Receipt created: {$receipt->receipt_number}\n";
@@ -66,15 +66,15 @@ Use a prefix for automatic receipt number generation:
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
-    'organization_receipt_prefix_id' => 'org_rcpt_prefix_xxx', // Auto-generates number
+    'organization_receipt_prefix_id' => 'org_rctpfx_xxx', // Auto-generates number
     'currency' => 'EUR',
     'sub_total' => 1260.50,
     'tax_total' => 239.50,
     'total' => 1500.00,
     'is_tax_charged' => true,
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 ]);
 
 echo "Receipt: {$receipt->receipt_number}\n"; // e.g., "RCP-2026-0001"
@@ -86,7 +86,7 @@ echo "Receipt: {$receipt->receipt_number}\n"; // e.g., "RCP-2026-0001"
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'organization_invoice_id' => 'org_inv_xxx', // Link to invoice
     'receipt_number' => 'RCP-2026-0002',
@@ -96,8 +96,8 @@ $receipt = $client->receipts->create([
     'total' => 1190.00,
     'is_tax_charged' => true,
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
-    'paid_at' => '2026-02-05', // Mark as paid
+    'issued_at' => '2026-02-05T00:00:00Z',
+    'paid_at' => '2026-02-05T00:00:00Z', // Mark as paid
     'status' => 'paid',
 ]);
 ```
@@ -108,7 +108,7 @@ $receipt = $client->receipts->create([
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'organization_contract_id' => 'org_cont_xxx', // Link to contract
     'receipt_number' => 'RCP-2026-0003',
@@ -118,7 +118,7 @@ $receipt = $client->receipts->create([
     'total' => 5950.00,
     'is_tax_charged' => true,
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 ]);
 ```
 
@@ -130,7 +130,7 @@ Include detailed tax breakdown:
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'receipt_number' => 'RCP-2026-0004',
     'currency' => 'EUR',
@@ -139,7 +139,7 @@ $receipt = $client->receipts->create([
     'total' => 1190.00,
     'is_tax_charged' => true,
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 
     // Tax breakdown
     'taxes' => [
@@ -152,25 +152,70 @@ $receipt = $client->receipts->create([
 ]);
 ```
 
-### Receipt with Sender (B2B)
-
-For receipts between two organization users:
+### Receipt for a Payment You Made
 
 ```php
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
-    'organization_sender_user_id' => 'org_user_sender_xxx',    // Who sends
-    'organization_receiver_user_id' => 'org_user_receiver_xxx', // Who receives
+    'organization_bank_account_id' => 'org_bankacc_xxx',
+    'organization_sender_user_id' => 'org_user_xxx', // whoever you paid
     'receipt_number' => 'RCP-2026-0005',
     'currency' => 'EUR',
     'sub_total' => 2500.00,
     'tax_total' => 0.00,
     'total' => 2500.00,
     'is_tax_charged' => false,
-    'direction' => 'inbound', // You're paying
-    'issued_at' => '2026-02-05',
+    'direction' => 'inbound',
+    'issued_at' => '2026-02-05T00:00:00Z',
+]);
+```
+
+### Cash Receipt
+
+Money you took in cash goes on a bank account of the type `cash`, in the currency of the receipt:
+
+```php
+<?php
+
+// Once: the cash desk
+$cash = $client->bankAccounts->create([
+    'name' => 'Cash desk',
+    'type' => 'cash',
+    'currency' => 'EUR',
+]);
+
+$receipt = $client->receipts->create([
+    'organization_bank_account_id' => $cash->id,
+    'organization_invoice_id' => 'org_inv_xxx', // the invoice it pays
+    'organization_receiver_user_id' => 'org_user_xxx',
+    'organization_receipt_prefix_id' => 'org_rctpfx_xxx',
+    'direction' => 'outbound',
+    'status' => 'paid',
+    'currency' => 'EUR',
+    'sub_total' => 100.00,
+    'tax_total' => 19.00,
+    'total' => 119.00,
+    'is_tax_charged' => true,
+    'issued_at' => '2026-02-05T10:00:00Z',
+    'paid_at' => '2026-02-05T10:00:00Z',
+]);
+
+echo "Receipt: {$receipt->receipt_number}\n";
+```
+
+A paid receipt on a cash account writes its line on that account itself, tied to the invoice. Do not record a bank
+transaction for it too. The line does not change the invoice's status: reminders go on until you
+[set it to `paid`](invoices.md#recording-that-it-was-paid).
+
+For the whole invoice in one call, with the amounts taken from it, use `invoices->issueReceipt()`. It needs a default
+receipt prefix, and answers the same receipt when it is called again:
+
+```php
+<?php
+
+$receipt = $client->invoices->issueReceipt('org_inv_xxx', [
+    'organization_bank_account_id' => 'org_bankacc_xxx', // the cash desk
 ]);
 ```
 
@@ -180,16 +225,16 @@ $receipt = $client->receipts->create([
 <?php
 
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'receipt_number' => 'RCP-2026-0006',
     'currency' => 'EUR',
     'sub_total' => 1000.00,
     'discount' => 100.00, // Discount applied
     'tax_total' => 171.00, // Tax on (1000 - 100) = 900 * 19%
-    'total' => 971.00,
+    'total' => 1071.00,
     'is_tax_charged' => true,
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 ]);
 ```
 
@@ -199,7 +244,7 @@ $receipt = $client->receipts->create([
 <?php
 
 $reverseReceipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'receipt_number' => 'RCP-2026-0007',
     'currency' => 'EUR',
@@ -209,7 +254,7 @@ $reverseReceipt = $client->receipts->create([
     'is_tax_charged' => true,
     'is_reverse' => true, // Mark as reverse/credit
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 ]);
 ```
 
@@ -277,7 +322,7 @@ foreach ($receipts as $receipt) {
 ```php
 <?php
 
-$receipt = $client->receipts->retrieve('org_rcpt_xxx', [
+$receipt = $client->receipts->retrieve('org_rct_xxx', [
     'include' => ['receiver_user', 'bank_account', 'taxes'],
 ]);
 
@@ -311,9 +356,9 @@ if (!empty($receipt->taxes->data)) {
 ```php
 <?php
 
-$receipt = $client->receipts->update('org_rcpt_xxx', [
+$receipt = $client->receipts->update('org_rct_xxx', [
     'status' => 'paid',
-    'paid_at' => '2026-02-05',
+    'paid_at' => '2026-02-05T00:00:00Z',
 ]);
 
 echo "Receipt updated: {$receipt->receipt_number}\n";
@@ -326,9 +371,7 @@ echo "Status: {$receipt->status}\n";
 <?php
 
 // Soft delete
-$receipt = $client->receipts->delete('org_rcpt_xxx');
-
-echo "Deleted at: {$receipt->deleted_at}\n";
+$client->receipts->delete('org_rct_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Receipt
@@ -336,9 +379,7 @@ echo "Deleted at: {$receipt->deleted_at}\n";
 ```php
 <?php
 
-$receipt = $client->receipts->restore('org_rcpt_xxx');
-
-echo "Restored: {$receipt->receipt_number}\n";
+$client->receipts->restore('org_rct_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Tagging Receipts
@@ -346,13 +387,13 @@ echo "Restored: {$receipt->receipt_number}\n";
 ```php
 <?php
 
-// Add existing tags by id or alias (create them with $client->tags)
-$client->receipts->addTag('org_rcpt_xxx', 'q1-2026');
-$client->receipts->addTag('org_rcpt_xxx', 'verified');
+// The id of a tag that exists: see tags.md to find or create one. One the record already has is a 422
+$client->receipts->addTag('org_rct_xxx', 'org_tag_xxx');
 
-// Remove tags
-$client->receipts->removeTag('org_rcpt_xxx', 'verified');
+$client->receipts->removeTag('org_rct_xxx', 'org_tag_xxx');
 ```
+
+See [Tags](tags.md).
 
 ## Receipt Prefixes
 
@@ -364,8 +405,7 @@ $client->receipts->removeTag('org_rcpt_xxx', 'verified');
 $prefix = $client->receiptPrefixes->create([
     'name' => 'Standard Receipts',
     'prefix' => 'RCP',
-    'next_number' => 1,
-    'padding' => 4, // Results in RCP-0001, RCP-0002, etc.
+    'current_number' => 1, // results in RCP-1, RCP-2 and so on
 ]);
 
 echo "Created prefix: {$prefix->id}\n";
@@ -379,21 +419,20 @@ echo "Created prefix: {$prefix->id}\n";
 $prefixes = $client->receiptPrefixes->list();
 
 foreach ($prefixes as $prefix) {
-    echo "{$prefix->prefix}: Next #{$prefix->next_number}\n";
+    echo "{$prefix->prefix}: next {$prefix->formatted_number}\n";
 }
 ```
 
 ## File Attachment
 
-Receipts represent externally received/sent payment documents, so they always support
-optional file attachments. Accepted file types: PDF, PNG, JPEG, DOC, DOCX, TXT.
+Every receipt may carry a file. Accepted types: PDF, PNG, JPEG, HEIC, HEIF, DOC, DOCX, TXT.
 
 ```php
 <?php
 
 // Attach a file when creating a receipt
 $receipt = $client->receipts->create([
-    'organization_bank_account_id' => 'org_bank_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
     'organization_receiver_user_id' => 'org_user_xxx',
     'receipt_number' => 'RCP-2026-0008',
     'currency' => 'EUR',
@@ -409,7 +448,7 @@ $receipt = $client->receipts->create([
 <?php
 
 // Attach or replace a file on an existing receipt
-$receipt = $client->receipts->update('org_rcpt_xxx', [
+$receipt = $client->receipts->update('org_rct_xxx', [
     'file' => new \CURLFile('/path/to/scan.jpg', 'image/jpeg', 'scan.jpg'),
 ]);
 ```
@@ -421,7 +460,7 @@ $receipt = $client->receipts->update('org_rcpt_xxx', [
 | Field | Type | Description |
 |-------|------|-------------|
 | `organization_bank_account_id` | string | Bank account ID |
-| `organization_receiver_user_id` | string | Receiver user ID |
+| `organization_receiver_user_id` | string | Receiver user ID, required when `direction` is `outbound` |
 | `currency` | string | ISO 4217 currency code |
 | `sub_total` | numeric | Subtotal before tax |
 | `total` | numeric | Total amount |
@@ -438,14 +477,14 @@ $receipt = $client->receipts->update('org_rcpt_xxx', [
 | `organization_contract_id` | string | Linked contract ID |
 | `tax_total` | numeric | Tax amount |
 | `discount` | numeric | Discount amount |
-| `status` | string | Receipt status |
+| `status` | string | See [Status](#status) (default: `pending`) |
 | `direction` | string | `inbound` or `outbound` |
 | `is_reverse` | boolean | Whether this is a reverse/credit receipt |
 | `issued_at` | datetime | Issue date |
 | `due_at` | datetime | Due date |
 | `paid_at` | datetime | Payment date |
 | `taxes` | array | Tax breakdown |
-| `file` | `\CURLFile` | Receipt file (PDF, PNG, JPEG, DOC, DOCX, TXT) |
+| `file` | `\CURLFile` | Receipt file (PDF, PNG, JPEG, HEIC, HEIF, DOC, DOCX, TXT) |
 
 ### Tax Object Fields
 
@@ -488,41 +527,33 @@ try {
     $prefix = $client->receiptPrefixes->create([
         'name' => 'Payment Receipts 2026',
         'prefix' => 'PAY',
-        'next_number' => 1,
-        'padding' => 5,
+        'current_number' => 1,
     ]);
 
-    // 2. Get bank account
-    $bankAccounts = $client->bankAccounts->list([
-        'currency' => 'EUR',
-    ]);
-    $bankAccount = $bankAccounts->data[0];
+    // 2. Name the bank account the money reached
+    $bankAccount = $client->bankAccounts->retrieve('org_bankacc_xxx');
 
-    // 3. Get customer
-    $customers = $client->organizationUsers->list([
-        'role.can_be_invoiced' => true,
-    ]);
-    $customer = $customers->data[0];
+    // 3. Name the customer who paid
+    $customer = $client->organizationUsers->retrieve('org_user_xxx');
 
     // 4. Create receipt for payment received
     $receipt = $client->receipts->create([
         'organization_bank_account_id' => $bankAccount->id,
         'organization_receiver_user_id' => $customer->id,
         'organization_receipt_prefix_id' => $prefix->id,
-        'currency' => 'EUR',
+        'currency' => $bankAccount->currency,
         'sub_total' => 840.34,
         'tax_total' => 159.66,
         'total' => 1000.00,
         'is_tax_charged' => true,
         'direction' => 'outbound',
         'status' => 'paid',
-        'issued_at' => date('Y-m-d H:i:s'),
-        'paid_at' => date('Y-m-d H:i:s'),
+        'issued_at' => gmdate('Y-m-d\TH:i:s\Z'),
+        'paid_at' => gmdate('Y-m-d\TH:i:s\Z'),
     ]);
 
-    // 5. Tag receipt
-    $client->receipts->addTag($receipt->id, 'payment');
-    $client->receipts->addTag($receipt->id, '2026');
+    // 5. Tag receipt: see tags.md
+    $client->receipts->addTag($receipt->id, 'org_tag_xxx');
 
     echo "Receipt created: {$receipt->receipt_number}\n";
     echo "Total: {$receipt->total} {$receipt->currency}\n";
@@ -530,7 +561,7 @@ try {
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

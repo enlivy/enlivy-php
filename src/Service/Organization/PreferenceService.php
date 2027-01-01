@@ -12,6 +12,7 @@ class PreferenceService extends AbstractService
 {
     protected const string RESOURCE = 'preferences';
 
+    /** @param array{locale?: string, organization_id?: string|null} $params */
     public function retrieve(array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization\Tax;
 
 use Enlivy\Collection;
+use Enlivy\EnlivyObject;
 use Enlivy\Organization\TaxFilingJurisdiction;
 use Enlivy\Service\AbstractService;
 use Enlivy\Service\Concern\HasFilters;
@@ -25,6 +26,14 @@ class TaxFilingJurisdictionService extends AbstractService
     public const array AVAILABLE_FILTERS = [];
 
     /**
+     * @param array{
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<TaxFilingJurisdiction>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -37,14 +46,25 @@ class TaxFilingJurisdictionService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): TaxFilingJurisdiction
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var TaxFilingJurisdiction */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     jurisdiction_code: string,
+     *     jurisdiction_name: string,
+     *     note_lang_map?: array<string, mixed>,
+     *     is_active?: bool,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(array $params, ?RequestOptions $opts = null): TaxFilingJurisdiction
     {
         $this->validateIncludes($params);
@@ -53,19 +73,29 @@ class TaxFilingJurisdictionService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     jurisdiction_code?: string,
+     *     jurisdiction_name?: string,
+     *     note_lang_map?: array<string, mixed>,
+     *     is_active?: bool,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): TaxFilingJurisdiction
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var TaxFilingJurisdiction */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
-    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): TaxFilingJurisdiction
+    /** @param array{organization_id?: string|null} $params */
+    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
-        /** @var TaxFilingJurisdiction */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

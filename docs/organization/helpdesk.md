@@ -33,7 +33,7 @@ pipeline starts a fresh conversation that carries the old one.
 
 A message's `type` says which side it came from: `incoming` from the customer, `outgoing` from you,
 `note` for an internal remark the customer never sees, and `activity` for the desk's own record of
-an assignment or a resolution. You may only write `outgoing` and `note` — an incoming message is
+an assignment or a resolution. You may only write `outgoing` and `note`: an incoming message is
 the customer's to send.
 
 ## Working the queue
@@ -114,6 +114,9 @@ $client->helpdeskConversations->markUnread('org_hdconv_xxx');
 
 ## Answering
 
+An `outgoing` message is emailed to the customer. The person the API key belongs to must be a [teammate](#teammates):
+without a seat, a reply or a note is a 422.
+
 ```php
 <?php
 
@@ -154,7 +157,7 @@ $client->helpdeskConversations->assign('org_hdconv_xxx', [
 ]);
 
 $client->helpdeskConversations->snooze('org_hdconv_xxx', [
-    'snoozed_until' => '2026-09-22T09:00:00Z',
+    'snoozed_until' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+1 day')),
 ]);
 
 // The customer only said thanks: nothing is owed until they write again.
@@ -174,7 +177,7 @@ $client->helpdeskConversations->merge('org_hdconv_duplicate', [
 ]);
 ```
 
-Marking spam withholds the attachments and tells the sender nothing:
+Marking spam tells the sender nothing. A thread still marked as spam is removed after 30 days:
 
 ```php
 $client->helpdeskConversations->markSpam('org_hdconv_xxx');
@@ -192,8 +195,17 @@ $client->helpdeskConversations->blockSender('org_hdconv_xxx', [
 ]);
 ```
 
-The `lifecycle` include says what the desk's timers will do next on a thread — `reminder`,
-`auto_resolve` and the `reopen_window` in which an emailed reply still reopens it — each with a
+The desk also writes to a customer who stopped answering, and closes the thread for you. Each step follows the inbox,
+else the desk settings, else these days, and `0` turns the first two off:
+
+| Setting | Without one | What happens |
+|---------|-------------|--------------|
+| `inactivity_reminder_days` | 3 | A reminder is emailed while the thread waits on the customer |
+| `auto_resolve_after_days` | 7 | The thread is resolved |
+| `close_after_resolved_days` | 7 | A resolved thread no longer takes a reply by email: it opens a new one |
+
+The `lifecycle` include says what the desk's timers will do next on a thread (`reminder`,
+`auto_resolve` and the `reopen_window` in which an emailed reply still reopens it), each with a
 `status`, its date (`due_at`, or `ends_at` for the window) and the `source` of the setting it
 follows (`inbox`, `organization` or `platform`). `reply_target` says where the team's reply
 stands: a `status` (`running`, `due_soon`, `overdue`, `off` or `not_applicable`), the `reason` when
@@ -215,7 +227,7 @@ create the conversation or the message.
 ```php
 <?php
 
-$staged = $client->helpdeskConversationAttachments->stage(['file' => $fileHandle]);
+$staged = $client->helpdeskConversationAttachments->stage(['file' => new CURLFile('/path/to/invoice.pdf')]);
 
 $client->helpdeskConversationMessages->create('org_hdconv_xxx', [
     'type' => 'outgoing',
@@ -223,8 +235,13 @@ $client->helpdeskConversationMessages->create('org_hdconv_xxx', [
     'attachment_ids' => [$staged->id],
 ]);
 
-$bytes = $client->helpdeskConversationAttachments->download('org_hdconv_xxx', 'org_hdconvatt_xxx');
+$file = $client->helpdeskConversationAttachments->download('org_hdconv_xxx', 'org_hdconvatt_xxx');
+file_put_contents('/path/to/downloads/' . bin2hex(random_bytes(16)), $file);
+$file->name; // to show, or null when the API gave none
 ```
+
+The name may come from whoever sent the file. It can have any ending and can match a file already there, so save under
+a name of your own, or in a folder no web server serves.
 
 Staged files that nothing claims are swept, so submit within the day.
 
@@ -249,8 +266,7 @@ $inbox = $client->helpdeskInboxes->create([
 Two switches decide where the chat may be embedded. `is_widget_enabled` turns the widget off
 outright. `is_widget_origin_restricted` decides whether `widget_origins`, the allow-list of sites,
 applies at all; it is off by default, because what proves a visitor is the portal session rather
-than the page they are on. Inboxes that carried a list before these switches existed were migrated
-as restricted, so nothing opened up by being migrated.
+than the page they are on.
 
 ```php
 $client->helpdeskInboxes->update('org_hdinbox_xxx', [
@@ -312,13 +328,19 @@ $answer = $client->helpdeskConversations->bulk([
     'action' => 'assign',
     'organization_helpdesk_teammate_id' => 'org_hdteammate_xxx',
 ]);
+
+foreach ($answer->results as $result) {
+    echo "{$result['id']}: {$result['status']} {$result['message']}\n"; // ok, failed or not_found
+}
 ```
+
+It takes 100 conversations at most, and one that is refused does not stop the others.
 
 ## Teams
 
 A team groups teammates, some of them leads. An inbox staffed by a team gives its new conversations
 to that team, a conversation can be handed to a team, and only its members can then be assigned.
-Leads hear when an unassigned reply is due, and again when any reply is overdue. A desk without teams
+Leads hear when an unassigned reply is due soon, and again when any reply is overdue. A desk without teams
 works as one team of everybody.
 
 ```php
@@ -353,14 +375,14 @@ $report = $client->helpdeskConversations->replyPerformance([
     'group_by' => 'team', // inbox, team, teammate or priority
 ]);
 
-$report->totals['met_percent'];          // share of replies on time
+$report->totals['met_percent'];          // of the waits with a target, the share met on time
 $report->totals['median_reply_seconds'];
 ```
 
 ## Mail
 
 Every message the desk took in is kept with what it decided to do with it: its `interpretation`,
-and a coarser `category` that answers whether anybody needs to look — `held`, `tickets`,
+and a coarser `category` that answers whether anybody needs to look: `held`, `tickets`,
 `marketing`, `automated`, `spam`, `failed`, or `unclassified` for mail nobody ruled on. The body,
 the raw headers and the sender weighing are withheld unless you ask for them by name.
 
@@ -423,8 +445,7 @@ try {
 
 An inbox with `is_quarantine_enabled` weighs each sender it does not know and holds the message
 whole, rather than opening a conversation, when the `trust_score` reaches the inbox's
-`quarantine_score_threshold`. Existing inboxes keep it off; inboxes created through the API hold by
-default. `trust_assessment` shows the weighing: every signal the desk looks for, whether it fired,
+`quarantine_score_threshold`. An inbox created through the API holds unless you send `false`. `trust_assessment` shows the weighing: every signal the desk looks for, whether it fired,
 the score and the threshold.
 
 A person decides what held mail was. Promoting releases it into a conversation; only held, `bulk`,
@@ -514,7 +535,7 @@ activity rows never appear, and a thread you marked spam is never reported as su
 use Enlivy\EnlivyPortalClient;
 
 $portal = new EnlivyPortalClient([
-    'portal_token' => $session->token,
+    'portal_token' => 'session-uuid-token', // $session->token of a portal session
     'organization_id' => 'org_xxx',
 ]);
 
@@ -528,10 +549,10 @@ $portal->helpdeskConversations->create([
 $portal->helpdeskConversations->rate('org_hdconv_xxx', ['rating' => 5, 'rating_comment' => 'Quick and clear.']);
 ```
 
-The inbox is not the customer's to pick; the organization's default customer-facing one is used.
+A conversation is rated once, from 1 to 5. The inbox is not the customer's to pick; the organization's default customer-facing one is used.
 
 ## Related
 
-- [Embedded Support](../embedded-support.md) — putting an authenticated chat on your own application
-- [Customer Portal](customer-portal.md) — sessions and permissions
-- [Prospects](prospects.md) — a conversation can become a lead
+- [Embedded Support](../embedded-support.md): putting an authenticated chat on your own application
+- [Customer Portal](customer-portal.md): sessions and permissions
+- [Prospects](prospects.md): a conversation can become a lead

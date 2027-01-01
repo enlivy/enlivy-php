@@ -10,6 +10,7 @@ use Enlivy\Organization\AppInstallRequest;
 use Enlivy\Service\Concern\HasIncludes;
 use Enlivy\UserApp;
 use Enlivy\UserAppRevision;
+use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Util\RequestOptions;
 
 /**
@@ -29,20 +30,25 @@ use Enlivy\Util\RequestOptions;
 class UserAppService extends AbstractService
 {
     use HasIncludes;
+    use HasFilters;
 
     protected const ?string RESOURCE_CLASS = UserApp::class;
 
     public const array AVAILABLE_INCLUDES = [];
 
+    public const array AVAILABLE_FILTERS = [];
+
     /**
+     * @param array{limit?: int, page?: int} $params
      * @return Collection<UserApp>
      */
     public function list(string $userId, array $params = [], ?RequestOptions $opts = null): Collection
     {
+        $this->validateFilters($params);
         $this->validateIncludes($params);
 
         /** @var Collection<UserApp> */
-        return $this->requestCollection('GET', "/users/{$userId}/apps", $params, $opts);
+        return $this->requestCollection('GET', "/users/{$this->segment($userId)}/apps", $params, $opts);
     }
 
     public function retrieve(string $userId, string $appId, array $params = [], ?RequestOptions $opts = null): UserApp
@@ -50,50 +56,69 @@ class UserAppService extends AbstractService
         $this->validateIncludes($params);
 
         /** @var UserApp */
-        return $this->request('GET', "/users/{$userId}/apps/{$appId}", $params, $opts);
+        return $this->request('GET', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}", $params, $opts);
     }
 
     /**
      * Register an App from its bundle as revision 1. A personal App installs in every organization the
      * developer belongs to; `organization_id` may name one they manage Apps in and limits nothing.
+     *
+     * @param array{
+     *     manifest: array<string, mixed>|\stdClass,
+     *     documents: array<string, mixed>|\stdClass,
+     *     organization_id?: string|null,
+     * } $bundle What to send:
+     * - `documents`: each document under its key, and `new \stdClass` for none, since an empty array is sent as a list
      */
     public function register(string $userId, array $bundle, ?RequestOptions $opts = null): UserApp
     {
         /** @var UserApp */
-        return $this->request('POST', "/users/{$userId}/apps", $bundle, $opts);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps", $bundle, $opts);
     }
 
     /**
      * Check a bundle without storing it: `valid`, and each issue's `code` and `message`.
+     *
+     * @param array{manifest: array<string, mixed>|\stdClass, documents: array<string, mixed>|\stdClass} $bundle What to send:
+     * - `documents`: each document under its key, and `new \stdClass` for none, since an empty array is sent as a list
      */
     public function validate(string $userId, array $bundle, ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('POST', "/users/{$userId}/apps/validate", $bundle, $opts, EnlivyObject::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/validate", $bundle, $opts, EnlivyObject::class);
     }
 
     /**
      * Submit a new bundle; its manifest `version` must be higher than the App's latest.
+     *
+     * @param array{
+     *     manifest: array<string, mixed>|\stdClass,
+     *     documents: array<string, mixed>|\stdClass,
+     *     api_version?: string|null,
+     * } $bundle What to send:
+     * - `documents`: each document under its key, and `new \stdClass` for none, since an empty array is sent as a list
      */
     public function submitRevision(string $userId, string $appId, array $bundle, ?RequestOptions $opts = null): UserAppRevision
     {
         /** @var UserAppRevision */
-        return $this->request('POST', "/users/{$userId}/apps/{$appId}/revisions", $bundle, $opts, UserAppRevision::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/revisions", $bundle, $opts, UserAppRevision::class);
     }
 
     public function publishRevision(string $userId, string $appId, string $revisionId, ?RequestOptions $opts = null): UserAppRevision
     {
         /** @var UserAppRevision */
-        return $this->request('POST', "/users/{$userId}/apps/{$appId}/revisions/{$revisionId}/publish", null, $opts, UserAppRevision::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/revisions/{$this->segment($revisionId)}/publish", null, $opts, UserAppRevision::class);
     }
 
     /**
      * A new confidential OAuth client for the App, attached to it in the same step: `redirect_uris` on
      * the provider origin, and `recipient_key`. Answers `app` and `oauth_client`, the client with its
      * `plain_secret` or `sealed_secret`, once.
+     *
+     * @param array{redirect_uris: array<string>, recipient_key?: string|null} $params
      */
     public function createOAuthClient(string $userId, string $appId, array $params, ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('POST', "/users/{$userId}/apps/{$appId}/oauth-clients", $params, $opts, EnlivyObject::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/oauth-clients", $params, $opts, EnlivyObject::class);
     }
 
     /**
@@ -102,22 +127,24 @@ class UserAppService extends AbstractService
     public function attachOAuthClient(string $userId, string $appId, string $clientId, ?RequestOptions $opts = null): UserApp
     {
         /** @var UserApp */
-        return $this->request('PUT', "/users/{$userId}/apps/{$appId}/oauth-clients/{$clientId}", null, $opts);
+        return $this->request('PUT', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/oauth-clients/{$this->segment($clientId)}", null, $opts);
     }
 
     /**
      * A new secret for one of the App's clients, as `plain_secret` or `sealed_secret`; the previous one
      * keeps working for the overlap.
+     *
+     * @param array{recipient_key?: string|null} $params
      */
     public function rotateOAuthClientSecret(string $userId, string $appId, string $clientId, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('POST', "/users/{$userId}/apps/{$appId}/oauth-clients/{$clientId}/rotate-secret", $params, $opts, EnlivyObject::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/oauth-clients/{$this->segment($clientId)}/rotate-secret", $params, $opts, EnlivyObject::class);
     }
 
     public function detachOAuthClient(string $userId, string $appId, string $clientId, ?RequestOptions $opts = null): UserApp
     {
         /** @var UserApp */
-        return $this->request('DELETE', "/users/{$userId}/apps/{$appId}/oauth-clients/{$clientId}", null, $opts);
+        return $this->request('DELETE', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/oauth-clients/{$this->segment($clientId)}", null, $opts);
     }
 
     /**
@@ -126,15 +153,17 @@ class UserAppService extends AbstractService
      */
     public function webhookSecret(string $userId, string $appId, ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', "/users/{$userId}/apps/{$appId}/webhook-secret", null, $opts, EnlivyObject::class);
+        return $this->request('GET', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/webhook-secret", null, $opts, EnlivyObject::class);
     }
 
     /**
      * A new webhook secret as `secret` or `sealed_secret`; the previous one keeps signing for the overlap.
+     *
+     * @param array{recipient_key?: string|null} $params
      */
     public function rotateWebhookSecret(string $userId, string $appId, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('POST', "/users/{$userId}/apps/{$appId}/webhook-secret/rotate", $params, $opts, EnlivyObject::class);
+        return $this->request('POST', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/webhook-secret/rotate", $params, $opts, EnlivyObject::class);
     }
 
     /**
@@ -144,6 +173,9 @@ class UserAppService extends AbstractService
      */
     public function installRequests(string $userId, string $appId, array $params = [], ?RequestOptions $opts = null): Collection
     {
-        return $this->requestCollection('GET', "/users/{$userId}/apps/{$appId}/install-requests", $params, $opts, AppInstallRequest::class);
+        $this->validateFilters($params, []);
+
+        /** @var Collection<AppInstallRequest> */
+        return $this->requestCollection('GET', "/users/{$this->segment($userId)}/apps/{$this->segment($appId)}/install-requests", $params, $opts, AppInstallRequest::class);
     }
 }

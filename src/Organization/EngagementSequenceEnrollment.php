@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -17,8 +18,10 @@ use Enlivy\ApiResource;
  * @property int $next_position
  * @property string|null $next_step_at
  * @property string|null $ended_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization_prospect
+ * @property (EnlivyObject&object{data: mixed})|null $organization_user
  */
 class EngagementSequenceEnrollment extends ApiResource
 {

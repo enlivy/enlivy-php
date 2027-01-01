@@ -5,25 +5,27 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $organization_payslip_id
  * @property string|null $type
- * @property string|null $code
- * @property array|null $label_lang_map
- * @property float|null $quantity
+ * @property string $code
+ * @property EnlivyObject|array{}|null $label_lang_map
+ * @property string|null $quantity
  * @property string|null $unit_code
- * @property float|null $rate
- * @property float|null $amount
- * @property string|null $currency
+ * @property string|null $rate
+ * @property string $amount
+ * @property string $currency
  * @property string|null $source
  * @property string|null $source_reference_id
  * @property int $order
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_payslip
  */
 class PayslipLine extends ApiResource
 {

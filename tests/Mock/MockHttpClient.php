@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Enlivy\Tests\Mock;
 
 use Enlivy\ApiResponse;
-use Enlivy\Exception\ApiException;
 use Enlivy\HttpClient\HttpClientInterface;
+use Enlivy\HttpClient\HttpRequest;
 
 final class MockHttpClient implements HttpClientInterface
 {
-    /** @var list<array{method: string, url: string, headers: array, params: ?array}> */
+    /** @var list<array{method: string, url: string, headers: array, params: array, request: HttpRequest}> `params` holds the query and the body, as the API reads them */
     private array $requests = [];
 
     /** @var list<ApiResponse> */
@@ -30,50 +30,31 @@ final class MockHttpClient implements HttpClientInterface
         return $this;
     }
 
-    public function request(
-        string $method,
-        string $url,
-        array $headers = [],
-        ?array $params = null,
-        int $timeout = 30,
-    ): ApiResponse {
-        $this->requests[] = [
-            'method' => $method,
-            'url' => $url,
-            'headers' => $headers,
-            'params' => $params,
-        ];
+    public function addRawResponse(int $statusCode, string $body, array $headers = []): self
+    {
+        $this->responses[] = ApiResponse::fromRaw($statusCode, $headers, $body);
 
-        if (!isset($this->responses[$this->responseIndex])) {
-            return new ApiResponse(
-                statusCode: 200,
-                headers: [],
-                body: '{}',
-                json: [],
-            );
-        }
-
-        return $this->responses[$this->responseIndex++];
+        return $this;
     }
 
-    public function requestRaw(
-        string $method,
-        string $url,
-        array $headers = [],
-        ?array $params = null,
-        int $timeout = 30,
-    ): string {
-        $response = $this->request($method, $url, $headers, $params, $timeout);
+    public function send(HttpRequest $request): ApiResponse
+    {
+        [$url, $query] = explode('?', $request->url, 2) + [1 => ''];
+        parse_str($query, $filters);
 
-        if ($response->statusCode >= 400) {
-            throw ApiException::factory($response->statusCode, $response->json, $response->headers);
-        }
+        $this->requests[] = [
+            'method' => $request->method,
+            'url' => $url,
+            'headers' => $request->headers,
+            'params' => $filters + ($request->multipart ?? json_decode($request->body ?? '[]', true, flags: JSON_THROW_ON_ERROR)),
+            'request' => $request,
+        ];
 
-        return $response->body;
+        return $this->responses[$this->responseIndex++] ?? ApiResponse::fromRaw(200, [], '{"data":[]}');
     }
 
     /**
-     * @return list<array{method: string, url: string, headers: array, params: ?array}>
+     * @return list<array{method: string, url: string, headers: array, params: array, request: HttpRequest}>
      */
     public function getRequests(): array
     {

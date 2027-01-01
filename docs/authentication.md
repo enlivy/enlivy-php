@@ -14,11 +14,11 @@ API keys are the simplest way to authenticate. Create one in the Enlivy app.
 use Enlivy\Enlivy;
 use Enlivy\EnlivyClient;
 
-// Set globally - all clients will use these settings
+// Set globally: all clients will use these settings
 Enlivy::setApiKey('1|your_api_token');
 Enlivy::setOrganizationId('org_xxx');
 
-// Create client - inherits global config
+// The client takes the global settings
 $client = new EnlivyClient();
 
 // Make requests
@@ -90,8 +90,7 @@ $client = new EnlivyClient([
     'client_secret' => 'your_client_secret',
     'organization_id' => 'org_xxx',
     'on_token_refresh' => function (string $newAccessToken, string $newRefreshToken) {
-        // Store the new tokens in your database
-        saveTokens($newAccessToken, $newRefreshToken);
+        // Store both in your database, in place of the old ones
     },
 ]);
 ```
@@ -110,13 +109,50 @@ Enlivy::configure([
     'client_id' => 'oac_xxx',
     'client_secret' => 'your_client_secret',
     'organization_id' => 'org_xxx',
-    'on_token_refresh' => function ($accessToken, $refreshToken) {
-        saveTokens($accessToken, $refreshToken);
+    'on_token_refresh' => function (string $newAccessToken, string $newRefreshToken) {
+        // Store both in your database, in place of the old ones
     },
 ]);
 
 $client = new EnlivyClient();
 ```
+
+### Global and Per-Client Credentials
+
+Credentials given to a client are not mixed with the global ones. They fall back to the globals in two
+groups:
+
+- A person's credentials are `api_key`, `access_token` and `refresh_token`: when a client's config names
+  any of them, all three come from the config. Naming one as `null` counts, so a missing token never turns
+  into a call as the global person.
+- The application's credentials are `client_id` and `client_secret`: when the config names either, both
+  come from the config.
+
+A group the config does not name comes from the globals. `on_token_refresh` is the client's own when
+given, otherwise the global one: the global callback also hears of the new tokens of a client that brought its
+own, so give such a client its own callback. A callback must not throw: the old tokens are already replaced, and
+the new ones would then be only in the client. So you can set your OAuth client once and pass each user's tokens:
+
+```php
+<?php
+
+use Enlivy\Enlivy;
+use Enlivy\EnlivyClient;
+
+Enlivy::configure([
+    'client_id' => 'oac_xxx',
+    'client_secret' => 'your_client_secret',
+]);
+
+$client = new EnlivyClient([
+    'access_token' => 'eat_xxx',
+    'refresh_token' => 'ert_xxx',
+    'organization_id' => 'org_xxx',
+]);
+```
+
+A client given an `access_token` without a `refresh_token` raises `AuthenticationException` when the
+token expires.
 
 ## Configuration Options
 
@@ -142,6 +178,8 @@ Enlivy::configure([
     'api_base' => 'https://api.enlivy.com', // API base URL
     'timeout' => 30,                       // Request timeout (seconds)
     'max_network_retries' => 2,            // Retry count
+    'max_retry_after' => 30,               // Longest Retry-After waited for (seconds)
+    'api_version' => '2026-12-30',         // Version of the API, this release's own when left out
 
     // SSL
     'verify_ssl_certs' => true,           // Verify SSL certificates
@@ -197,6 +235,9 @@ return [
     'api_base' => env('ENLIVY_API_BASE', 'https://api.enlivy.com'),
 ];
 ```
+
+`Enlivy::configure()` takes the SDK's settings alone and refuses any other key. Keep your own, such as a webhook's
+signing secret, in another file: `services.enlivy.webhook_secret` in `config/services.php`.
 
 ```php
 <?php
@@ -264,10 +305,16 @@ Enlivy::setApiBase('http://localhost:8080');
 
 use Enlivy\Enlivy;
 
-// Debug current settings
 $config = Enlivy::toArray();
-print_r($config);
+
+$config['api_key'];         // '(set)', or null when there is none
+$config['client_id'];       // 'oac_xxx'
+$config['organization_id']; // 'org_xxx'
+$config['api_version'];     // '2026-12-30'
 ```
+
+`api_key`, `access_token`, `refresh_token`, `client_secret` and `portal_token` answer `(set)` or null, never
+their value. The rest is shown as it is.
 
 ## Signing In and Managing API Keys
 
@@ -292,9 +339,9 @@ $client->authentication->logout();
 
 ## Security Best Practices
 
-1. **Never commit API keys** - Use environment variables
-2. **Rotate keys regularly** - Generate new keys periodically
-3. **Use minimal permissions** - Create keys with only needed scopes
-4. **Monitor usage** - Review API logs for suspicious activity
-5. **Use OAuth for user actions** - API keys are for server-to-server
-6. **Restrict to organizations** - Limit each API key to the organizations it needs
+1. **Never commit API keys**: Use environment variables
+2. **Rotate keys regularly**: Generate new keys periodically
+3. **Use minimal permissions**: Create keys with only needed scopes
+4. **Monitor usage**: Review API logs for suspicious activity
+5. **Use OAuth for user actions**: API keys are for server-to-server
+6. **Restrict to organizations**: Limit each API key to the organizations it needs

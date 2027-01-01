@@ -9,7 +9,7 @@ use Enlivy\ApiResource;
 /**
  * @property string $id
  * @property string $entity
- * @property string $liveness
+ * @property string|null $liveness
  * @property mixed $item
  */
 class Connection extends ApiResource

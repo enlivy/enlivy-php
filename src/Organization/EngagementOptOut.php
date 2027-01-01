@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -13,11 +14,13 @@ use Enlivy\ApiResource;
  * @property string|null $organization_user_id
  * @property string|null $organization_prospect_id
  * @property string|null $opted_out_all_at
- * @property array|null $opted_out_lists
+ * @property array $opted_out_lists
  * @property string $source
  * @property string|null $organization_notification_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization_prospect
+ * @property (EnlivyObject&object{data: mixed})|null $organization_user
  */
 class EngagementOptOut extends ApiResource
 {

@@ -9,16 +9,16 @@ namespace Enlivy;
  * `review` is `not_required`, `required` (the revision asks for a sensitive scope and waits on Enlivy) or `approved`.
  *
  * @property string $id
- * @property string $object
  * @property string $user_app_id
  * @property int $revision
  * @property string $version
+ * @property string|null $api_version The API version the App's webhooks are written in
  * @property string|null $published_at
  * @property string $review
  * @property string|null $reviewed_at
  * @property string|null $review_note
- * @property array|null $manifest
- * @property array|null $documents
+ * @property EnlivyObject|array|null $manifest
+ * @property EnlivyObject|array|null $documents
  * @property string $created_at
  */
 class UserAppRevision extends ApiResource

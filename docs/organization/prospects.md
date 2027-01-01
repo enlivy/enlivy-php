@@ -64,13 +64,13 @@ $prospect = $client->prospects->create([
         ['kind' => 'linkedin', 'url' => 'https://linkedin.com/in/sarah-johnson'],
     ],
 
-    // Deal info (budget is string, not numeric)
-    'budget' => '75000',
+    // Deal info
+    'budget' => 75000,
     'budget_currency' => 'USD',
     'summary' => 'Looking for a complete CRM solution with custom integrations.',
 
     // Source tracking
-    'source_type' => 'inbound', // inbound, outbound, referral, etc.
+    'source_type' => 'inbound', // or outbound
     'source_channel' => 'website',
     'source_medium' => 'cpc',
     'source_campaign' => 'google-ads-q1',
@@ -79,7 +79,7 @@ $prospect = $client->prospects->create([
     'source_click_id' => 'GCLID-xxx',
     'source_referrer_organization_user_id' => 'org_user_referrer_xxx', // Optional referrer
 
-    // Pipeline position
+    // Pipeline position. Without one, the prospect is on no board
     'organization_prospect_stage_id' => 'org_pros_stat_qualified',
 
     // Assignment
@@ -94,7 +94,7 @@ echo "Created: {$prospect->title}\n";
 echo "Budget: {$prospect->budget} {$prospect->budget_currency}\n";
 ```
 
-Each link's `kind` is one of `Enums\WebLinkKinds` — `website` for a page the prospect publishes,
+Each link's `kind` is one of `Enums\WebLinkKinds`: `website` for a page the prospect publishes,
 `directory` for a listing somebody else publishes about them, or a named network such as
 `linkedin` or `github`. A `url` typed without a scheme gets `https://`. Up to 25 links, each with
 an optional `label`; sending `links` replaces the whole list, since a link has no id to match on.
@@ -111,16 +111,11 @@ $prospect = $client->prospects->create([
     'email' => 'alex@startup.io',
     'company_name' => 'Tech Startup Inc',
     'title' => 'SaaS Integration',
-    'budget' => '25000',
+    'budget' => 25000,
     'budget_currency' => 'USD',
 
-    // State timestamps (set when prospect moves through stages)
-    'state_qualified_at' => '2026-02-05 10:30:00',
-    // 'state_disqualified_at' => null,
-    // 'state_disqualified_reason' => null,
-    // 'state_won_at' => null,
-    // 'state_lost_at' => null,
-    // 'state_lost_reason' => null,
+    // Also state_disqualified_at, state_won_at and state_lost_at
+    'state_qualified_at' => '2026-02-05T10:30:00Z',
 ]);
 ```
 
@@ -147,7 +142,8 @@ foreach ($prospects as $prospect) {
 $prospects = $client->prospects->list([
     'page' => 1,
     'limit' => 25,
-    'sort' => '-created_at', // Newest first
+    'order_by' => 'created_at',
+    'order' => 'desc', // Newest first, the default
 ]);
 
 echo "Total prospects: {$prospects->getTotalCount()}\n";
@@ -158,7 +154,7 @@ echo "Total prospects: {$prospects->getTotalCount()}\n";
 ```php
 <?php
 
-// By status
+// By stage
 $qualified = $client->prospects->list([
     'organization_prospect_stage_id' => 'org_pros_stat_qualified',
 ]);
@@ -185,14 +181,9 @@ $campaignLeads = $client->prospects->list([
     'source_campaign' => 'spring-2026',
 ]);
 
-// Only prospects sitting past their status's stuck threshold
+// Only prospects with no activity for longer than their stage allows
 $stalled = $client->prospects->list([
     'is_stalled' => true,
-]);
-
-// By linked customer
-$linkedProspects = $client->prospects->list([
-    'linked_organization_user_id' => 'org_user_xxx',
 ]);
 ```
 
@@ -220,7 +211,9 @@ foreach ($prospects as $prospect) {
 
 ## Kanban Board View
 
-Get prospects organized by status for a kanban board:
+Get prospects organized by stage for a kanban board. It is the first pipeline's; each has
+[its own](#board-for-one-pipeline). A column holds its first 20 cards and its `total_count`: read the rest with `list()`
+and `organization_prospect_stage_id`.
 
 ```php
 <?php
@@ -245,7 +238,7 @@ foreach ($board->columns as $column) {
 
 ## Pipeline Analytics
 
-Aggregate views over the pipeline. `start_date` and `end_date` are required; the window can be
+Aggregate views over the pipeline, one per type. `start_date` and `end_date` are required; the window can be
 narrowed by owner, project or source, and money can be reported in a single currency.
 
 ```php
@@ -257,7 +250,8 @@ $window = [
     'convert_to_currency' => 'EUR',
 ];
 
-$overview = $client->analytics->prospects($window);
+// The types there are, each with its title
+$types = $client->analytics->prospects();
 
 $summary     = $client->analytics->prospectsByType('summary', $window);
 $funnel      = $client->analytics->prospectsByType('funnel', $window);
@@ -267,13 +261,13 @@ $stalled     = $client->analytics->prospectsByType('stalled', $window);
 
 | Type | Answers |
 |------|---------|
-| `summary` | Totals, and breakdowns by status, status type, owner, project, source type, channel, campaign, and budget |
-| `funnel` | How a cohort moved through the stages, including its proposal and paid stages, plus what could not be attributed |
-| `transitions` | Status-to-status movement counts, with how long prospects sat in the status they left |
-| `stalled` | Per status: how many are stuck past its threshold, and how long they have sat |
+| `summary` | Of the prospects created in the window: totals, and breakdowns by stage, stage type, owner, project, source type, channel, campaign, and budget |
+| `funnel` | How the prospects created in the window moved through the stages, including its proposal and paid stages, plus what could not be attributed |
+| `transitions` | The moves made in the window, counted stage to stage, with how long prospects sat in the stage they left |
+| `stalled` | Per stage with a threshold: how many are stuck now, and for how long. The two dates are required but change nothing here |
 
 Narrowing accepts `assigned_organization_user_id`, `assigned_organization_project_id` and
-`source_type`. Responses are untyped — read them as plain objects.
+`source_type`. Read the answers as plain objects.
 
 ## Retrieving a Prospect
 
@@ -307,37 +301,42 @@ if ($customer = $prospect->linked_organization_user?->data) {
 <?php
 
 $prospect = $client->prospects->update('org_pros_xxx', [
-    'budget' => '85000',
+    'budget' => 85000,
     'summary' => 'Updated scope: includes mobile app development.',
 ]);
 ```
 
 ### Mark as Won/Lost
 
+These fields record when it happened. They do not move the card: the prospect stays in its stage. To do both, move it
+to a stage whose `stage_type` is `qualified`, `won`, `lost` or `disqualified`
+([below](#move-a-prospect-to-a-stage)): the matching `state_*_at` is then written by itself, five minutes later if the
+prospect is still there.
+
 ```php
 <?php
 
 // Mark as won
 $prospect = $client->prospects->update('org_pros_xxx', [
-    'state_won_at' => date('Y-m-d H:i:s'),
+    'state_won_at' => gmdate('Y-m-d\TH:i:s\Z'),
 ]);
 
 // Mark as lost with reason
 $prospect = $client->prospects->update('org_pros_xxx', [
-    'state_lost_at' => date('Y-m-d H:i:s'),
+    'state_lost_at' => gmdate('Y-m-d\TH:i:s\Z'),
     'state_lost_reason' => 'Budget constraints - competitor offered lower price',
 ]);
 
 // Mark as disqualified
 $prospect = $client->prospects->update('org_pros_xxx', [
-    'state_disqualified_at' => date('Y-m-d H:i:s'),
+    'state_disqualified_at' => gmdate('Y-m-d\TH:i:s\Z'),
     'state_disqualified_reason' => 'Not a good fit for our services',
 ]);
 ```
 
 ## Pipelines and Stages
 
-A **pipeline** holds an ordered set of **stages**; a prospect sits in exactly one stage,
+A **pipeline** holds an ordered set of **stages**; a prospect sits in one stage at most,
 and each pipeline has its own kanban board.
 
 ### List Pipelines
@@ -372,7 +371,7 @@ $pipeline = $client->prospectPipelines->create([
 ```php
 <?php
 
-$board = $client->prospectPipelines->board($pipeline->id, [
+$board = $client->prospectPipelines->board('org_pros_pipe_xxx', [
     'stage_types' => 'open',
     'assigned_organization_user_id' => 'org_user_xxx',
 ]);
@@ -384,7 +383,7 @@ $board = $client->prospectPipelines->board($pipeline->id, [
 <?php
 
 $stages = $client->prospectStages->list([
-    'organization_prospect_pipeline_id' => $pipeline->id,
+    'organization_prospect_pipeline_id' => 'org_pros_pipe_xxx',
     'include' => 'pipeline',
 ]);
 
@@ -399,7 +398,7 @@ foreach ($stages->data as $stage) {
 <?php
 
 $stage = $client->prospectStages->create([
-    'organization_prospect_pipeline_id' => $pipeline->id,
+    'organization_prospect_pipeline_id' => 'org_pros_pipe_xxx',
     'title_lang_map' => ['en' => 'Technical Review'],
     'stage_type' => \Enlivy\Enums\Prospect\StageTypes::OPEN->value,
     'rgba_color_code' => '156, 39, 176, 1',
@@ -408,8 +407,27 @@ $stage = $client->prospectStages->create([
 ]);
 ```
 
-`is_stuck_threshold_days` is a day count, not a flag: a prospect sitting in the stage
-longer than that is reported as stalled by the `is_stalled` filter and the analytics lane.
+`is_stuck_threshold_days` is a day count, not a flag: a prospect in the stage whose latest activity, or its creation
+where it has none, is older than that is stalled, in the `is_stalled` filter and in the analytics. Any new activity ends
+it. `0` or null sets no threshold.
+
+### Reorder Stages
+
+```php
+<?php
+
+$stages = $client->prospectStages->reorder([
+    'organization_prospect_stage_ids' => ['org_pros_stat_new', 'org_pros_stat_qualified', 'org_pros_stat_won'],
+    'number_from' => 1, // the first position, 1 when left out
+]);
+
+foreach ($stages as $stage) {
+    echo "{$stage->id}: {$stage->order}\n";
+}
+```
+
+The stages take the positions from `number_from` on, in the order you name them. Each id is named once.
+The answer is the list of those stages with their `order`. It takes the includes of `prospectStages`.
 
 ### Move a Prospect to a Stage
 
@@ -421,10 +439,14 @@ $prospect = $client->prospects->update('org_pros_xxx', [
 ]);
 ```
 
+Moving a prospect can email them. Where a live [engagement sequence](engagement.md) writes to prospects of that stage, the
+move starts it at once, with `update()` and `advance()` alike.
+
 ### Advance to the Next Stage
 
 A stage's paths say where a prospect can go next, and `advance()` follows one that leads out of
-the prospect's current stage. A stage lists them under its `paths` include.
+the prospect's current stage. A stage lists them under its `paths` include. A path can ask for a `description`, an
+`outcome` or a report with the move: without it the call is a `422`.
 
 ```php
 <?php
@@ -441,7 +463,7 @@ to a deleted stage.
 
 ### Arrange Cards Within a Column
 
-A board column is read a page at a time, so a card is placed between neighbours rather than at an
+A board column is read a page at a time, so a card is placed between neighbors rather than at an
 index. `moveOnBoard()` reorders within the prospect's own column; changing column is `advance()` or
 a stage update.
 
@@ -460,7 +482,7 @@ $client->prospects->moveOnBoard('org_pros_xxx', ['place' => 'top']);
 The board sorts by `board_rank`, then newest first for cards nobody has placed. `board_rank` is
 read-only and only `moveOnBoard()` sets it. A rank is lowercase letters and digits, so a plain
 string comparison orders it as the server does. Sort any cards you cache that way, and name
-neighbours in that order, or the move is refused.
+neighbors in that order, or the move is refused.
 
 ## Finding and Merging Duplicates
 
@@ -498,8 +520,9 @@ $survivor = $client->prospects->merge('org_pros_xxx', [
 ```
 
 `field_choices` decides, per field, which of the merged records wins. Anything left out
-keeps the surviving prospect's own value. The merged records are deleted, and their
-activities and proposals reattach to the survivor.
+keeps the surviving prospect's own value, or takes a merged record's where it has none. The source is that of
+the earliest record with one, and `created_at` the earliest. The merged records are deleted for good, with no
+`restore()`, and their activities and proposals move to the survivor.
 
 ## Prospect Activities
 
@@ -512,63 +535,18 @@ Track interactions with prospects.
 
 $activity = $client->prospectActivities->create([
     'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'call',
-    'title' => 'Discovery Call',
-    'description' => 'Discussed requirements and timeline. Client interested in Q2 start.',
-    'occurred_at' => '2026-02-05 14:00:00',
-    'duration_minutes' => 45,
+    'title' => 'Discovery call',
+    'description' => 'Discussed requirements and timeline.',
+    'outcome' => 'Interested in a start in the second quarter.',
+    'activity_at' => '2026-02-05T14:00:00Z',
+    'performed_by_organization_user_id' => 'org_user_xxx',
 ]);
 
 echo "Activity logged: {$activity->title}\n";
 ```
 
-### Activity Types
-
-```php
-<?php
-
-// Call
-$client->prospectActivities->create([
-    'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'call',
-    'title' => 'Follow-up call',
-    'description' => 'Discussed proposal feedback.',
-]);
-
-// Email
-$client->prospectActivities->create([
-    'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'email',
-    'title' => 'Sent proposal',
-    'description' => 'Proposal document sent via email.',
-]);
-
-// Meeting
-$client->prospectActivities->create([
-    'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'meeting',
-    'title' => 'On-site demo',
-    'description' => 'Product demonstration at client office.',
-    'duration_minutes' => 120,
-]);
-
-// Note
-$client->prospectActivities->create([
-    'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'note',
-    'title' => 'Internal note',
-    'description' => 'Decision maker is the CTO, not the IT Manager.',
-]);
-
-// Task
-$client->prospectActivities->create([
-    'organization_prospect_id' => 'org_pros_xxx',
-    'type' => 'task',
-    'title' => 'Send case study',
-    'description' => 'Client requested case study from similar industry.',
-    'due_at' => '2026-02-10',
-]);
-```
+An activity has no kind of its own, so its `title`, the one required text, says what it was: a call, an email,
+a meeting. A file or a report is attached with `organization_file_id` or `organization_report_id`.
 
 ### List Activities
 
@@ -577,12 +555,13 @@ $client->prospectActivities->create([
 
 $activities = $client->prospectActivities->list([
     'organization_prospect_id' => 'org_pros_xxx',
-    'sort' => '-occurred_at',
+    'order_by' => 'activity_at',
+    'order' => 'desc',
 ]);
 
 foreach ($activities as $activity) {
-    echo "[{$activity->type}] {$activity->title}\n";
-    echo "  {$activity->occurred_at}: {$activity->description}\n";
+    echo "{$activity->title}\n";
+    echo "  {$activity->activity_at}: {$activity->description}\n";
 }
 
 // Narrow to when the activity happened, rather than when it was recorded
@@ -592,8 +571,8 @@ $thisWeek = $client->prospectActivities->list([
 ]);
 ```
 
-An activity that records a status move carries the pair it moved between —
-`from_organization_prospect_stage_id` and `to_organization_prospect_stage_id` — so a history can be
+An activity that records a status move carries the pair it moved between,
+`from_organization_prospect_stage_id` and `to_organization_prospect_stage_id`, so a history can be
 read without resolving the status path. Both are null on activities that are not moves.
 
 ## Importing Prospects
@@ -607,7 +586,7 @@ lifecycle, polling and resuming. Columns are addressed by 1-based position:
 $import = $client->prospects->importCreate([
     'job_file' => new CURLFile('/path/to/prospects.csv'),
     'start_from_row' => 2,
-    'default_organization_prospect_stage_id' => 'org_pros_stage_xxx',
+    'default_organization_prospect_stage_id' => 'org_pros_stat_xxx',
     'field_position_company_name' => 1,
     'field_position_first_name' => 2,
     'field_position_email' => 3,
@@ -627,9 +606,7 @@ if ($import->completed_at !== null) {
 ```php
 <?php
 
-$prospect = $client->prospects->delete('org_pros_xxx');
-
-echo "Deleted at: {$prospect->deleted_at}\n";
+$client->prospects->delete('org_pros_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Prospect
@@ -637,9 +614,7 @@ echo "Deleted at: {$prospect->deleted_at}\n";
 ```php
 <?php
 
-$prospect = $client->prospects->restore('org_pros_xxx');
-
-echo "Restored: {$prospect->title}\n";
+$client->prospects->restore('org_pros_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Field Reference
@@ -662,10 +637,10 @@ echo "Restored: {$prospect->title}\n";
 | `phone_number_country_code` | string | Phone country code |
 | `country_code` | string | Country code |
 | `links` | array | Where the prospect is on the web (`kind`, `url`, optional `label`) |
-| `budget` | string | Budget amount (as string) |
+| `budget` | number | Budget amount, from 0 to 999,999,999,999,999. The customer portal answers it as text |
 | `budget_currency` | string | Budget currency (ISO 4217) |
 | `summary` | string | Deal summary/notes |
-| `source_type` | string | Lead source type |
+| `source_type` | string | `inbound` or `outbound` |
 | `source_channel` | string | Lead source channel |
 | `source_medium` | string | Delivery medium the lead arrived through, e.g. `cpc`, `email` |
 | `source_campaign` | string | Marketing campaign |
@@ -679,10 +654,10 @@ echo "Restored: {$prospect->title}\n";
 | `linked_organization_user_id` | string | Linked customer ID |
 | `state_qualified_at` | datetime | When qualified |
 | `state_disqualified_at` | datetime | When disqualified |
-| `state_disqualified_reason` | string | Disqualification reason |
+| `state_disqualified_reason` | string | Disqualification reason, up to 255 characters |
 | `state_won_at` | datetime | When won |
 | `state_lost_at` | datetime | When lost |
-| `state_lost_reason` | string | Loss reason |
+| `state_lost_reason` | string | Loss reason, up to 255 characters |
 
 `links` and every `source_*` field except `source_referrer_organization_user_id` are writable on the
 customer-portal lane too (`$portal->prospects->create()` / `->update()`), so a lead captured through
@@ -715,7 +690,7 @@ try {
         'phone_number' => '555987654',
         'phone_number_country_code' => 'US',
         'country_code' => 'US',
-        'budget' => '120000',
+        'budget' => 120000,
         'budget_currency' => 'USD',
         'source_type' => 'inbound',
         'source_channel' => 'website',
@@ -724,10 +699,9 @@ try {
 
     echo "New prospect: {$prospect->id}\n";
 
-    // 2. Log initial contact
+    // 2. Log your first reply. An activity is a note: it sends nothing
     $client->prospectActivities->create([
         'organization_prospect_id' => $prospect->id,
-        'type' => 'email',
         'title' => 'Initial response',
         'description' => 'Sent introduction email with company overview.',
     ]);
@@ -735,45 +709,62 @@ try {
     // 3. After discovery call - qualify and log
     $client->prospectActivities->create([
         'organization_prospect_id' => $prospect->id,
-        'type' => 'call',
         'title' => 'Discovery call',
         'description' => 'Discussed requirements. Timeline: Q3 launch. Budget confirmed.',
-        'duration_minutes' => 60,
     ]);
 
     $prospect = $client->prospects->update($prospect->id, [
-        'state_qualified_at' => date('Y-m-d H:i:s'),
+        'state_qualified_at' => gmdate('Y-m-d\TH:i:s\Z'),
     ]);
 
     $prospect = $client->prospects->advance($prospect->id, [
-        'note' => 'Qualified - budget and timeline confirmed.',
+        'organization_prospect_stage_path_id' => 'org_pros_status_path_qualified_xxx',
+        'description' => 'Qualified: budget and timeline confirmed.',
     ]);
 
     echo "Advanced to: {$prospect->organization_prospect_stage_id}\n";
 
-    // 4. Send proposal and advance
+    // 4. Send a proposal, log it, and advance
+    $proposal = $client->proposals->fromBillingPackage([
+        'organization_billing_package_id' => 'org_bp_xxx',
+        'organization_billing_package_payment_plan_id' => 'org_bp_pp_xxx',
+        'organization_prospect_id' => $prospect->id,
+    ]);
+    $client->proposals->send($proposal->id);
+
     $client->prospectActivities->create([
         'organization_prospect_id' => $prospect->id,
-        'type' => 'email',
         'title' => 'Proposal sent',
-        'description' => 'Sent detailed proposal with three pricing options.',
+        'description' => "Sent proposal {$proposal->id}.",
     ]);
 
     $prospect = $client->prospects->advance($prospect->id, [
-        'note' => 'Proposal sent - awaiting feedback.',
+        'organization_prospect_stage_path_id' => 'org_pros_status_path_proposal_xxx',
+        'description' => 'Proposal sent, awaiting feedback.',
     ]);
 
-    // 5. Convert to customer when won
-    // (In real workflow, this would happen after status changes to 'Won')
+} catch (ValidationException $e) {
+    echo "Error: {$e->getMessage()}\n";
+    print_r($e->errors());
+}
+```
 
-    // Get customer role
-    $roles = $client->userRoles->list([
-        'can_be_invoiced' => true,
-        'is_business_entity' => true,
-    ]);
-    $customerRole = $roles->data[0];
+Later, when they accept, make them a customer:
 
-    // Create organization user from prospect data
+```php
+<?php
+
+use Enlivy\Exception\ValidationException;
+
+try {
+    $prospect = $client->prospects->retrieve('org_pros_xxx');
+
+    // 5. Find the role of a customer
+    $roles = $client->userRoles->list(['limit' => 50]);
+    $customerRoles = array_filter($roles->data, fn ($role) => $role->can_be_invoiced && $role->is_business_entity);
+    $customerRole = reset($customerRoles) ?: throw new RuntimeException('Create a business customer role first.');
+
+    // 6. Create the customer from what the prospect holds
     $customer = $client->organizationUsers->create([
         'name' => $prospect->company_name,
         'email' => $prospect->email,
@@ -783,10 +774,10 @@ try {
         'organization_user_role_id' => $customerRole->id,
     ]);
 
-    // Link prospect to customer and mark as won
+    // 7. Link the two, and mark the prospect as won
     $prospect = $client->prospects->update($prospect->id, [
         'linked_organization_user_id' => $customer->id,
-        'state_won_at' => date('Y-m-d H:i:s'),
+        'state_won_at' => gmdate('Y-m-d\TH:i:s\Z'),
     ]);
 
     echo "Prospect converted to customer: {$customer->id}\n";
@@ -794,7 +785,7 @@ try {
 
 } catch (ValidationException $e) {
     echo "Error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

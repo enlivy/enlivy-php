@@ -25,6 +25,7 @@ class HelpdeskSettingsService extends AbstractService
         'inbox_defaults',
     ];
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(array $params = [], ?RequestOptions $opts = null): HelpdeskSettings
     {
         $this->validateIncludes($params);
@@ -34,6 +35,32 @@ class HelpdeskSettingsService extends AbstractService
         return $this->request('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     close_after_resolved_days?: int,
+     *     inactivity_reminder_days?: int|null,
+     *     auto_resolve_after_days?: int|null,
+     *     reply_target_hours?: int|null,
+     *     reply_target_urgent_hours?: int|null,
+     *     reply_target_high_hours?: int|null,
+     *     reply_target_clock?: 'calendar'|'working_hours'|\Enlivy\Enums\Helpdesk\ReplyTargetClocks,
+     *     timezone?: string|null,
+     *     working_hours?: array<mixed>|null,
+     *     notification_preferences?: array<bool|null>|null,
+     *     visitor_event_retention_days?: int|null,
+     *     visitor_retention_days?: int|null,
+     *     inactivity_reminder_message_lang_map?: array<string, mixed>|null,
+     *     auto_resolved_message_lang_map?: array<string, mixed>|null,
+     *     welcome_title_lang_map?: array<string, mixed>|null,
+     *     welcome_description_lang_map?: array<string, mixed>|null,
+     *     success_title_lang_map?: array<string, mixed>|null,
+     *     success_description_lang_map?: array<string, mixed>|null,
+     *     out_of_office_message_lang_map?: array<string, mixed>|null,
+     *     sender_name_lang_map?: array<string, mixed>|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(array $params, ?RequestOptions $opts = null): HelpdeskSettings
     {
         $this->validateIncludes($params);

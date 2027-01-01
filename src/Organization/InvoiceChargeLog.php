@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * Represents an Invoice Charge Log entry in the Enlivy API.
@@ -13,7 +14,6 @@ use Enlivy\ApiResource;
  * portal-initiated payment, cron sweep, etc.).
  *
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $organization_invoice_id
  * @property string|null $organization_user_payment_method_id
@@ -26,10 +26,13 @@ use Enlivy\ApiResource;
  * @property string|null $error_message
  * @property float $amount
  * @property string $currency
- * @property string|null $attempted_at
+ * @property string $attempted_at
  * @property string|null $completed_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $initiated_by_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $invoice
+ * @property (EnlivyObject&object{data: mixed})|null $payment_method
  */
 class InvoiceChargeLog extends ApiResource
 {

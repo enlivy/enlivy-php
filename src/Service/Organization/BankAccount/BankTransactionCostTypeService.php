@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization\BankAccount;
 
 use Enlivy\Collection;
+use Enlivy\EnlivyObject;
 use Enlivy\Organization\BankTransactionCostType;
 use Enlivy\Service\AbstractService;
 use Enlivy\Service\Concern\HasRestore;
@@ -13,9 +14,6 @@ use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Service\Concern\HasIncludes;
 use Enlivy\Util\RequestOptions;
 
-/**
- * @method BankTransactionCostType restore(string $id, array $params = [], ?RequestOptions $opts = null)
- */
 class BankTransactionCostTypeService extends AbstractService
 {
     use HasRestore;
@@ -37,6 +35,19 @@ class BankTransactionCostTypeService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     deleted?: -1|0|1,
+     *     ids?: string|array<string>,
+     *     title?: string,
+     *     q_in?: string|array<string>,
+     *     q?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<BankTransactionCostType>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -49,14 +60,28 @@ class BankTransactionCostTypeService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): BankTransactionCostType
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var BankTransactionCostType */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     connection_required: bool,
+     *     organization_bank_transaction_cost_type_id?: string|null,
+     *     title_lang_map?: array<string, mixed>,
+     *     description_lang_map?: array<string, mixed>,
+     *     connection_types?: array<'invoice'|'receipt'|'bank_transaction'|'user'|'payslip'|'tax_filing_period'
+     *         |'cash_register_z_report'|\Enlivy\Enums\BankTransaction\ConnectionTypes>,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `connection_types` is required when `connection_required` is `true`
+     */
     public function create(array $params, ?RequestOptions $opts = null): BankTransactionCostType
     {
         $this->validateIncludes($params);
@@ -65,19 +90,32 @@ class BankTransactionCostTypeService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     organization_bank_transaction_cost_type_id?: string|null,
+     *     title_lang_map?: array<string, mixed>,
+     *     description_lang_map?: array<string, mixed>,
+     *     connection_required?: bool,
+     *     connection_types?: array<'invoice'|'receipt'|'bank_transaction'|'user'|'payslip'|'tax_filing_period'
+     *         |'cash_register_z_report'|\Enlivy\Enums\BankTransaction\ConnectionTypes>,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `connection_types` is required for `connection_required` when the cost type holds none
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): BankTransactionCostType
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var BankTransactionCostType */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
-    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): BankTransactionCostType
+    /** @param array{organization_id?: string|null} $params */
+    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
-        /** @var BankTransactionCostType */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

@@ -23,7 +23,7 @@ final class CheckoutEmbed
      */
     public function __construct(
         public readonly string $portalBaseUrl,
-        public readonly string $clientToken,
+        #[\SensitiveParameter] public readonly string $clientToken,
         public readonly string $billingPackageId,
         public readonly array $options = [],
         public readonly string $containerId = 'enlivy-checkout',

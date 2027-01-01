@@ -6,6 +6,7 @@ namespace Enlivy\Service\ClientPortal;
 
 use Enlivy\Collection;
 use Enlivy\EnlivyObject;
+use Enlivy\Service\Concern\HasFilters;
 use Enlivy\Util\RequestOptions;
 
 /**
@@ -17,14 +18,17 @@ use Enlivy\Util\RequestOptions;
  */
 class SessionService extends AbstractPortalService
 {
-    /**
-     * @return Collection<EnlivyObject>
-     */
+    use HasFilters;
+
+    /** @return Collection<EnlivyObject> */
     public function candidateUsers(array $params = [], ?RequestOptions $opts = null): Collection
     {
+        $this->validateFilters($params, []);
+
         return $this->requestCollection('GET', $this->portalRootPath('session/candidate-users'), $params, $opts);
     }
 
+    /** @param array{organization_user_id: string} $params */
     public function bindUser(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         return $this->request('POST', $this->portalRootPath('session/bind-user'), $params, $opts);

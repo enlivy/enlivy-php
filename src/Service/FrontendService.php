@@ -9,9 +9,10 @@ use Enlivy\Util\RequestOptions;
 
 class FrontendService extends AbstractService
 {
-    public function all(?RequestOptions $opts = null): EnlivyObject
+    /** @param array{locale?: string} $params */
+    public function all(array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', '/frontend', null, $opts);
+        return $this->request('GET', '/frontend', $params, $opts);
     }
 
     public function countries(?RequestOptions $opts = null): EnlivyObject
@@ -26,7 +27,7 @@ class FrontendService extends AbstractService
 
     public function iso3166(string $countryCode, ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', "/frontend/iso3166/{$countryCode}", null, $opts);
+        return $this->request('GET', "/frontend/iso3166/{$this->segment($countryCode)}", null, $opts);
     }
 
     public function sockets(?RequestOptions $opts = null): EnlivyObject
@@ -40,7 +41,7 @@ class FrontendService extends AbstractService
      */
     public function informationSchema(string $countryCode, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', "/frontend/information-schema/{$countryCode}", $params, $opts);
+        return $this->request('GET', "/frontend/information-schema/{$this->segment($countryCode)}", $params, $opts);
     }
 
     /**
@@ -76,6 +77,6 @@ class FrontendService extends AbstractService
      */
     public function taxCoverage(string $countryCode, ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', "/frontend/tax-coverage/{$countryCode}", null, $opts, EnlivyObject::class);
+        return $this->request('GET', "/frontend/tax-coverage/{$this->segment($countryCode)}", null, $opts, EnlivyObject::class);
     }
 }

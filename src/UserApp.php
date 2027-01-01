@@ -9,9 +9,8 @@ namespace Enlivy;
  * provider, and where it is installed among the organizations the developer still works in.
  *
  * @property string $id
- * @property string $object
  * @property string $key
- * @property array $name_lang_map
+ * @property EnlivyObject|array{} $name_lang_map
  * @property string $distribution
  * @property string|null $published_revision_id
  * @property string|null $disabled_at

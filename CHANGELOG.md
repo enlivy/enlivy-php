@@ -3,6 +3,83 @@
 All notable changes to `enlivy/enlivy-php` are documented here. This project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [6.0.0] - 2027-01-01
+
+The API has dated versions, and the SDK states the one it was written for. A webhook is verified and read in one
+step, a download answers the file with its name, and an HTTP client of your own has one method. Several calls that
+went wrong quietly are now refused. New on the pages: [API Version](README.md#api-version),
+[Retries](docs/errors.md#retries), [What You Can Build On](README.md#what-you-can-build-on),
+[Receiving a webhook](docs/organization/event-destinations.md#receiving-a-webhook),
+[Global and Per-Client Credentials](docs/authentication.md#global-and-per-client-credentials).
+What to check on your side is in [UPGRADING](UPGRADING.md).
+
+### Added
+
+- `Enlivy::API_VERSION`, sent as `Enlivy-Version` with every request, a token refresh included; `Enlivy::setApiVersion()` and the setting `api_version`; `discovery->versions()`
+- `max_retry_after`, with `Enlivy::setMaxRetryAfter()`: the longest `Retry-After` the SDK waits for, 30 seconds by default
+- `WebhookEvent::fromRequest()` and `WebhookSignature::verifyHeaders()`: the Standard Webhooks headers, a time tolerance, and two secrets while one is rotated
+- `WebhookEvent::$eventId`, `$apiVersion`, `$installationId` and `$payload`, the delivery whole; `$eventId` and `$createdAt` are null when it does not state them; `EventDestination::$api_version`
+- `analytics->unpaidInvoiceTotals()`; filters `type` on `invoices` and `direction` on `invoiceNetworkExchanges`
+- `Enlivy\ReorderedCollection`, the list a `reorder()` answers
+- `Enlivy\DownloadedFile`, the file a download answers: `contents`, `name`, `contentType` and `requestReference`; used as text it is the contents
+- `rawRequest()` on both clients, for an operation or a parameter the SDK does not cover yet; `EnlivyClientInterface` has it too, so a class of yours that implements it needs it
+- `ApiException::$requestReference` and `getRequestReference()`, what to quote to support
+- Every method states the fields it takes, which ones are required and the values they allow, for your editor, PHPStan and Psalm, which may now report [an array built elsewhere](UPGRADING.md#the-fields-of-a-call)
+- An update says what becomes of the rows a record already has, and the `id` and `_deleted` that change or remove one; a list says which filters are refused alone
+- Every record states the fields and the includes the API answers, `Invoice::$receiver_user` among them
+- `$params` on `users->sendSummaryEmail()`, with `date_from` and `date_to`, and on `frontend->all()`, with `locale`
+- Guides corrected, a page for AI assistants added, and every PHP example checked against what the API takes
+- A service or a method that does not exist names the one you may mean: `customers` says `organizationUsers`, `all()` says `list()`; a method still throws PHP's `Error`
+- A record and a map can be looped over and counted: `EnlivyObject` is `IteratorAggregate` and `Countable`
+
+### Changed
+
+- `HttpClientInterface` has one method, `send(HttpRequest $request): ApiResponse`, in place of `request()` and `requestRaw()`; the new `HttpRequest` is a finished request, changed with `withHeader()`
+- Every download but a data export answers a `DownloadedFile` where it answered a string
+- `delete()` and `restore()` answer an `EnlivyObject` with the API's `status` where they stated the record, which never came; the few that answer the record keep it
+- A setting a client or `Enlivy::configure()` does not know is refused
+- Beside a file an empty array is refused and a `null` is sent, where both were left out; an object that holds nothing to send is refused, where an `Error` was thrown
+- A filter the API does not take is refused on every list, board, event trail and import list, those of `EnlivyPortalClient` included, where 5.0.0 sent it from many of them; the global filters, such as `q`, `ids` and `page`, are sent from every list
+- An `include` the API does not take is refused on every method that takes one, where 5.0.0 sent it from some of them
+- `users->sendSummaryEmail()` and `frontend->all()` take their `RequestOptions` after `$params`
+- 25 methods [need their `$params`](UPGRADING.md#the-fields-of-a-call), where the API always requires a field
+- What is not to be built on is marked `@internal` and may change in any release; `EnlivyObject::serializeUnsavedValues()`, which served nothing, is removed
+- Credentials fall back to the global ones in two groups, the person's and the application's, and are no longer mixed; one given as `null` counts as given
+- Refused: an empty array as `ids` on a list, a blank or `null` parameter on a delete, a blank idempotency key, a value a query cannot carry, an `SplFileInfo`, a generator that was read before
+- `trashedItems->purge()` takes `entities` and `organization_id` alone, `engagementOptOuts->delete()` `organization_engagement_list_id` and `organization_id`
+- An id that is empty or would change the address of the request is refused, and so is an `api_base` that is no `http` or `https` address, or has a query or a fragment
+- `ApiException` for a redirect, on a download too, an empty download, a success that is not JSON, and an answer that is not the record or list asked for
+- A `Retry-After` up to `max_retry_after` is waited for in full, where 5 seconds was the most, so a call may take 60 seconds more; a longer or unreadable one is not retried
+- A `GET` that acts is never retried: `users->sendSummaryEmail()`, `authentication->logout()`, `misc->translate()`, `invoiceNetworkExchanges->pull()`
+- A token refresh answered with `429` or `5xx` throws `RateLimitException` or `ServerException`, where it was an `AuthenticationException`
+- Given through `headers` for one request, an `Authorization` no longer refreshes the client's token on a `401`, and a write's `Idempotency-Key` makes it retried
+- `WebhookEvent::fromPayload()` needs `id` and `event`, and throws `InvalidArgumentException` for a body it cannot read
+- `Enlivy::toArray()` shows a credential as `(set)`; a serialized client or list carries none
+- `on_token_refresh` takes any callable; the include `eu_consumer_rates` is for `taxClasses->retrieve()` alone
+- The installed package leaves out the tests and the contributor files, and no longer suggests `guzzlehttp/guzzle`
+
+### Fixed
+
+- `WebhookEvent::$type` and `$createdAt` were always empty; `emailPreviews->retrieve()` answered an empty object, and answers the page as `html`
+- A collection in a query was left out without a word, and an enum was sent wrong on PHP 8.3; both are sent as their values
+- `autoPagingIterator()` went on forever when the API answered a page already read
+- Downloads were not retried and did not refresh an expired token
+- An upload with nested data or files, or with files in a collection, was not sent as it was given; a generator in a body was sent as `{}`
+- A header given for one request was sent beside the default of the same name in another letter case
+- Types stated for amounts, numbers and texts on checkout sessions, prefixes, payslips, tax events, filing periods, working time, deliveries and API credentials
+- A map is stated as the object it is, a field that may be null says so, and a list states its records
+- Actions, imports, revisions and boards came as the service's record: they answer an `EnlivyObject`, or the [record that it is](UPGRADING.md#other-calls-that-answer-differently)
+
+### Removed
+
+- `projectProspectStages->storeBody()`, a copy of `create()`; the filter `status` on `organizationUsers->list()`, which the API never read; `$object` in the records' PHPDoc, which was always null
+
+### Security
+
+- A webhook checked with an empty, blank or incomplete secret is refused; an empty one used to verify a body signed with an empty key
+- A header name or value with a line break is refused
+- A client's own credentials no longer show in a dump, a serialized object or a stack trace
+
 ## [5.0.0] - 2026-12-26
 
 The books, assets, cash registers, marketing email and tax returns join the SDK. A person's identity is kept
@@ -10,8 +87,8 @@ as documents, and a contact says what it is. Branding lives on the organization 
 [Assets](docs/organization/assets.md), [Cash Registers](docs/organization/cash-registers.md),
 [Engagement](docs/organization/engagement.md), [Message Deliveries](docs/organization/message-deliveries.md),
 [Return Files](docs/organization/taxes.md#return-files), [Identity Documents](docs/organization/users.md#identity-documents),
-[Moving a Schedule to Enlivy](docs/organization/billing-packages.md#moving-a-schedule-to-enlivy).
-What to change on your side is in [UPGRADING](UPGRADING.md).
+[Moving a Schedule to Enlivy](docs/organization/billing-schedules.md#moving-a-schedule-to-enlivy).
+What to change on your side is in [the guide at 5.0.0](https://github.com/enlivy/enlivy-php/blob/5.0.0/UPGRADING.md).
 
 ### Added
 
@@ -54,115 +131,6 @@ What to change on your side is in [UPGRADING](UPGRADING.md).
 - `User::$information` and `information` for a person anywhere it was sent (`422`); `person_information` and `user_information` in the `frontend` answers
 - `tenantBillingInvoices` includes `bank_account`, `invoice_prefix`, `sender_user`, `deleted_by_user`, `tag_ids`, `contract`, `organization_tasks`; `TenantBilling\MeteredDomains::RECEIPT`
 
-## [4.2.0] - 2026-10-28
-
-Apps, as a developer's own tools reach them: register, revise and publish an App, install it or ask an
-organization to, and the drafts an agent makes. Refusals carry a code and facts. Administering installed
-Apps and arranging pages is the dashboard's and stays out of the SDK. New docs:
-[Apps](docs/organization/apps.md), [Developer Apps](docs/developer-apps.md), [Errors](docs/errors.md).
-See [UPGRADING](UPGRADING.md).
-
-### Added
-
-- `userApps`: list, retrieve, `register`, `validate`, `submitRevision`, `publishRevision`, `createOAuthClient`, `attachOAuthClient`, `rotateOAuthClientSecret`, `detachOAuthClient`, `webhookSecret`, `rotateWebhookSecret`, `installRequests`
-- `appRegistrationRequests`: list, retrieve, `create`, `validate`, `cancel`, `claim`
-- `appInstallations->create()` and `appInstallRequests->create()`, for an App the caller develops, with an OAuth token holding `apps:develop`
-- `frontend->appProviderKeys()`; `discovery->apps()`, `appsSection()`, `appsSchema()`
-- `oauthTokens->deviceCode()` starts a device sign-in
-- `reports->download()`, portal `reports->download()`, portal `projectMembers->reportRecipients()`
-- `reports->email()`, `organizationUsers->recapEmail()`, `reportNotificationLogs` (list/retrieve/delete/restore) with filters `organization_report_id`, `types`, `created_at_from` / `created_at_to` and includes `report`, `organization`, `deleted_by_user`
-- `eventDestinations->rotateSecret()`; `EventDestination::$sealed_signing_secret`, `$signing_secret_rotated_at`, `$organization_app_installation_id`; `recipient_key` on `create()` and `rotateSecret()`
-- `ApiException::getRefusalCode()`, `getFacts()` and `isConflict()`
-- `organizations` include `email_sending`; `organizationUsers->access()` rows carry `granted_by`; `organizationUsers->reportsOverview()` takes `role`
-- Resources `Organization\AppInstallation`, `Organization\AppInstallRequest`, `UserApp`, `UserAppRevision`, `AppRegistrationRequest`, `Organization\ReportNotificationLog`
-- Enums `Apps\{Distributions, InstallationStatuses, ConnectionStatuses, CapabilityHolders, InstallRequestStatuses, RegistrationRequestStatuses, WidgetStatuses, LifecycleEvents, ProviderAccessRefusals}`, `PageLayout\Pages`, `Report\Roles`, `Report\NotificationLogTypes`, `Analytics\SettlementStatuses`; `EventDelivery\DestinationType::APP`, `ExportData\Types::APP_ACCESS`
-
-### Changed
-
-- An event destination's `signing_secret` is answered only by `create()` and `rotateSecret()`; every other read leaves it null
-- The reports include `links` answers each linked record as a summary (`entity`, `id`, `reference`, `title`, `status`, `meta`, `opens`) instead of `type` and `id`
-- A refused organization call answers `error.code` `route_denied` with `denied_by`, `required_abilities` and `required_scopes`; `meta` still repeats `denied_by`
-- Analytics sums carry `settlement_status`; the frontend payload names the set `analytics.settlement_statuses`
-
-### Deprecated
-
-- `Enums\Analytics\StandardStatuses`: use `Analytics\SettlementStatuses`
-
-## [4.1.0] - 2026-10-16
-
-Every include and filter name the SDK accepts now matches what the API accepts for that endpoint.
-See [UPGRADING](UPGRADING.md).
-
-### Added
-
-- `organizations` includes `tenant_billing`, `tenant_billing.credits`, `tenant_billing.usage_stats` and `tenant_billing.billing_schedule`, and the `created_at_*_strict` / `updated_at_*_strict` filters
-- `tenantBillingInvoices` includes `reversal_invoices`, `parent_invoice` and `organization_tasks`
-- `invitationCodes->referrals()` and `referralsForCode()` include `organizations`
-- Filters: `tenantBillingPaymentMethods` `payment_provider`, `type`, `origin`, `status`, `is_default`; `billingPackages` `name`, `description`; `organizationUsers` `status` and the `created_at` / `updated_at` ranges; `projectRoles` `alias`; `reportSchemas`, `guidelines` and `playbooks` `id`
-
-### Changed
-
-- An endpoint that accepts a different include set than the rest of its service is checked against its own: `invoiceNetworkExchanges->list()` and `update()` (`LIST_INCLUDES`), the referral lists (`REFERRAL_INCLUDES`), and guideline and playbook revisions, both boards, user activity, bank balance and tenant-billing state (none)
-
-### Removed
-
-- `organizations` includes `credits`, `remaining_credits` and `membership_features`, which the API no longer serves
-- `bankTransactions` filter `is_connected`, which the API no longer applies; use `state`
-- Filters the path already sets: `invitationCodes` `user_id`, `projectMembers` and `projectProspectStages` `organization_project_id`, `userAddresses` `organization_user_id`
-
-## [4.0.1] - 2026-10-16
-
-### Fixed
-
-- `reportSchemaFields`, `projectMembers` and `taxFilingPeriodPayments` return their resource (`ReportSchemaField`, `ProjectMember`, `TaxFilingPeriodPayment`) from create, retrieve, update, delete and restore instead of throwing a `TypeError`, and type the items of their lists
-
-## [4.0.0] - 2026-10-16
-
-Portal access moves into one model: access grants name who, where and what, project roles replace the
-fixed member role, and resource bundles attach to projects or the whole organization. Reports gain a
-kind, a lifecycle, a recipient and links. Major: the per-module permission services are gone.
-New docs: [Portal Access](docs/organization/portal-access.md). See [UPGRADING](UPGRADING.md).
-
-### Removed
-
-- `projectPermissionGuidelines`, `projectPermissionPlaybooks`, `projectPermissionReports` and `projectPermissionPipelines`
-- `resourceBundlePermissionGuidelines`, `resourceBundlePermissionPlaybooks` and `resourceBundlePermissionReports`
-- `projects->attachBundle()` and `projects->detachBundle()`
-- `Enums\Project\MemberRoles` and `Enums\ReportSchema\Types`
-- `ProjectMember::$member_role`, `ReportSchema::$type`, the projects include `project_resource_bundles` and the project members filter `member_role`
-- `organization_user_abilities_by_project_id` and `allowed_for_organization_project_ids` on portal report schemas, playbooks and guidelines, and the portal project includes `available_report_schemas`, `available_playbooks` and `available_guidelines`
-
-### Added
-
-- `accessGrants` (list/retrieve/create/update/delete) and the `AccessGrant` resource
-- `projectRoles` (list/retrieve/create/update/delete) and the `ProjectRole` resource
-- `resourceBundleAttachments` (list/create/delete) and the `ResourceBundleAttachment` resource
-- `organizationUsers->access()`: what a person may do in the portal
-- `ProjectMember::$organization_project_role_id`, include `organization_project_role` and filter `organization_project_role_id`
-- Projects include `resource_bundle_attachments`; user roles filter `manageable`
-- Report schema `kind`, `acknowledgement` and `kind_locked`, and filter `kind`
-- Report `status`, `acknowledgement`, `awaiting_acknowledgement`, `period_from`, `period_to`, `recipient_organization_user_id`, `organization_task_id`, `worked_minutes`, `submitted_at`, `acknowledged_at`, `acknowledged_by_organization_user_id`, and on the portal `can_edit`, `can_edit_until` and `can_acknowledge`
-- Report filters `kind`, `status`, `awaiting_acknowledgement`, `recipient_organization_user_id`, `organization_task_id`, `linked_type` and `linked_id`
-- Report includes `organization_task`, `recipient_organization_user`, `acknowledged_by_organization_user`, `links`, `schema_snapshot` and `author_portal_access`
-- Portal `reports->acknowledge()`; portal `access` on report schemas, playbooks, guidelines and projects
-- Portal lists of report schemas, playbooks and guidelines take `access_ability` and `access_project_id`; the portal report list takes the report filters above
-- `Task::$requested_report_schema_id`
-- Enums `Access\GranteeTypes`, `Access\ResourceTypes`, `Report\Statuses`, `ReportSchema\Kinds`, `ReportSchema\Requirements`, and `TenantBilling\MeteredDomains::REPORT_SCHEMA`
-
-### Changed
-
-- Portal reports, report schemas, playbooks, guidelines and projects check their includes before sending
-- Nobody hands out more than they hold: assigning a role needs every ability it holds, and changing a role's abilities needs holding them and not holding that role (`422` otherwise)
-- The Reports pack caps report schemas
-
-### Fixed
-
-- Reports accept the `report_schema.report_schema_fields` include, and playbooks `procedure_process_steps_files` and `procedure_files`
-
-### Docs
-
-- A person's summary documents its open, overdue and period money figures and `periods`
-
 ## Earlier releases
 
 The full notes of each are in the
@@ -170,6 +138,10 @@ The full notes of each are in the
 
 | Version | Date | What it brought |
 |---|---|---|
+| 4.2.0 | 2026-10-28 | Apps, for a developer's own tools; refusals carry a code and facts; `Analytics\StandardStatuses` is deprecated |
+| 4.1.0 | 2026-10-16 | Include and filter names match what each endpoint accepts |
+| 4.0.1 | 2026-10-16 | Three services answer their own record class |
+| 4.0.0 | 2026-10-16 | **Breaking.** Portal access in one model: access grants, project roles and bundle attachments |
 | 3.5.0 | 2026-10-15 | Helpdesk teams and reply deadlines; sign-in and account management leave the SDK |
 | 3.4.0 | 2026-10-01 | Checkout sessions, and invoice payment from an emailed link |
 | 3.3.0 | 2026-09-27 | Tasks rebuilt on typed stages, with links, comments and reminders |
@@ -182,7 +154,8 @@ The full notes of each are in the
 | 2.6.0 | 2026-08-10 | Blocked identifiers |
 | 2.5.0 | 2026-08-08 | CSV imports and sandbox organizations |
 | 2.4.0 | 2026-07-29 | Payment reminders, narrower OAuth consent and tax registrations beyond VAT |
-| 2.3.0 | 2026-07-23 | Billing schedules created from a package |
+| 2.3.1 | 2026-07-23 | Billing schedules created from a package |
+| 2.3.0 | 2026-07-20 | The code of 2.2.0 under another tag |
 | 2.2.0 | 2026-07-20 | E-invoicing status and document type |
 | 2.1.0 | 2026-07-20 | Payment method binding and integration keys |
 | 2.0.0 | 2026-07-19 | **Breaking.** Tax compliance, invoice refunds and schedules from proposals |

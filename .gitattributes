@@ -1,1 +1,13 @@
+/.env.testing.example export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.phpactor.json export-ignore
+/AGENTS.md export-ignore
+/CONTRIBUTING.md export-ignore
+/TESTING.md export-ignore
 /examples export-ignore
+/phpunit.integration.xml export-ignore
+/phpunit.xml export-ignore
+/tests export-ignore
+/tools export-ignore

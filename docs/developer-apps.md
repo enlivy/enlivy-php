@@ -61,7 +61,7 @@ $bundle = [
     'documents' => new \stdClass(),
 ];
 
-$check = $client->userApps->validate('usr_xxx', $bundle);
+$check = $client->userApps->validate('user_xxx', $bundle);
 
 if (! $check->valid) {
     foreach ($check->issues as $issue) {
@@ -75,19 +75,24 @@ if (! $check->valid) {
 ```php
 <?php
 
-$app = $client->userApps->register('usr_xxx', $bundle);
+// The manifest and its documents, as above
+$bundle = json_decode(file_get_contents('/path/to/links-app.json'));
+
+$app = $client->userApps->register('user_xxx', ['manifest' => $bundle->manifest, 'documents' => $bundle->documents]);
 echo $app->id;
 print_r($app->revisions);      // revision 1, not yet published
 print_r($app->installations);  // where it is installed, among the organizations you work in
 
-$revision = $client->userApps->submitRevision('usr_xxx', $app->id, $nextBundle);
+$next = json_decode(file_get_contents('/path/to/links-app-1.1.0.json'));
+
+$revision = $client->userApps->submitRevision('user_xxx', $app->id, ['manifest' => $next->manifest, 'documents' => $next->documents]);
 echo $revision->revision; // Enlivy's number
 echo $revision->version;  // your major.minor.patch, higher than the latest
 
-$client->userApps->publishRevision('usr_xxx', $app->id, $revision->id);
+$client->userApps->publishRevision('user_xxx', $app->id, $revision->id);
 
-$apps = $client->userApps->list('usr_xxx');
-$app = $client->userApps->retrieve('usr_xxx', $app->id);
+$apps = $client->userApps->list('user_xxx');
+$app = $client->userApps->retrieve('user_xxx', $app->id);
 ```
 
 Stored revisions never change. A revision whose `review` is `required` asked for a sensitive scope and
@@ -101,7 +106,7 @@ you only belong to install it through an
 ```php
 <?php
 
-foreach ($client->userApps->installRequests('usr_xxx', $app->id) as $request) {
+foreach ($client->userApps->installRequests('user_xxx', 'uapp_xxx') as $request) {
     echo "{$request->organization_id}: {$request->status}\n";
 }
 ```
@@ -125,7 +130,7 @@ does not open it; open it on the machine that holds the private key.
 $recipientKey = 'your_x25519_public_key_base64url';
 
 // A confidential client for the App, named after it, redirecting to its provider origin, attached in the same step
-$made = $client->userApps->createOAuthClient('usr_xxx', $app->id, [
+$made = $client->userApps->createOAuthClient('user_xxx', 'uapp_xxx', [
     'redirect_uris' => ['https://links.example.com/oauth/callback'],
     'recipient_key' => $recipientKey,
 ]);
@@ -133,13 +138,13 @@ echo $made->oauth_client->id;
 $sealed = $made->oauth_client->sealed_secret; // open locally
 
 // Later: a new secret; the previous one keeps working for the overlap
-$rotated = $client->userApps->rotateOAuthClientSecret('usr_xxx', $app->id, $made->oauth_client->id, [
+$rotated = $client->userApps->rotateOAuthClientSecret('user_xxx', 'uapp_xxx', $made->oauth_client->id, [
     'recipient_key' => $recipientKey,
 ]);
 
 // One of your existing clients may act for the App instead
-$client->userApps->attachOAuthClient('usr_xxx', $app->id, 'oac_xxx');
-$client->userApps->detachOAuthClient('usr_xxx', $app->id, 'oac_xxx');
+$client->userApps->attachOAuthClient('user_xxx', 'uapp_xxx', 'oac_xxx');
+$client->userApps->detachOAuthClient('user_xxx', 'uapp_xxx', 'oac_xxx');
 ```
 
 The App's webhook secret signs every organization's deliveries to its webhook. It is answered only
@@ -148,15 +153,63 @@ when rotated; reading it answers when it last changed:
 ```php
 <?php
 
-$state = $client->userApps->webhookSecret('usr_xxx', $app->id);
+$state = $client->userApps->webhookSecret('user_xxx', 'uapp_xxx');
 echo $state->rotated_at;
 echo $state->previous_secret_valid_until;
 
-$secret = $client->userApps->rotateWebhookSecret('usr_xxx', $app->id, ['recipient_key' => $recipientKey]);
+$secret = $client->userApps->rotateWebhookSecret('user_xxx', 'uapp_xxx', [
+    'recipient_key' => 'your_x25519_public_key_base64url',
+]);
 $sealed = $secret->sealed_secret;
 ```
 
 Both answer `404` when the manifest declares no webhooks.
+
+Verify a delivery with `WebhookEvent::fromRequest()` and that secret, as it was shown. While
+`previous_secret_valid_until` has not passed, give it both secrets:
+
+```php
+<?php
+
+use Enlivy\Exception\InvalidArgumentException;
+use Enlivy\Webhook\WebhookEvent;
+
+$secrets = [getenv('ENLIVY_APP_WEBHOOK_SECRET'), getenv('ENLIVY_APP_PREVIOUS_WEBHOOK_SECRET') ?: null];
+
+try {
+    $event = WebhookEvent::fromRequest((string) file_get_contents('php://input'), getallheaders(), $secrets);
+} catch (InvalidArgumentException $e) {
+    http_response_code(400);
+    exit;
+}
+
+$event->installationId; // org_appi_…, the installation it is for
+$event->organizationId; // the organization that installed the App
+```
+
+An App is also told of its own installation, whatever events it subscribed to: `app.installed`, `app.upgraded`,
+`app.permissions_changed`, `app.suspended`, `app.resumed`, `app.removed`, `app.switched_off`,
+`app.switched_on` and `connection.revoked`. These carry an `installation` where the others carry `data`. Read
+it through `payload`, the delivery whole:
+
+```php
+use Enlivy\Webhook\WebhookEvent;
+
+function handle(WebhookEvent $event): void
+{
+    if ($event->type === 'app.installed') {
+        $installation = $event->payload['installation'];
+        $installation['installation_id'];
+        $installation['status'];
+        $installation['granted_permissions'];
+    }
+}
+```
+
+`app.removed` also carries `data_deletion_requested`, and `connection.revoked` a `connection_id`.
+
+Act once per `$event->eventId ?? $event->id`. [Receiving a webhook](organization/event-destinations.md#receiving-a-webhook)
+says what is verified and how a delivery is retried.
 
 ## Drafts an agent makes
 
@@ -169,9 +222,11 @@ with the permissions the person left on. A request lapses after 24 hours.
 ```php
 <?php
 
+$bundle = json_decode(file_get_contents('/path/to/links-app.json'));
+
 $draft = [
-    'manifest' => $bundle['manifest'],
-    'documents' => $bundle['documents'],
+    'manifest' => $bundle->manifest,
+    'documents' => $bundle->documents,
     'organization_id' => 'org_xxx',
     'redirect_uris' => ['https://links.example.com/oauth/callback'],
     'permissions' => [
@@ -179,19 +234,20 @@ $draft = [
         'connector_capabilities' => ['links.read', 'links.write'],
         'context_fields' => [],
     ],
-    'recipient_key' => $recipientKey,
 ];
 
-$client->appRegistrationRequests->validate('usr_xxx', $draft); // 422 names what is wrong
+$client->appRegistrationRequests->validate('user_xxx', $draft); // 422 names what is wrong
 
-$request = $client->appRegistrationRequests->create('usr_xxx', $draft);
+$request = $client->appRegistrationRequests->create('user_xxx', $draft + [
+    'recipient_key' => 'your_x25519_public_key_base64url', // the key the secrets are sealed to
+]);
 echo $request->approval_url; // the person opens this and approves
 
 // Poll until approved, then claim once
-$request = $client->appRegistrationRequests->retrieve('usr_xxx', $request->id);
+$request = $client->appRegistrationRequests->retrieve('user_xxx', $request->id);
 
 if ($request->status === 'approved') {
-    $claimed = $client->appRegistrationRequests->claim('usr_xxx', $request->id);
+    $claimed = $client->appRegistrationRequests->claim('user_xxx', $request->id);
     echo $claimed->user_app_id;
     echo $claimed->oauth_client_id;
     echo $claimed->organization_app_installation_id;
@@ -200,8 +256,8 @@ if ($request->status === 'approved') {
     }
 }
 
-$client->appRegistrationRequests->cancel('usr_xxx', $request->id);
-$client->appRegistrationRequests->list('usr_xxx');
+$client->appRegistrationRequests->cancel('user_xxx', $request->id);
+$client->appRegistrationRequests->list('user_xxx');
 ```
 
 Approving happens in the dashboard only, at the `approval_url`; the person may switch off optional

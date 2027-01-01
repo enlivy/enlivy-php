@@ -14,6 +14,16 @@ class TenantBillingTrialService extends AbstractService
 
     /**
      * Apply a trial change set (add or drop feature packs in one atomic call).
+     *
+     * @param array{
+     *     changes: array<array{
+     *         type: 'add'|'drop'|\Enlivy\Enums\TenantBilling\TrialChangeSetTypes,
+     *         pack_slug: 'invoicing'|'banking'|'contracts'|'billing_schedules'|'sales'|'sales_engagement'|'guidelines'
+     *             |'playbooks'|'reports'|'custom_domain'|'payroll'|'helpdesk'|'accounting',
+     *     }>,
+     *     billing_cycle?: 'monthly'|'yearly'|\Enlivy\Enums\TenantBilling\BillingCycles|null,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function applyChangeSet(array $params, ?RequestOptions $opts = null): EnlivyObject
     {

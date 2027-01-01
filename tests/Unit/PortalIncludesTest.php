@@ -96,6 +96,10 @@ final class PortalIncludesTest extends TestCase
         $this->assertStringContainsString('billing-packages/org_billpkg_1/claim', $request['url']);
         $this->assertSame('payments,payments.line_items', $request['params']['include']);
 
+        $this->httpClient->addResponse(201, ['data' => ['id' => 'org_prop_1']]);
+        $this->portal->billingPackages->claim('org_billpkg_1', ['include' => new \ArrayIterator(['payments'])]);
+        $this->assertSame('payments', $this->httpClient->getLastRequest()['params']['include']);
+
         $this->expectException(InvalidArgumentException::class);
         $this->portal->billingPackages->claim('org_billpkg_1', ['include' => 'organization']);
     }

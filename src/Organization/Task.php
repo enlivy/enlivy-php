@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string|null $organization_project_id
  * @property string|null $requested_report_schema_id
@@ -31,10 +31,24 @@ use Enlivy\ApiResource;
  * @property int $open_children_count
  * @property int $completed_children_count
  * @property int $comments_count
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property string|null $deleted_by_user_id
+ * @property (EnlivyObject&object{data: mixed})|null $cancelled_by_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $completed_by_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_files
+ * @property (EnlivyObject&object{data: mixed})|null $organization_invoices
+ * @property (EnlivyObject&object{data: mixed})|null $organization_project
+ * @property (EnlivyObject&object{data: mixed})|null $organization_prospects
+ * @property (EnlivyObject&object{data: mixed})|null $organization_task_participants
+ * @property (EnlivyObject&object{data: mixed})|null $organization_task_stage
+ * @property (EnlivyObject&object{data: mixed})|null $parent_organization_task
+ * @property (EnlivyObject&object{data: mixed})|null $related_organization_tasks
+ * @property mixed $tag_ids
  */
 class Task extends ApiResource
 {

@@ -11,7 +11,7 @@ use Enlivy\EnlivyObject;
  * @property string $id
  * @property string $organization_id
  * @property string $book_document_kind
- * @property EnlivyObject $parameters
+ * @property EnlivyObject|array{} $parameters
  * @property string $format
  * @property string $locale
  * @property string $retention
@@ -56,12 +56,16 @@ use Enlivy\EnlivyObject;
  * @property string|null $started_at
  * @property string|null $completed_at
  * @property string|null $created_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property string|null $deleted_by_user_id
  * @property string|null $deletion_reason
  * @property string|null $deletion_note
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_accounting_fiscal_year
  */
 class AccountingBookFile extends ApiResource
 {

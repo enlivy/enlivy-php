@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -22,17 +23,17 @@ use Enlivy\ApiResource;
  * @property int|null $open_conversations_count
  * @property int|null $waiting_on_team_conversations_count
  * @property int|null $waiting_on_customer_conversations_count
- * @property array|null $welcome_title_lang_map
- * @property array|null $welcome_description_lang_map
- * @property array|null $success_title_lang_map
- * @property array|null $success_description_lang_map
- * @property array|null $auto_response_chat_lang_map
+ * @property EnlivyObject|array{}|null $welcome_title_lang_map
+ * @property EnlivyObject|array{}|null $welcome_description_lang_map
+ * @property EnlivyObject|array{}|null $success_title_lang_map
+ * @property EnlivyObject|array{}|null $success_description_lang_map
+ * @property EnlivyObject|array{}|null $auto_response_chat_lang_map
  * @property int|null $auto_response_chat_delay_seconds
- * @property array|null $auto_response_email_lang_map
- * @property array|null $out_of_office_message_lang_map
- * @property array|null $inactivity_reminder_message_lang_map
- * @property array|null $auto_resolved_message_lang_map
- * @property array|null $sender_name_lang_map
+ * @property EnlivyObject|array{}|null $auto_response_email_lang_map
+ * @property EnlivyObject|array{}|null $out_of_office_message_lang_map
+ * @property EnlivyObject|array{}|null $inactivity_reminder_message_lang_map
+ * @property EnlivyObject|array{}|null $auto_resolved_message_lang_map
+ * @property EnlivyObject|array{}|null $sender_name_lang_map
  * @property string|null $sender_email_address
  * @property array|null $widget_origins
  * @property bool $is_widget_enabled
@@ -40,7 +41,7 @@ use Enlivy\ApiResource;
  * @property string $locale
  * @property array|null $locale_list
  * @property string|null $timezone
- * @property array|null $working_hours
+ * @property EnlivyObject|array{}|null $working_hours
  * @property string $assignment_mode
  * @property string|null $expected_reply_time
  * @property string $email_collect_mode
@@ -68,9 +69,16 @@ use Enlivy\ApiResource;
  * @property bool $is_active
  * @property bool $is_default
  * @property int $order
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property (EnlivyObject&object{data: mixed})|null $default_teammate
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_api_credential
+ * @property (EnlivyObject&object{data: mixed})|null $organization_project
+ * @property (EnlivyObject&object{data: mixed})|null $owner_teammate
+ * @property (EnlivyObject&object{data: mixed})|null $team
  */
 class HelpdeskInbox extends ApiResource
 {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -24,9 +25,14 @@ use Enlivy\ApiResource;
  * @property bool $has_file
  * @property string|null $created_by_user_id
  * @property string|null $deleted_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $lines
+ * @property (EnlivyObject&object{data: mixed})|null $organization_cash_register
+ * @property (EnlivyObject&object{data: mixed})|null $taxes
  */
 class CashRegisterZReport extends ApiResource
 {

@@ -10,6 +10,13 @@ use Enlivy\Util\RequestOptions;
 
 class ServiceIntegrationAnafService extends AbstractService
 {
+    /**
+     * @param array{
+     *     success_url: string,
+     *     failed_url: string,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function connect(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);

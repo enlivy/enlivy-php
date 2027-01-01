@@ -48,6 +48,17 @@ class AccountingSpreadService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     kind?: 'depreciation'|'prepaid_expense'|'deferred_income'|\Enlivy\Enums\Accounting\SpreadKinds,
+     *     organization_accounting_entry_line_id?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::LIST_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<AccountingSpread>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -60,15 +71,30 @@ class AccountingSpreadService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): AccountingSpread
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingSpread */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     kind: 'prepaid_expense'|'deferred_income'|\Enlivy\Enums\Accounting\SpreadKinds,
+     *     organization_accounting_entry_line_id: string,
+     *     release_organization_accounting_account_id: string,
+     *     amount: int|float|string,
+     *     first_month: string,
+     *     months: int,
+     *     stopped_after?: string|null,
+     *     description?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(array $params, ?RequestOptions $opts = null): AccountingSpread
     {
         $this->validateIncludes($params);
@@ -78,19 +104,33 @@ class AccountingSpreadService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     release_organization_accounting_account_id?: string,
+     *     amount?: int|float|string,
+     *     first_month?: string,
+     *     months?: int,
+     *     stopped_after?: string|null,
+     *     description?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): AccountingSpread
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingSpread */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
+        $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

@@ -14,13 +14,14 @@ use Enlivy\EnlivyObject;
  * @property string $chart
  * @property string $code
  * @property string|null $parent_organization_accounting_account_id
- * @property EnlivyObject $name_lang_map
+ * @property EnlivyObject|array{} $name_lang_map
  * @property string $kind
  * @property bool $is_postable
  * @property string|null $control_of
  * @property bool $is_revalued_at_closing_rate
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $parent_organization_accounting_account
  */
 class AccountingAccount extends ApiResource
 {

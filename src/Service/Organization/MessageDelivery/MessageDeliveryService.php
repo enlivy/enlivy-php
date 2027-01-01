@@ -37,6 +37,24 @@ class MessageDeliveryService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     channel?: 'email'|'sms'|\Enlivy\Enums\MessageDelivery\MessageChannels,
+     *     purpose?: string,
+     *     status?: 'pending'|'accepted'|'sent'|'delivered'|'undelivered'|'failed'|'unknown'|'bounced'|'complained'
+     *         |'suppressed'|\Enlivy\Enums\MessageDelivery\MessageDeliveryStatuses,
+     *     subject_type?: string,
+     *     subject_id?: string,
+     *     notification_log_type?: 'notification'|'invoice'|'proposal'|'report'|'contract_signature'
+     *         |\Enlivy\Enums\MessageDelivery\NotificationLogKinds,
+     *     notification_log_id?: string,
+     *     dispatch_id?: string,
+     *     organization_api_credential_id?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `subject_type` is required with `subject_id`
+     * - `notification_log_type` is required with `notification_log_id`
      * @return Collection<MessageDelivery>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection

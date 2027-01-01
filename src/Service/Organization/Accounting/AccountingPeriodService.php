@@ -36,6 +36,17 @@ class AccountingPeriodService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     status?: 'open'|'closed'|\Enlivy\Enums\Accounting\PeriodStatuses,
+     *     organization_accounting_fiscal_year_id?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<AccountingPeriod>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -48,17 +59,24 @@ class AccountingPeriodService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): AccountingPeriod
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingPeriod */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
     /**
      * Open the period `date` falls in, or answer it when it is open.
+     *
+     * @param array{
+     *     date: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function create(array $params, ?RequestOptions $opts = null): AccountingPeriod
     {
@@ -71,63 +89,76 @@ class AccountingPeriodService extends AbstractService
 
     /**
      * Propose what the period's documents and closings give and answer its worklist. Never posts and never closes.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function prepare(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/prepare"), $params, $opts, EnlivyObject::class);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/prepare"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * What `prepare()` answers, read without writing.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function worklist(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/worklist"), $params, $opts, EnlivyObject::class);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/worklist"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * Bounded: call again while `remaining` is not zero.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function proposeEntries(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/propose-entries"), $params, $opts, EnlivyObject::class);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/propose-entries"), $params, $opts, EnlivyObject::class);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function proposeClosingEntries(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/propose-closing-entries"), $params, $opts, EnlivyObject::class);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/propose-closing-entries"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * Bounded: call again while `remaining` is not zero.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function postEntries(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/post-entries"), $params, $opts, EnlivyObject::class);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/post-entries"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * Answers `holds` and each check. A failing check never stops a close.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function checks(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/checks"), $params, $opts, EnlivyObject::class);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/checks"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * The named accountant's act alone, see `accountants`.
+     *
+     * @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params
      */
     public function close(string $id, array $params = [], ?RequestOptions $opts = null): AccountingPeriod
     {
@@ -135,11 +166,17 @@ class AccountingPeriodService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingPeriod */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/close"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/close"), $params, $opts);
     }
 
     /**
      * The named accountant's act, on the latest closed period only. `reason` is required.
+     *
+     * @param array{
+     *     reason: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function reopen(string $id, array $params, ?RequestOptions $opts = null): AccountingPeriod
     {
@@ -147,30 +184,43 @@ class AccountingPeriodService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingPeriod */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/reopen"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/reopen"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     level?: 'synthetic'|'analytic'|'partner'|\Enlivy\Enums\Accounting\TrialBalanceLevels,
+     *     form?: 'four_equalities'|'five_equalities'|\Enlivy\Enums\Accounting\TrialBalanceForms,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function trialBalance(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/trial-balance"), $params, $opts, EnlivyObject::class);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/trial-balance"), $params, $opts, EnlivyObject::class);
     }
 
     /**
      * The register of receipts and payments, for books kept in single entry.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function register(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/register"), $params, $opts, EnlivyObject::class);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/register"), $params, $opts, EnlivyObject::class);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function fiscalRegister(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}/fiscal-register"), $params, $opts, EnlivyObject::class);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/fiscal-register"), $params, $opts, EnlivyObject::class);
     }
 }

@@ -38,8 +38,17 @@ $logs = $client->invoiceNotificationLogs->list([
 
 ## Suppressed Addresses
 
-An address that bounced or complained, and a number that opted out, is no longer written to. Remove it once
-the reason is gone:
+An address that bounced or complained, and a number that opted out, is no longer written to: what would have
+been sent is kept as a delivery with the status `suppressed`. What the call answers depends on what it sends:
+
+| What is sent | The call |
+|--------------|----------|
+| An email | Answers as usual |
+| A text you ask for: `contractSignatures->send()` with `method` `sms` | Throws `ApiException`, a `409` `sms_provider_refused` whose fact `error_category` is `recipient_opted_out`. The signature stays `pending` |
+| A text Enlivy chooses: `contractSignatures->send()` without a `method`, to a party with a phone number alone | Answers as usual, and the signature becomes `sent` |
+| The text beside a payment reminder | There is no call: the reminder's email goes out without it |
+
+A suppression's `reason` is `bounced`, `complained` or `opted_out`. Remove it once the reason is gone:
 
 ```php
 <?php

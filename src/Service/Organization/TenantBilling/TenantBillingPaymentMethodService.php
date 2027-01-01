@@ -41,6 +41,20 @@ class TenantBillingPaymentMethodService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     payment_provider?: 'stripe'|'paypal'|\Enlivy\Enums\Payment\PaymentProvider,
+     *     type?: 'card'|'apple_pay'|'google_pay'|'paypal'|'sepa_debit'|'us_bank_account'|'bacs_debit'|'ach_debit'
+     *         |'klarna'|'ideal'|\Enlivy\Enums\Payment\PaymentMethodType,
+     *     origin?: 'platform_setup'|'imported_off_platform'|'manual_entry'|'api_bind'
+     *         |\Enlivy\Enums\Payment\PaymentMethodOrigin,
+     *     status?: 'active'|'inactive'|'expired'|'requires_verification'|'removed_by_user'|'removed_by_admin'
+     *         |'removed_by_provider'|\Enlivy\Enums\Payment\PaymentMethodStatus,
+     *     is_default?: bool,
+     *     limit?: int,
+     *     page?: int,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<UserPaymentMethod>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -53,6 +67,22 @@ class TenantBillingPaymentMethodService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     stripe_data: array{
+     *         stripe_payment_method_id: string,
+     *         stripe_setup_intent_id?: string|null,
+     *         stripe_mandate_id?: string|null,
+     *     },
+     *     is_default?: bool|null,
+     *     alias?: string|null,
+     *     notes?: string|null,
+     *     display_metadata?: array<string, mixed>|null,
+     *     expires_at?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(array $params, ?RequestOptions $opts = null): UserPaymentMethod
     {
         $this->validateIncludes($params);
@@ -62,55 +92,72 @@ class TenantBillingPaymentMethodService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function setupIntent(array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/setup-intent'), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . '/setup-intent'), $params, $opts, EnlivyObject::class);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): UserPaymentMethod
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var UserPaymentMethod */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     alias?: string|null,
+     *     status?: 'active'|'inactive'|'expired'|'requires_verification'|'removed_by_user'|'removed_by_admin'
+     *         |'removed_by_provider'|\Enlivy\Enums\Payment\PaymentMethodStatus|null,
+     *     notes?: string|null,
+     *     display_metadata?: array<string, mixed>|null,
+     *     expires_at?: string|null,
+     *     origin_metadata?: array<string, mixed>|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): UserPaymentMethod
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var UserPaymentMethod */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
-    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): UserPaymentMethod
+    /** @param array{organization_id?: string|null} $params */
+    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        /** @var UserPaymentMethod */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function setAsDefault(string $id, array $params = [], ?RequestOptions $opts = null): UserPaymentMethod
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var UserPaymentMethod */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/set-as-default"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/set-as-default"), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function restore(string $id, array $params = [], ?RequestOptions $opts = null): UserPaymentMethod
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var UserPaymentMethod */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/restore"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/restore"), $params, $opts);
     }
 }

@@ -28,13 +28,14 @@ $prospects = $client->prospects->list([
 
 ## Global Filters
 
-These filters are available on **every** list endpoint:
+The SDK takes these filters on every `list()`. The API reads `limit` and `page` on every list that answers in
+pages. The others are read by the lists whose pages name them, and a list that does not read one may ignore it:
 
 | Filter | Type | Description |
 |--------|------|-------------|
-| `q` | string (min: 3) | Full-text search |
-| `q_in` | array | Restrict search to specific fields |
-| `ids` | string (comma-separated) | Filter by specific IDs (max 30). Rejected when `q` is used |
+| `q` | string (min: 3) | Search |
+| `q_in` | array | The fields `q` searches, such as `['title']`. One the record is not searched by is refused with a `422` |
+| `ids` | array, or string (comma-separated); on `bankTransactions`, `billingSchedules` and `organizations` an array alone | Filter by specific IDs (max 30). Rejected when `q` is used. Pass an array, and skip the call when nothing is selected. An empty array or collection is refused by the SDK, since SDK 5.0.0 dropped it and listed every record. An empty text is sent as you give it: most lists answer no record, some read no `ids` or take an empty one as no filter and answer every record, and the three that take an array alone refuse any text with a `422`. Leave `ids` out, or pass `null`, for no filter |
 | `order_by` | string | Sort by attribute (default: `created_at`) |
 | `order` | string (`asc`\|`desc`) | Sort direction (default: `desc`) |
 | `page` | integer | Pagination page number |
@@ -42,10 +43,10 @@ These filters are available on **every** list endpoint:
 | `deleted` | integer (`-1`\|`0`\|`1`) | `-1` = include deleted, `0` = active only, `1` = deleted only |
 | `tag_ids` | string (comma-separated) | Filter by tag IDs |
 
-Global filters are **not** listed in each service's `AVAILABLE_FILTERS` constant — they are always accepted automatically.
+Global filters are **not** listed in each service's `AVAILABLE_FILTERS` constant: they are always accepted automatically.
 
 `include_meta` is passed through on every list too. It is not a filter: it asks for count blocks in
-the response `meta`, read with `getMeta()`. Most lists answer `navigation`; some add their own —
+the response `meta`, read with `getMeta()`. Most lists answer `navigation`; some add their own:
 `navigation_by_state`, `navigation_by_assignment`, `navigation_by_waiting_on`, `navigation_by_teammate`
 and `navigation_by_team` on `helpdeskConversations`, `navigation_by_category` on `helpdeskInboundEmails`.
 
@@ -103,26 +104,38 @@ Each service exposes its valid filters as constants:
 $filters = $client->invoices::AVAILABLE_FILTERS;
 // ['direction', 'status', 'is_downloadable', 'is_tax_charged', 'paid_at_from', ...]
 
-// Global filters (same on every service)
-use Enlivy\Service\Concern\HasFilters;
-$globals = HasFilters::GLOBAL_FILTERS;
+// Global filters (accepted on every service. The API ignores `per_page`: use `limit`)
+$globals = $client->invoices::GLOBAL_FILTERS;
 // ['q', 'q_in', 'ids', 'order_by', 'order', 'page', 'per_page', 'limit', 'deleted', 'tag_ids']
 ```
 
 ## Date Range Filters
 
-Date range filters always come in pairs (`_from` / `_to`). The API requires:
-- Both values when either is provided (`required_with`)
-- `_from` must be before or equal to `_to`
-- Format: ISO 8601 datetime (`Y-m-d\TH:i:s\Z`) or date (`Y-m-d`) depending on the resource
+A date range takes both ends, `_from` and `_to`. **Send both, always**: one alone is a `422` on most lists. For a range
+open at one end, send a date far enough away:
 
 ```php
-// Both from and to are required together
-$invoices = $client->invoices->list([
-    'issued_at_from' => '2024-06-01T00:00:00Z',
-    'issued_at_to' => '2024-06-30T23:59:59Z',
+<?php
+
+$june = $client->invoices->list([
+    'issued_at_from' => '2026-06-01T00:00:00Z',
+    'issued_at_to' => '2026-06-30T23:59:59Z',
+]);
+
+// Due before now, however long ago
+$late = $client->invoices->list([
+    'status_group' => 'unpaid',
+    'due_at_from' => '2020-01-01T00:00:00Z',
+    'due_at_to' => gmdate('Y-m-d\TH:i:s\Z'),
 ]);
 ```
+
+- `_from` is before `_to`, or equal to it.
+- A filter on a moment (`_at_`) takes `2026-06-30T23:59:59Z`, and one on a day (`_date_`, `_on_`, `period_`) takes
+  `2026-06-30`.
+- A moment is read in UTC (`Z`) or with the offset you state: `2026-06-01T00:00:00+03:00` is midnight in Bucharest.
+- These take one end alone: `tasks`, `proposals` (`sent_at`, `accepted_at`), the notification logs, event trails, tax
+  events, tax filing periods and their payments, accounting entries, asset movements and counts.
 
 ## Available Filters by Service
 
@@ -133,6 +146,7 @@ $invoices = $client->invoices->list([
 | Filter | Type |
 |--------|------|
 | `direction` | `inbound`, `outbound` |
+| `type` | `standard`, `advance`, `proforma`, `reversal`; one value or several, as an array or comma separated |
 | `status` | `approval_required`, `draft`, `scheduled`, `pending`, `sent_email`, `sent_physical`, `payment_partial`, `paid`, `solved`, `overdue`, `cancelled`; one value or several, as an array or comma separated |
 | `is_downloadable` | bool |
 | `is_tax_charged` | bool |
@@ -154,7 +168,7 @@ $invoices = $client->invoices->list([
 | `due_at_from`, `due_at_to` | datetime |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
-| `status_group` | `issued`, `unpaid`, `settled` |
+| `status_group` | `issued`, `unpaid`, `settled`; one value or several, [each holding these statuses](organization/invoices.md#statuses) |
 | `issued_within_last_days` | integer |
 | `paid_within_last_days` | integer |
 | `tax_total_source` | `determined`, `stated` |
@@ -207,12 +221,13 @@ $invoices = $client->invoices->list([
 
 | Filter | Type |
 |--------|------|
+| `direction` | `inbound`, `outbound` |
 | `organization_invoice_id` | string |
 | `invoice_state` | `any`, `attached`, `unattached` |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
 | `organization_user_id` | string |
-| `status` | string |
+| `status` | `pending`, `change_required`, `processing`, `rejected`, `rejected_at_exchange`, `failed`, `failed_credentials_expired`, `success`, `success_pending_archive`, `success_in_exchange_queue` |
 | `kind` | `document`, `response` |
 | `response` | `objected` |
 | `resolution` | `open`, `corrected`, `resolved` |
@@ -287,7 +302,7 @@ $invoices = $client->invoices->list([
 | `connection_entity_id` | string |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
-| `bank_account_id` | string |
+| `bank_account_id` | string: the id every other call names `organization_bank_account_id` |
 | `organization_bank_transaction_cost_type_id` | string |
 
 ### Billing & Packages
@@ -311,8 +326,8 @@ $invoices = $client->invoices->list([
 | `ends_at_from`, `ends_at_to` | datetime |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
-| `status_group` | `ongoing`, `payment_issue`, `ended` |
-| `frequency` | string |
+| `status_group` | `ongoing`, `payment_issue`, `ended`; one value or several, [each holding these statuses](organization/billing-schedules.md#statuses-of-a-schedule) |
+| `frequency` | `weekly`, `biweekly`, `monthly`, `every_3_months`, `every_6_months`, `yearly`; an array, also for one value |
 | `organization_billing_package_id` | string |
 | `organization_billing_package_subscription_term_id` | string |
 | `product_ids` | string[] (any line on one of these products) |
@@ -324,7 +339,7 @@ $invoices = $client->invoices->list([
 | Filter | Type |
 |--------|------|
 | `is_active` | bool |
-| `type` | string |
+| `type` | `subscription`, `one_time` |
 | `organization_project_id` | string |
 | `only_available` | bool |
 | `name`, `description` | string |
@@ -333,13 +348,13 @@ $invoices = $client->invoices->list([
 
 | Filter | Type |
 |--------|------|
-| `status` | `draft`, `sent`, `viewed`, `accepted`, `rejected`, `expired` |
+| `status` | `draft`, `lead_configured`, `sent`, `viewed`, `accepted`, `agreed`, `first_payment_pending`, `active`, `completed`, `rejected`, `expired` |
 | `currency` | string (3-char ISO code) |
 | `organization_project_id` | string |
 | `organization_billing_package_id` | string |
 | `organization_prospect_id` | string |
 | `organization_receiver_user_id` | string |
-| `status_group` | `open`, `won`, `lost` |
+| `status_group` | `open`, `won`, `lost`, [each holding these statuses](organization/proposals.md#filter-by-status) |
 | `sent_at_from`, `sent_at_to` | datetime |
 | `sent_within_last_days` | integer |
 | `accepted_at_from`, `accepted_at_to` | datetime |
@@ -382,14 +397,14 @@ $invoices = $client->invoices->list([
 |--------|------|
 | `organization_user_id` | string |
 | `type` | `permanent`, `fixed_term`, `part_time`, `day_laborer`, `copyright`, `contractor`, `internship` |
-| `active_on` | date (`Y-m-d`) — employments whose term covers that day |
+| `active_on` | date (`Y-m-d`): the employments whose term covers that day |
 
 **`workingTimeTerms`**
 
 | Filter | Type |
 |--------|------|
 | `organization_employment_id` | string |
-| `effective_on` | date (`Y-m-d`) — the term in force on that day |
+| `effective_on` | date (`Y-m-d`): the term in force on that day |
 
 **`workingTimeDays`**
 
@@ -426,8 +441,8 @@ $invoices = $client->invoices->list([
 |--------|------|
 | `id` | string |
 | `organization_project_id` | string |
-| `created_at_from`, `created_at_to` | datetime |
-| `updated_at_from`, `updated_at_to` | datetime |
+| `created_at_from`, `created_at_to` | datetime (with `q`) |
+| `updated_at_from`, `updated_at_to` | datetime (with `q`) |
 
 **`playbooks`**
 
@@ -436,8 +451,8 @@ $invoices = $client->invoices->list([
 | `id` | string |
 | `parent_organization_playbook_id` | string |
 | `organization_project_id` | string |
-| `created_at_from`, `created_at_to` | datetime |
-| `updated_at_from`, `updated_at_to` | datetime |
+| `created_at_from`, `created_at_to` | datetime (with `q`) |
+| `updated_at_from`, `updated_at_to` | datetime (with `q`) |
 
 **`reusableContent`**
 
@@ -455,8 +470,8 @@ $invoices = $client->invoices->list([
 | Filter | Type |
 |--------|------|
 | `title`, `description` | string |
-| `created_at_from`, `created_at_to` | datetime |
-| `updated_at_from`, `updated_at_to` | datetime |
+| `created_at_from`, `created_at_to` | datetime (with `q`) |
+| `updated_at_from`, `updated_at_to` | datetime (with `q`) |
 
 **`tasks`** (`tasks->board()` takes `q` and all of these except `title`, `content`, `organization_task_stage_id`, `parent_organization_task_id`, `is_subtask` and `unplaced`)
 
@@ -467,7 +482,7 @@ $invoices = $client->invoices->list([
 | `organization_task_stage_id` | string |
 | `parent_organization_task_id` | string |
 | `is_subtask` | boolean |
-| `unplaced` | boolean — open top-level tasks with no stage |
+| `unplaced` | boolean: open top-level tasks with no stage |
 | `organization_project_id` | string |
 | `without_project` | boolean |
 | `assignee_organization_user_id`, `participant_organization_user_id`, `created_by_organization_user_id` | string |
@@ -510,7 +525,6 @@ organization-wide attachments.
 | `kind` | `individual`, `organization`, `agent` |
 | `organization_user_role_id` | string |
 | `parent_organization_user_id` | string (the contacts right under it) |
-| `status` | string (with `q`) |
 | `created_at_from`, `created_at_to`, `updated_at_from`, `updated_at_to` | datetime (with `q`) |
 
 **`userRoles`**: `manageable` (boolean), only the roles the caller may hand out, edit or delete.
@@ -526,18 +540,19 @@ following.
 | Filter | Type |
 |--------|------|
 | `organization_event_destination_id` | string |
-| `event` | string |
+| `event` | One or several `Enums\EventDelivery\TriggerEvent` values |
 | `status` | `pending`, `success`, `failed`, `dropped`, `anomaly` |
 | `created_at_from`, `created_at_to` | datetime |
 | `updated_at_from`, `updated_at_to` | datetime |
 
-**Event trails** (`invoices`, `receipts`, `billingSchedules` → `eventTrails()`)
+**Event trails** (`eventTrails()` of each service that [has one](organization/event-trails.md))
 
 | Filter | Type |
 |--------|------|
 | `subject_id` | string |
-| `event_type` | string |
-| `origin` | `back_office`, `client_portal`, `cron`, `webhook`, `system` |
+| `event_type` | One or several `Enums\EventTrail\EventType` values |
+| `origin` | `back_office`, `client_portal`, `cron`, `webhook`, `system`; one value or several |
+| `actor_organization_user_id` | string |
 | `occurred_from`, `occurred_to` | datetime |
 
 ### Taxes
@@ -554,16 +569,16 @@ following.
 | Filter | Type |
 |--------|------|
 | `country_code` | string |
-| `scheme` | string |
+| `scheme` | `vat_registered`, `small_business_domestic`, `small_business_cross_border`, `oss_union`, `oss_non_union`, `ioss`, `not_registered`, `micro_enterprise`, `profit_tax`, `self_employed_income`, `employer` |
 
 **`taxEvents`**
 
 | Filter | Type |
 |--------|------|
 | `direction` | `output`, `input` |
-| `source_type` | string |
+| `source_type` | `invoice`, `receipt`, `customs`, `bank_correction`, `authority`, `manual`, `baseline`, `cash_register_z_report` |
 | `source_id` | string |
-| `category` | string |
+| `category` | `S`, `Z`, `E`, `AE`, `K`, `G`, `O`, `L`, `M`, `B` |
 | `regime` | `accrual`, `cash` |
 | `country_code` | string |
 | `organization_tax_filing_period_id` | string |
@@ -871,7 +886,9 @@ reply deadline, then the longest wait.
 
 The following services accept only global filters (q, q_in, ids, page, limit, order_by, order, deleted, tag_ids):
 
-`aiAgents`, `apiCredentials`, `bankAccounts`, `contractPrefixes`, `emailPreviews`, `engagementLists`, `eventDestinations`, `files`, `notifications`, `receiptPrefixes`, `reportSchemaFields`, `serviceIntegration`, `stripeWebhookCallbacks`, `tags`, `taxFilingJurisdictions`, `taxTypes`, `tenantBillingInvoices`
+`aiAgents`, `bankAccounts`, `contractPrefixes`, `emailPreviews`, `engagementLists`, `eventDestinations`, `files`, `notifications`, `receiptPrefixes`, `serviceIntegration`, `stripeWebhookCallbacks`, `tags`, `taxFilingJurisdictions`, `taxTypes`, `tenantBillingInvoices`
+
+The API reads only `page` and `limit` on `apiCredentials`, and `page`, `limit` and `deleted` on `reportSchemaFields`.
 
 **`tenantBillingPaymentMethods`**: `payment_provider`, `type`, `origin`, `status`, `is_default`.
 

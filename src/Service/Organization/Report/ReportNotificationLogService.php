@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization\Report;
 
 use Enlivy\Collection;
+use Enlivy\EnlivyObject;
 use Enlivy\Organization\ReportNotificationLog;
 use Enlivy\Service\AbstractService;
 use Enlivy\Service\Concern\HasFilters;
@@ -12,9 +13,6 @@ use Enlivy\Service\Concern\HasIncludes;
 use Enlivy\Service\Concern\HasRestore;
 use Enlivy\Util\RequestOptions;
 
-/**
- * @method ReportNotificationLog restore(string $id, array $params = [], ?RequestOptions $opts = null)
- */
 class ReportNotificationLogService extends AbstractService
 {
     use HasRestore;
@@ -39,6 +37,20 @@ class ReportNotificationLogService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     deleted?: -1|0|1,
+     *     organization_report_id?: string,
+     *     types?: string|array<string>,
+     *     created_at_from?: string,
+     *     created_at_to?: string,
+     *     ids?: string|array<string>,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<ReportNotificationLog>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -51,19 +63,20 @@ class ReportNotificationLogService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): ReportNotificationLog
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var ReportNotificationLog */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
-    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): ReportNotificationLog
+    /** @param array{organization_id?: string|null} $params */
+    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
-        /** @var ReportNotificationLog */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

@@ -8,7 +8,6 @@ use Enlivy\ApiResource;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_notification_id
  * @property string $subject_type
  * @property string $subject_id

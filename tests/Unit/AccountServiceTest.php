@@ -119,7 +119,7 @@ final class AccountServiceTest extends TestCase
                 $this->client->{$name};
                 $this->fail("{$name} should not resolve");
             } catch (\InvalidArgumentException $e) {
-                $this->assertSame("Unknown service: {$name}", $e->getMessage());
+                $this->assertStringStartsWith("Unknown service: {$name}", $e->getMessage());
             }
         }
 

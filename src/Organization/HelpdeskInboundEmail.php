@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -28,13 +29,19 @@ use Enlivy\ApiResource;
  * @property string|null $interpretation
  * @property string $category
  * @property int|null $trust_score
- * @property array|null $trust_symbols
- * @property array|null $trust_assessment
+ * @property EnlivyObject|array{}|null $trust_symbols
+ * @property EnlivyObject|array{}|null $trust_assessment
  * @property string|null $error_message
  * @property string|null $bounced_email_address
  * @property string|null $processed_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $blocked_identifier
+ * @property (EnlivyObject&object{data: mixed})|null $conversation
+ * @property (EnlivyObject&object{data: mixed})|null $inbox
+ * @property (EnlivyObject&object{data: mixed})|null $message
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_api_credential
  */
 class HelpdeskInboundEmail extends ApiResource
 {

@@ -36,6 +36,19 @@ class InvoiceChargeLogService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     organization_invoice_id?: string,
+     *     ids?: string|array<string>,
+     *     status?: 'in_progress'|'succeeded'|'failed'|'requires_action'|'already_paid'
+     *         |\Enlivy\Enums\Payment\ChargeStatus|array<'in_progress'|'succeeded'|'failed'|'requires_action'
+     *         |'already_paid'|\Enlivy\Enums\Payment\ChargeStatus>,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<InvoiceChargeLog>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -48,12 +61,13 @@ class InvoiceChargeLogService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): InvoiceChargeLog
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var InvoiceChargeLog */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 }

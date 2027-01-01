@@ -20,29 +20,42 @@ class UserService extends AbstractService
         'organizations',
     ];
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): User
     {
         $this->validateIncludes($params);
 
         /** @var User */
-        return $this->request('GET', "/users/{$id}", $params, $opts);
+        return $this->request('GET', "/users/{$this->segment($id)}", $params, $opts);
     }
 
     /**
      * Accepts `username`, `first_name`, `last_name`, `name`, `locale`, `country_code` and
      * `timezone`; any other field is ignored. Email, phone and password are changed in the
      * Enlivy app.
+     *
+     * @param array{
+     *     first_name?: string,
+     *     last_name?: string,
+     *     name?: string,
+     *     username?: string,
+     *     locale?: string,
+     *     country_code?: string,
+     *     timezone?: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     * } $params
      */
     public function update(string $id, array $params, ?RequestOptions $opts = null): User
     {
         $this->validateIncludes($params);
 
         /** @var User */
-        return $this->request('PUT', "/users/{$id}", $params, $opts);
+        return $this->request('PUT', "/users/{$this->segment($id)}", $params, $opts);
     }
 
-    public function sendSummaryEmail(string $id, ?RequestOptions $opts = null): EnlivyObject
+    /** @param array{date_from?: string, date_to?: string} $params */
+    public function sendSummaryEmail(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', "/users/{$id}/summary-email", null, $opts, EnlivyObject::class);
+        return $this->request('GET', "/users/{$this->segment($id)}/summary-email", $params, $opts, EnlivyObject::class, isRepeatable: false);
     }
 }

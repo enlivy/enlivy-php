@@ -36,6 +36,19 @@ class HelpdeskTeammateService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     is_available?: bool,
+     *     organization_helpdesk_team_id?: string,
+     *     q_in?: array<string>,
+     *     q?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<HelpdeskTeammate>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -50,6 +63,8 @@ class HelpdeskTeammateService extends AbstractService
 
     /**
      * The caller's own seat, or null when they have none.
+     *
+     * @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params
      */
     public function me(array $params = [], ?RequestOptions $opts = null): ?HelpdeskTeammate
     {
@@ -66,6 +81,12 @@ class HelpdeskTeammateService extends AbstractService
 
     /**
      * Saves the caller's own `notification_preferences`; open to anyone with a seat.
+     *
+     * @param array{
+     *     notification_preferences: array<bool|null>|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function updateMe(array $params, ?RequestOptions $opts = null): HelpdeskTeammate
     {
@@ -76,15 +97,31 @@ class HelpdeskTeammateService extends AbstractService
         return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . '/me'), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): HelpdeskTeammate
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var HelpdeskTeammate */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     organization_user_id: string,
+     *     display_name?: string|null,
+     *     timezone?: string|null,
+     *     is_available?: bool,
+     *     away_until?: string|null,
+     *     away_reassign_enabled?: bool,
+     *     notification_preferences?: array<bool|null>|null,
+     *     max_active_conversations?: int|null,
+     *     schedule?: array<mixed>|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(array $params, ?RequestOptions $opts = null): HelpdeskTeammate
     {
         $this->validateIncludes($params);
@@ -94,22 +131,38 @@ class HelpdeskTeammateService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     display_name?: string|null,
+     *     timezone?: string|null,
+     *     is_available?: bool,
+     *     away_until?: string|null,
+     *     away_reassign_enabled?: bool,
+     *     notification_preferences?: array<bool|null>|null,
+     *     max_active_conversations?: int|null,
+     *     schedule?: array<mixed>|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): HelpdeskTeammate
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var HelpdeskTeammate */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
     /**
      * The desk answers a delete with a status envelope rather than the deleted row.
+     *
+     * @param array{organization_id?: string|null} $params
      */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

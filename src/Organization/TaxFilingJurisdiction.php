@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
- * @property string|null $jurisdiction_code
- * @property string|null $jurisdiction_name
- * @property array|null $note_lang_map
+ * @property string $jurisdiction_code
+ * @property string $jurisdiction_name
+ * @property EnlivyObject|array{}|null $note_lang_map
  * @property bool $is_active
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization
  */
 class TaxFilingJurisdiction extends ApiResource
 {

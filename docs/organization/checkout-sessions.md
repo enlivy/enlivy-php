@@ -56,12 +56,17 @@ It does render the embed:
 
 use Enlivy\Embed\CheckoutEmbed;
 
+$session = $client->checkoutSessions->create([
+    'organization_billing_package_id' => 'org_bp_xxx',
+    'organization_receiver_user_id' => 'org_user_xxx',
+]);
+
 $organization = $client->organizations->retrieve('org_xxx');
 
-echo CheckoutEmbed::fromSession($session, $organization->customer_portal_base_url, [
+echo CheckoutEmbed::fromSession($session, (string) $organization->customer_portal_base_url, [
     'theme' => 'light',   // or 'dark', 'auto'
     'locale' => 'ro',     // omitted: the visitor's browser
-])->html($cspNonce ?? null);
+])->html(); // html('your nonce') under a content security policy
 ```
 
 `fromSession()` reads the token off the response that opened the session; a retrieved session has
@@ -69,7 +74,7 @@ none. Keep the token with your pending order and build the embed later with
 `new CheckoutEmbed($portalBaseUrl, $clientToken, $billingPackageId)`. The page learns the payment was
 taken from the `enlivy-portal:confirm` event on `document`; grant access only once a retrieve or
 `checkout_session.completed` says `complete`. A runnable site doing all of this is in
-[`examples/checkout`](../../examples/checkout/README.md).
+[`examples/checkout`](https://github.com/enlivy/enlivy-php/tree/main/examples/checkout).
 
 | Field | Notes |
 |-------|-------|
@@ -128,7 +133,7 @@ $preview = $client->misc->calculateBillingPackagePrice([
 ]);
 
 $preview->mode;     // 'payment' or 'setup'
-$preview->total;    // due today, a decimal string
+$preview->total;    // due today, a number
 $preview->payments; // a one-time plan's payments; `occurrences` is null when one repeats with no end
 $preview->renewal;  // a subscription's renewal, else null
 ```
@@ -146,7 +151,7 @@ $session = $client->checkoutSessions->retrieve('org_chk_sess_xxx', [
 ]);
 
 if (Statuses::tryFrom($session->status) === Statuses::COMPLETE) {
-    grantAccess($session->client_reference_id, $session->organization_billing_schedule_id);
+    echo "Paid: {$session->client_reference_id}, {$session->organization_billing_schedule_id}\n"; // grant access here
 }
 ```
 
@@ -156,7 +161,7 @@ if (Statuses::tryFrom($session->status) === Statuses::COMPLETE) {
 | `payment_status` | `unpaid`, then `paid`, or `no_payment_required` when nothing was due (`PaymentStatuses`) |
 | `mode` | `payment` when something is due today, `setup` when the card is only saved: a trial, a later start, a free first period (`Modes`) |
 | `payment_method_kind` | `card` or `bank_transfer` once the customer chooses, else null (`Enums\Proposal\PaymentMethodKind`) |
-| `priced_lines`, `priced_sub_total`, `priced_tax_total`, `priced_total` | What the customer is asked to pay today. The totals are decimal strings |
+| `priced_lines`, `priced_sub_total`, `priced_tax_total`, `priced_total` | What the customer is asked to pay today. The totals and the quantities of the lines are numbers |
 | `priced_terms` | `exchange_rates`, `conversion_fee` and the `taxes` behind those totals; for a one-time plan, `plan_payments`: each payment with `due_at`, `frequency`, `occurrences` and its totals. `occurrences` is null for a part that repeats with no end |
 | `renewal` | Subscriptions: `frequency`, `total`, `currency`, `reconverts_each_renewal`, `first_charge_at`. Null for a one-time plan |
 | `priced_at`, `price_held_until` | The price is held for an hour from the start of the checkout, then quoted afresh at the next payment step |
@@ -200,7 +205,7 @@ $session = $client->checkoutSessions->update('org_chk_sess_xxx', [
     'client_reference_id' => 'order-1042-b',
     'source_campaign' => 'autumn-launch',
     'metadata' => ['plan' => 'pro', 'seats' => '5'],
-    'expires_at' => '2026-10-20T12:00:00Z',
+    'expires_at' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+1 day')),
 ]);
 ```
 

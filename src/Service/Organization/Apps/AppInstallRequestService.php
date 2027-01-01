@@ -26,6 +26,8 @@ class AppInstallRequestService extends AbstractService
 
     /**
      * Ask the organization to install `user_app_id`, an App the caller develops.
+     *
+     * @param array{user_app_id: string, organization_id?: string|null} $params
      */
     public function create(array $params, ?RequestOptions $opts = null): AppInstallRequest
     {

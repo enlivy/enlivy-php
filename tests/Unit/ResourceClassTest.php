@@ -45,6 +45,35 @@ final class ResourceClassTest extends TestCase
         $this->assertSame([], $missing);
     }
 
+    /** A map arrives as an object, and as an empty array when nothing is in it. The API states no `object`. */
+    public function testARecordStatesEachMapAsItArrives(): void
+    {
+        $wrong = [];
+        $maps = 0;
+
+        foreach (glob(dirname(__DIR__, 2) . '/src/{,Organization/}*.php', GLOB_BRACE) ?: [] as $file) {
+            $class = 'Enlivy\\' . str_replace(['/', '.php'], ['\\', ''], explode('/src/', $file)[1]);
+
+            if (!is_subclass_of($class, ApiResource::class)) {
+                continue;
+            }
+
+            preg_match_all('/@property(?:-read)? (.+?) \$(\w+)/', (string) (new ReflectionClass($class))->getDocComment(), $properties, PREG_SET_ORDER);
+
+            foreach ($properties as [, $stated, $name]) {
+                $isMap = str_ends_with($name, '_map');
+                $maps += (int) $isMap;
+
+                if ($name === 'object' || ($isMap && preg_match('/^EnlivyObject\|array\{\}(\|null)?$/', $stated) !== 1)) {
+                    $wrong[] = "{$class}::\${$name} {$stated}";
+                }
+            }
+        }
+
+        $this->assertSame([], $wrong);
+        $this->assertGreaterThan(70, $maps);
+    }
+
     /** @return iterable<string, array{string, class-string}> */
     public static function nestedServices(): iterable
     {

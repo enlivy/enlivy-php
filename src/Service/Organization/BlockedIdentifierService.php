@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Service\Organization;
 
 use Enlivy\Collection;
+use Enlivy\EnlivyObject;
 use Enlivy\Organization\BlockedIdentifier;
 use Enlivy\Service\AbstractService;
 use Enlivy\Service\Concern\HasFilters;
@@ -33,6 +34,20 @@ class BlockedIdentifierService extends AbstractService
      * {@see \Enlivy\Enums\BlockedIdentifier\Sources::ALL} to see the
      * platform-wide entries alongside them.
      *
+     * @param array{
+     *     ids?: string|array<string>,
+     *     type?: 'email'|'email_domain'|'phone_number'|\Enlivy\Enums\BlockedIdentifier\Types|array<'email'
+     *         |'email_domain'|'phone_number'|\Enlivy\Enums\BlockedIdentifier\Types>,
+     *     source?: 'organization'|'platform'|'all'|\Enlivy\Enums\BlockedIdentifier\Sources,
+     *     q_in?: string|array<string>,
+     *     q?: string,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<BlockedIdentifier>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -45,18 +60,27 @@ class BlockedIdentifierService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): BlockedIdentifier
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var BlockedIdentifier */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
     /**
      * `value` is validated against the shape `type` implies, and must be unique
      * within the organization. `normalized_value` is derived server-side.
+     *
+     * @param array{
+     *     type: 'email'|'email_domain'|'phone_number'|\Enlivy\Enums\BlockedIdentifier\Types,
+     *     value: string,
+     *     reason?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function create(array $params, ?RequestOptions $opts = null): BlockedIdentifier
     {
@@ -70,6 +94,15 @@ class BlockedIdentifierService extends AbstractService
     /**
      * Sending `type` requires sending `value` with it — the shape rule is
      * applied to the pair, not to whichever half arrived.
+     *
+     * @param array{
+     *     type?: 'email'|'email_domain'|'phone_number'|\Enlivy\Enums\BlockedIdentifier\Types,
+     *     value?: string,
+     *     reason?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `value` is required with `type`
      */
     public function update(string $id, array $params, ?RequestOptions $opts = null): BlockedIdentifier
     {
@@ -77,14 +110,14 @@ class BlockedIdentifierService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var BlockedIdentifier */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
-    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): BlockedIdentifier
+    /** @param array{organization_id?: string|null} $params */
+    public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        /** @var BlockedIdentifier */
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

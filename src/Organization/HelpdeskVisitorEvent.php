@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -16,8 +17,12 @@ use Enlivy\ApiResource;
  * @property string $occurred_at
  * @property string|null $url
  * @property string|null $title
- * @property array|null $metadata
+ * @property EnlivyObject|array{}|null $metadata
  * @property string|null $created_at
+ * @property (EnlivyObject&object{data: mixed})|null $conversation
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $proactive_message
+ * @property (EnlivyObject&object{data: mixed})|null $visitor
  */
 class HelpdeskVisitorEvent extends ApiResource
 {

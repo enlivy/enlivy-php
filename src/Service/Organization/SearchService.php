@@ -12,6 +12,13 @@ class SearchService extends AbstractService
 {
     protected const string RESOURCE = 'search';
 
+    /**
+     * @param array{
+     *     q: string,
+     *     locale?: string,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function query(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);

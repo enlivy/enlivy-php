@@ -1,7 +1,7 @@
 # Tenant Billing
 
 Tenant billing is the system through which **Enlivy charges a customer organization** for its
-Enlivy subscription — Feature Packs and Capacity Add-ons. This is distinct from the
+Enlivy subscription: Feature Packs and Capacity Add-ons. This is distinct from the
 organization's *own* invoicing of *its* customers.
 
 ## Key Concepts
@@ -29,9 +29,7 @@ $client = new EnlivyClient([
 $catalog = $client->tenantBilling->catalog();
 
 // Current subscription state (active packs/addons, trial, cycle)
-$state = $client->tenantBilling->state([
-    'include' => 'billing_schedule,credits,usage_stats',
-]);
+$state = $client->tenantBilling->state();
 
 // Subscription terms / Enlivy tax structure
 $terms = $client->tenantBilling->terms();
@@ -61,10 +59,23 @@ Tasks are free for every organization: neither a change nor a trial toggle accep
 
 ## Trial
 
+An organization has one trial, of 30 days. The first call starts it, and may only add packs. It needs a saved card:
+a payment method below, or it is a 422.
+
 ```php
 $client->tenantBillingTrial->applyChangeSet([
     'changes' => [
         ['type' => 'add', 'pack_slug' => 'helpdesk'],
+        ['type' => 'add', 'pack_slug' => 'reports'],
+    ],
+]);
+```
+
+While it runs, add and drop packs in the same way. The end date does not move:
+
+```php
+$client->tenantBillingTrial->applyChangeSet([
+    'changes' => [
         ['type' => 'drop', 'pack_slug' => 'reports'],
     ],
 ]);
@@ -79,11 +90,11 @@ These belong to Enlivy SRL's mirror user, not the tenant organization's own user
 $intent = $client->tenantBillingPaymentMethods->setupIntent();
 
 $methods = $client->tenantBillingPaymentMethods->list();
-$method  = $client->tenantBillingPaymentMethods->retrieve('org_user_pm_xxx');
+$method  = $client->tenantBillingPaymentMethods->retrieve('org_userpm_xxx');
 
-$client->tenantBillingPaymentMethods->setAsDefault('org_user_pm_xxx');
-$client->tenantBillingPaymentMethods->delete('org_user_pm_xxx');
-$client->tenantBillingPaymentMethods->restore('org_user_pm_xxx');
+$client->tenantBillingPaymentMethods->setAsDefault('org_userpm_xxx');
+$client->tenantBillingPaymentMethods->delete('org_userpm_xxx');
+$client->tenantBillingPaymentMethods->restore('org_userpm_xxx');
 ```
 
 Available includes: `organization_user`, `stripe_data`, `created_by_user`, `deleted_by_user`.
@@ -105,15 +116,22 @@ Available includes: `receiver_user`, `receiver_user_address`, `line_items`, `rec
 
 ### Retrying a failed charge
 
-When collection on a subscription invoice fails, Enlivy retries on a fixed ladder before giving up. You can also trigger an attempt yourself — after fixing the card, for instance, rather than waiting for the next scheduled retry:
+When collection on a subscription invoice fails, Enlivy retries on a fixed ladder before giving up. You can also trigger an attempt yourself, for instance after fixing the card, rather than waiting for the next scheduled retry:
 
 ```php
-$invoice = $client->tenantBillingInvoices->charge('org_inv_xxx');
+use Enlivy\Exception\ApiException;
 
-$result = $invoice->lastResponse()?->json['meta']['charge_result'] ?? null;
+try {
+    $invoice = $client->tenantBillingInvoices->charge('org_inv_xxx');
+    $meta = $invoice->lastResponse()?->json['meta'] ?? [];
+} catch (ApiException $e) {
+    $meta = $e->getBody()['meta'] ?? [];
+}
+
+$result = $meta['charge_result'] ?? null;
 ```
 
-The returned record is the refreshed invoice; the outcome of the attempt itself is on the response meta as `charge_result`. When your bank wants you to approve the payment, the meta also carries `payment` (`client_secret`, `stripe_publishable_key`, `amount` in minor units, `currency`, and `stripe_account_id`, always null), for confirming it with Stripe.js where you are. `charge_result.next_action_url` is the fallback when it is absent. An API-charged invoice also carries the retry state directly:
+A charge that did not go through is an `ApiException`: 402 when it failed or your bank asks you to approve it, 409 when the invoice is already paid or a charge is running. The outcome is in `charge_result` either way. When your bank wants you to approve the payment, the meta also carries `payment` (`client_secret`, `stripe_publishable_key`, `amount` in minor units, `currency`, and `stripe_account_id`, always null), for confirming it with Stripe.js where you are. `charge_result.next_action_url` is the fallback when it is absent. An API-charged invoice also carries the retry state directly:
 
 | Field | Description |
 |-------|-------------|
@@ -126,7 +144,7 @@ These four appear only on invoices Enlivy charges. The total number of attempts 
 
 ## Who the subscription is billed to
 
-By default the Enlivy subscription is billed to the operating organization. You can override that — billing a parent entity, for example — without changing the organization itself:
+By default the Enlivy subscription is billed to the operating organization. You can override that, for example to bill a parent entity, without changing the organization itself:
 
 ```php
 $identity = $client->tenantBilling->billingIdentity();
@@ -151,11 +169,11 @@ $client->tenantBilling->updateBillingIdentity([
 ]);
 ```
 
-Sending `custom_identity_name => null` clears the override and returns billing to the operating organization. Whenever a name is present, the country code, address line, city, subdivision and zip code must come with it — a half-stated identity is rejected rather than stored.
+Sending `custom_identity_name => null` clears the override and returns billing to the operating organization. Whenever a name is present, the country code, address line, city, subdivision and zip code must come with it: a half-stated identity is rejected rather than stored.
 
 `effective` always resolves to whoever is actually billed, so read it rather than branching on `is_custom` yourself.
 
 ## Related
 
-- [Invoices](invoices.md) — invoice charging and charge logs
-- [Users](users.md) — organization-user payment methods and bank accounts
+- [Invoices](invoices.md): invoice charging and charge logs
+- [Users](users.md): organization-user payment methods and bank accounts

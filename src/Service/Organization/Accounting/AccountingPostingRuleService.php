@@ -36,6 +36,17 @@ class AccountingPostingRuleService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     subject_type?: 'bank_account'|'bank_transaction_cost_type'|'user'|\Enlivy\Enums\Accounting\PostingRuleSubjects,
+     *     role?: value-of<\Enlivy\Enums\Accounting\PostingRoles>|\Enlivy\Enums\Accounting\PostingRoles,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<AccountingPostingRule>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -50,6 +61,17 @@ class AccountingPostingRuleService extends AbstractService
 
     /**
      * Naming a record and role again changes the rule already there.
+     *
+     * @param array{
+     *     subject_type: 'bank_account'|'bank_transaction_cost_type'|'user'|\Enlivy\Enums\Accounting\PostingRuleSubjects,
+     *     subject_id: string,
+     *     role: value-of<\Enlivy\Enums\Accounting\PostingRoles>|\Enlivy\Enums\Accounting\PostingRoles,
+     *     organization_accounting_account_id: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params In some cases:
+     * - `role` is bank or cash for a `bank_account`, revenue or expense for a `bank_transaction_cost_type`, and those
+     *   or receivables or payables for a user
      */
     public function create(array $params, ?RequestOptions $opts = null): AccountingPostingRule
     {
@@ -60,10 +82,11 @@ class AccountingPostingRuleService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

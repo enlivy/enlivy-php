@@ -38,6 +38,17 @@ class TaxReturnCorrectionService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     organization_tax_return_file_id?: string,
+     *     status?: 'proposed'|'approved'|'dismissed'|'declared'|\Enlivy\Enums\Tax\TaxReturnCorrectionStatuses,
+     *     source?: 'detected'|'stated'|\Enlivy\Enums\Tax\TaxReturnCorrectionSources,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<TaxReturnCorrection>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -50,15 +61,31 @@ class TaxReturnCorrectionService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): TaxReturnCorrection
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxReturnCorrection */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     organization_tax_return_file_id: string,
+     *     line_key: string,
+     *     reason: string,
+     *     base_amount?: int|float|string|null,
+     *     tax_amount?: int|float|string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params What to send:
+     * - `line_key`: the line of the filed return, by its key in the file, such as `R9`
+     * In some cases:
+     * - `base_amount` is required without `tax_amount`
+     * - `tax_amount` is required without `base_amount`
+     */
     public function create(array $params, ?RequestOptions $opts = null): TaxReturnCorrection
     {
         $this->validateIncludes($params);
@@ -68,17 +95,30 @@ class TaxReturnCorrectionService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     reason?: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function approve(string $id, array $params = [], ?RequestOptions $opts = null): TaxReturnCorrection
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxReturnCorrection */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/approve"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/approve"), $params, $opts);
     }
 
     /**
      * `reason` is required.
+     *
+     * @param array{
+     *     reason: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function dismiss(string $id, array $params, ?RequestOptions $opts = null): TaxReturnCorrection
     {
@@ -86,6 +126,6 @@ class TaxReturnCorrectionService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var TaxReturnCorrection */
-        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$id}/dismiss"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}/dismiss"), $params, $opts);
     }
 }

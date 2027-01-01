@@ -11,6 +11,7 @@ Manage organization bank accounts for invoicing and payment tracking.
 | `standard` | Traditional bank account with IBAN/SWIFT |
 | `paypal` | PayPal account |
 | `stripe` | Stripe connected account |
+| `cash` | Cash in hand: no bank, no `account_information` |
 
 ### Account Information
 
@@ -45,7 +46,7 @@ $bankAccount = $client->bankAccounts->create([
     ],
 
     // Optional
-    'type' => 'standard', // standard (default), paypal, stripe
+    'type' => 'standard', // standard (default), paypal, stripe, cash
     'balance' => 0.00,
 ]);
 
@@ -54,7 +55,7 @@ echo "Bank account created: {$bankAccount->id}\n";
 
 ### Bank Account with Payment QR Codes
 
-Enable QR code generation for invoices:
+The QR codes a screen offers for an invoice paid to this account:
 
 ```php
 <?php
@@ -70,7 +71,7 @@ $bankAccount = $client->bankAccounts->create([
         'swift' => 'INGBROBU',
     ],
 
-    // Enable QR code types
+    // The invoice's own bank_account_payment_qr_types decides what its document shows
     'payment_qr_types' => [
         'sepa',       // SEPA payment QR
         'iso_20022',  // ISO 20022 standard
@@ -135,20 +136,17 @@ foreach ($accounts as $account) {
 }
 ```
 
-### With Filters
+### By Currency or Type
+
+The list takes no filter on the currency or the type. Pick the accounts from the answer:
 
 ```php
 <?php
 
-// Filter by currency
-$eurAccounts = $client->bankAccounts->list([
-    'currency' => 'EUR',
-]);
+$accounts = $client->bankAccounts->list(['limit' => 50]);
 
-// Filter by type
-$standardAccounts = $client->bankAccounts->list([
-    'type' => 'standard',
-]);
+$eurAccounts = array_filter($accounts->data, fn ($account) => $account->currency === 'EUR');
+$standardAccounts = array_filter($accounts->data, fn ($account) => $account->type === 'standard');
 ```
 
 ### With Related Data
@@ -161,8 +159,7 @@ $accounts = $client->bankAccounts->list([
 ]);
 
 foreach ($accounts as $account) {
-    echo "{$account->name}\n";
-    // Access related data
+    echo "{$account->name}: " . implode(', ', $account->tag_ids ?? []) . "\n";
 }
 ```
 
@@ -171,7 +168,7 @@ foreach ($accounts as $account) {
 ```php
 <?php
 
-$account = $client->bankAccounts->retrieve('org_bank_xxx');
+$account = $client->bankAccounts->retrieve('org_bankacc_xxx');
 
 echo "Name: {$account->name}\n";
 echo "Currency: {$account->currency}\n";
@@ -204,7 +201,7 @@ if (!empty($account->payment_qr_types)) {
 ```php
 <?php
 
-$account = $client->bankAccounts->update('org_bank_xxx', [
+$account = $client->bankAccounts->update('org_bankacc_xxx', [
     'name' => 'Primary EUR Account',
     'balance' => 15000.00,
     'payment_qr_types' => ['sepa', 'iso_20022'],
@@ -219,9 +216,7 @@ echo "Updated: {$account->name}\n";
 <?php
 
 // Soft delete
-$account = $client->bankAccounts->delete('org_bank_xxx');
-
-echo "Deleted at: {$account->deleted_at}\n";
+$client->bankAccounts->delete('org_bankacc_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Deleted Bank Account
@@ -229,9 +224,7 @@ echo "Deleted at: {$account->deleted_at}\n";
 ```php
 <?php
 
-$account = $client->bankAccounts->restore('org_bank_xxx');
-
-echo "Restored: {$account->name}\n";
+$client->bankAccounts->restore('org_bankacc_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Tagging Bank Accounts
@@ -239,13 +232,13 @@ echo "Restored: {$account->name}\n";
 ```php
 <?php
 
-// Add existing tags by id or alias (create them with $client->tags)
-$client->bankAccounts->addTag('org_bank_xxx', 'primary');
-$client->bankAccounts->addTag('org_bank_xxx', 'operational');
+// The id of a tag that exists: see tags.md to find or create one. One the record already has is a 422
+$client->bankAccounts->addTag('org_bankacc_xxx', 'org_tag_xxx');
 
-// Remove tags
-$client->bankAccounts->removeTag('org_bank_xxx', 'operational');
+$client->bankAccounts->removeTag('org_bankacc_xxx', 'org_tag_xxx');
 ```
+
+See [Tags](tags.md).
 
 ## Using Bank Accounts in Invoices
 
@@ -256,7 +249,8 @@ When creating invoices, specify the bank account for payment details:
 
 $invoice = $client->invoices->create([
     'organization_receiver_user_id' => 'org_user_xxx',
-    'organization_bank_account_id' => 'org_bank_xxx', // Payment details on invoice
+    'organization_invoice_prefix_id' => 'org_invpfx_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx', // Payment details on invoice
     'status' => 'draft',
     'currency' => 'EUR',
     'source' => 'internal',
@@ -274,7 +268,7 @@ $invoice = $client->invoices->create([
 ]);
 
 // The invoice PDF will include bank account details
-// If payment_qr_types are enabled, QR codes will be generated
+// Name QR codes on the invoice itself, with bank_account_payment_qr_types
 ```
 
 ## Field Reference
@@ -290,37 +284,24 @@ $invoice = $client->invoices->create([
 | `bank_country_code` | string | Bank country (ISO 3166-1 alpha-2) |
 | `account_information` | object | Account details (structure depends on type) |
 
+An account of type `cash` takes `name`, `currency` and `type` alone.
+
 ### Optional Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `type` | string | Account type: `standard`, `paypal`, `stripe` (default: standard) |
+| `type` | string | Account type: `standard` (default), `paypal`, `stripe`, `cash` |
 | `balance` | numeric | Current balance |
 | `payment_qr_types` | array | QR code types: `iso_20022`, `ropay`, `sepa` |
 
 ### Account Information by Type
 
-**Standard Account:**
-```php
-'account_information' => [
-    'iban' => 'RO49BTRLEURCRT0123456789',
-    'swift' => 'BTRLRO22',
-]
-```
-
-**PayPal Account:**
-```php
-'account_information' => [
-    'email' => 'business@company.com',
-]
-```
-
-**Stripe Account:**
-```php
-'account_information' => [
-    'account_id' => 'acct_xxx123',
-]
-```
+| Type | Keys |
+|------|------|
+| `standard` | `iban`, `swift` |
+| `paypal` | `email` |
+| `stripe` | `account_id` |
+| `cash` | none |
 
 ### Payment QR Types
 
@@ -337,6 +318,103 @@ $invoice = $client->invoices->create([
 | `organization` | Organization details |
 | `tag_ids` | Associated tag IDs |
 | `deleted_by_user` | User who deleted (if soft-deleted) |
+
+## Recording a Bank Transaction
+
+A line of a bank statement. The sign of `amount` is its direction: above zero the money came in, below
+zero it went out. There is no `direction` to send, though the record answers one and
+`list()` filters by it: `['direction' => 'inbound']`.
+
+```php
+<?php
+
+$line = ['date' => '2026-02-05', 'amount' => '250.00', 'details' => 'Payment INV-2026-0001'];
+
+$transaction = $client->bankTransactions->create([
+    // The line's own reference at the bank, or a hash of what the statement prints on it
+    'hash' => hash('sha256', implode('|', $line)),
+    'title' => $line['details'],
+    'amount' => 250.00, // a payment you made: -250.00
+    'currency' => 'EUR',
+    'created_at' => $line['date'], // the day of the line
+    'organization_bank_account_id' => 'org_bankacc_xxx',
+    'sender_label' => 'Acme Corp', // as the bank prints it
+]);
+
+// The line paid an invoice
+$client->bankTransactions->recordDocumentPayment($transaction->id, [
+    'connection_entity_type' => 'invoice',
+    'connection_entity_id' => 'org_inv_xxx',
+]);
+
+// Its status is yours to set
+$client->invoices->update('org_inv_xxx', [
+    'status' => 'paid',
+    'paid_at' => '2026-02-05T00:00:00Z',
+]);
+```
+
+| Field | Rule |
+|-------|------|
+| `hash` | Required, up to 255 characters, unique within the bank account: the same line sent twice is refused with a `422`. Build it from the line itself, so an import run again makes the same one |
+| `title` | Required, up to 255 characters |
+| `amount` | Required: above zero came in, below zero went out |
+| `currency` | Required, ISO 4217 |
+| `created_at` | The day of the line: today when left out |
+| `organization_bank_account_id` | The account it is on |
+| `sender_label`, `receiver_label` | The names the bank prints |
+| `organization_bank_transaction_cost_type_id` | What the line is for |
+
+Two lines alike in every column need something more in the `hash`, such as their position in the statement.
+
+To tie the line in the same call, name its cost type and the documents:
+
+```php
+<?php
+
+$transaction = $client->bankTransactions->create([
+    'hash' => 'BT-2026-02-05-000123',
+    'title' => 'Payment INV-2026-0001 and INV-2026-0002',
+    'amount' => 400.00,
+    'currency' => 'EUR',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
+    'organization_bank_transaction_cost_type_id' => 'org_banktrct_xxx', // required with connection_entities
+    'connection_entities' => [
+        ['connection_entity_type' => 'invoice', 'connection_entity_id' => 'org_inv_xxx', 'amount' => 250.00],
+        ['connection_entity_type' => 'invoice', 'connection_entity_id' => 'org_inv_yyy', 'amount' => 150.00],
+    ],
+]);
+```
+
+`connection_entity_type` is `invoice`, `receipt`, `bank_transaction`, `user`, `payslip`,
+`tax_filing_period` or `cash_register_z_report`, among those the cost type takes.
+
+Read what a line is tied to with the `connection_entities` include:
+
+```php
+<?php
+
+$transaction = $client->bankTransactions->retrieve('org_banktran_xxx', [
+    'include' => ['connection_entities'],
+]);
+
+foreach ($transaction->connection_entities->data as $connection) {
+    echo "{$connection->connection_entity_type} {$connection->connection_entity_id}: {$connection->amount}\n";
+}
+```
+
+| Field of a connection | Meaning |
+|-----------------------|---------|
+| `id` | The connection's own id |
+| `connection_entity_type`, `connection_entity_id` | The document |
+| `amount` | What of the line went to it, in the line's currency |
+| `settled_amount`, `settled_currency` | What it settled of the document, when that is in another currency |
+| `source` | What made the connection |
+| `created_by_user_id`, `created_at`, `updated_at`, `deleted_at` | Who and when |
+
+What an invoice was paid is read on the invoice: see [What Was Paid](invoices.md#what-was-paid).
+
+A whole statement is better uploaded: see [Data Imports](data-imports.md).
 
 ## Recording a Document Payment
 
@@ -410,11 +488,8 @@ try {
         'payment_qr_types' => ['ropay'],
     ]);
 
-    // 3. Tag accounts
-    $client->bankAccounts->addTag($eurAccount->id, 'primary');
-    $client->bankAccounts->addTag($eurAccount->id, 'invoicing');
-
-    $client->bankAccounts->addTag($ronAccount->id, 'operational');
+    // 3. Tag accounts: see tags.md
+    $client->bankAccounts->addTag($eurAccount->id, 'org_tag_xxx');
 
     echo "Bank accounts created successfully!\n";
     echo "EUR Account: {$eurAccount->id}\n";
@@ -422,7 +497,7 @@ try {
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

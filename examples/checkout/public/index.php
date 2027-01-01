@@ -18,16 +18,16 @@ const SESSION_INCLUDES = ['receiver_user', 'billing_package', 'billing_schedule'
 
 function apiError(Throwable $error): string
 {
-    if ($error instanceof ValidationException) {
+    if ($error instanceof ValidationException && $error->errors() !== []) {
         $messages = [];
         foreach ($error->errors() as $field => $fieldMessages) {
             $messages[] = $field . ': ' . implode(' ', (array) $fieldMessages);
         }
 
-        return $error->getMessage() . ($messages === [] ? '' : ' (' . implode('; ', $messages) . ')');
+        return $error->getMessage() . ' (' . implode('; ', $messages) . ')';
     }
     if ($error instanceof ApiException) {
-        $code = $error->getBody()['code'] ?? $error->getBody()['error_code'] ?? null;
+        $code = $error->getRefusalCode();
 
         return $error->getStatusCode() . ' ' . $error->getMessage() . ($code === null ? '' : " [{$code}]");
     }
@@ -79,7 +79,7 @@ if ($action !== null) {
                 $apiKey = trim((string) ($_POST['api_key'] ?? ''));
                 $apiBase = rtrim(trim((string) ($_POST['api_base'] ?? '')), '/') ?: Enlivy::DEFAULT_API_BASE;
                 Playground::connect($apiKey, $apiBase);
-                Playground::client()->organizations->list(['per_page' => 1]);
+                Playground::client()->organizations->list(['limit' => 1]);
                 View::redirect('page=organizations');
 
             case 'disconnect':
@@ -162,7 +162,7 @@ try {
     switch ($page) {
         case 'organizations':
             View::page('organizations', 'Organization', [
-                'organizations' => Playground::client()->organizations->list(['per_page' => 100]),
+                'organizations' => Playground::client()->organizations->list(['limit' => 50]),
             ]);
 
         case 'order':
@@ -171,7 +171,7 @@ try {
             $customers = $client->organizationUsers->list(array_filter([
                 'can_be_invoiced' => true,
                 'q' => $customerQuery ?: null,
-                'per_page' => 25,
+                'limit' => 25,
             ]));
 
             $preview = null;
@@ -225,7 +225,7 @@ try {
                 'sessions' => $client->checkoutSessions->list(array_filter([
                     'status' => ($_GET['status'] ?? '') ?: null,
                     'include' => ['receiver_user', 'billing_package'],
-                    'per_page' => 25,
+                    'limit' => 25,
                     'page' => max(1, (int) ($_GET['p'] ?? 1)),
                 ])),
                 'status' => (string) ($_GET['status'] ?? ''),
@@ -235,7 +235,7 @@ try {
             View::page('packages', 'Billing packages', [
                 'packages' => $client->billingPackages->list([
                     'include' => OrderForm::INCLUDES,
-                    'per_page' => 50,
+                    'limit' => 50,
                 ]),
             ]);
     }

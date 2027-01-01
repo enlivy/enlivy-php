@@ -6,7 +6,6 @@ namespace Enlivy;
 
 /**
  * @property string $id
- * @property string $object
  * @property string|null $user_account_type_id
  * @property string|null $name
  * @property string|null $first_name
@@ -14,18 +13,19 @@ namespace Enlivy;
  * @property string $username
  * @property string $email
  * @property string|null $email_verified_at
- * @property string $phone_number
+ * @property string|null $phone_number
  * @property string|null $phone_number_country_code
  * @property string|null $phone_verified_at
  * @property string|null $invitation_code
- * @property string $locale
- * @property string $country_code
- * @property string $timezone
+ * @property string|null $locale
+ * @property string|null $country_code
+ * @property string|null $timezone
  * @property string|null $phone_verification_sent_at
  * @property string|null $last_login_at
- * @property string $created_at
- * @property string $updated_at
- * @property array|null $capabilities
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property EnlivyObject|array|null $capabilities
+ * @property (EnlivyObject&object{data: mixed})|null $organizations
  */
 class User extends ApiResource
 {

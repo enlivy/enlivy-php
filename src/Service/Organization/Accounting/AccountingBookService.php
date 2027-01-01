@@ -21,8 +21,19 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `date_from`, `date_to`, `level` and `form`.
+     *
+     * @param array{
+     *     date_from: string,
+     *     date_to: string,
+     *     level?: 'synthetic'|'analytic'|'partner'|\Enlivy\Enums\Accounting\TrialBalanceLevels,
+     *     form?: 'four_equalities'|'five_equalities'|\Enlivy\Enums\Accounting\TrialBalanceForms,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function trialBalance(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function trialBalance(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -31,8 +42,18 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `date_from`, `date_to` and `organization_accounting_journal_id`.
+     *
+     * @param array{
+     *     date_from: string,
+     *     date_to: string,
+     *     organization_accounting_journal_id?: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function journal(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function journal(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -41,8 +62,19 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `date_from`, `date_to`, `level` and `organization_accounting_account_ids`.
+     *
+     * @param array{
+     *     date_from: string,
+     *     date_to: string,
+     *     level?: 'synthetic'|'analytic',
+     *     organization_accounting_account_ids?: array<string>,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function generalLedger(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function generalLedger(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -52,8 +84,20 @@ class AccountingBookService extends AbstractService
     /**
      * Takes `organization_accounting_account_id`, `date_from`, `date_to`, `organization_user_id` and
      * `source_currency`.
+     *
+     * @param array{
+     *     organization_accounting_account_id: string,
+     *     date_from: string,
+     *     date_to: string,
+     *     organization_user_id?: string,
+     *     source_currency?: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function accountStatement(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function accountStatement(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -63,8 +107,18 @@ class AccountingBookService extends AbstractService
     /**
      * The bank or cash journal of one account. Takes `organization_accounting_account_id`, `date_from` and
      * `date_to`.
+     *
+     * @param array{
+     *     organization_accounting_account_id: string,
+     *     date_from: string,
+     *     date_to: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function moneyJournal(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function moneyJournal(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -74,8 +128,22 @@ class AccountingBookService extends AbstractService
     /**
      * What customers and suppliers owe on a day, aged. Takes `on`, `date_from`, `control_of`,
      * `organization_accounting_account_id`, `source_currency`, `only_open` and `age_buckets`.
+     *
+     * @param array{
+     *     on: string,
+     *     date_from?: string,
+     *     control_of?: 'customers'|'suppliers',
+     *     organization_accounting_account_id?: string,
+     *     source_currency?: string,
+     *     only_open?: bool,
+     *     age_buckets?: array<int>,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function partnerBalances(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function partnerBalances(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -84,8 +152,20 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `organization_user_id`, `date_from`, `date_to`, `source_currency` and `age_buckets`.
+     *
+     * @param array{
+     *     organization_user_id: string,
+     *     date_from: string,
+     *     date_to: string,
+     *     source_currency?: string,
+     *     age_buckets?: array<int>,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     cursor?: string,
+     *     limit?: int,
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function partnerStatement(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function partnerStatement(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -94,8 +174,15 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `organization_accounting_fiscal_year_id` and `on`.
+     *
+     * @param array{
+     *     organization_accounting_fiscal_year_id: string,
+     *     on?: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function inventoryRegister(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function inventoryRegister(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -104,8 +191,14 @@ class AccountingBookService extends AbstractService
 
     /**
      * The annual statements. Takes `organization_accounting_fiscal_year_id`.
+     *
+     * @param array{
+     *     organization_accounting_fiscal_year_id: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function financialStatements(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function financialStatements(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -114,8 +207,17 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `organization_asset_type_id`, `organization_asset_place_id`, `date_from` and `date_to`.
+     *
+     * @param array{
+     *     organization_asset_type_id: string,
+     *     date_from: string,
+     *     date_to: string,
+     *     organization_asset_place_id?: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function goodsCard(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function goodsCard(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
@@ -124,8 +226,16 @@ class AccountingBookService extends AbstractService
 
     /**
      * Takes `organization_asset_place_id`, `date_from` and `date_to`.
+     *
+     * @param array{
+     *     date_from: string,
+     *     date_to: string,
+     *     organization_asset_place_id?: string,
+     *     locale?: 'da'|'de'|'en'|'fr'|'nl'|'ro',
+     *     organization_id?: string|null,
+     * } $params
      */
-    public function goodsBalance(array $params = [], ?RequestOptions $opts = null): EnlivyObject
+    public function goodsBalance(array $params, ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 

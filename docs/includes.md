@@ -5,7 +5,7 @@ Most Enlivy API endpoints support the `include` parameter to eager-load related 
 ## Basic Usage
 
 ```php
-// Array format (recommended — IDE autocomplete via constants)
+// Array format (recommended: IDE autocomplete via constants)
 $invoice = $client->invoices->retrieve('org_inv_xxx', [
     'include' => ['sender_user', 'receiver_user', 'line_items'],
 ]);
@@ -15,7 +15,7 @@ $invoice = $client->invoices->retrieve('org_inv_xxx', [
     'include' => 'sender_user,receiver_user,line_items',
 ]);
 
-// Works on list, retrieve, create, update, and delete
+// Works on list, retrieve, create and update. Most deletes and restores answer a status, with nothing to include
 $invoices = $client->invoices->list([
     'include' => ['sender_user', 'receiver_user'],
     'limit' => 25,
@@ -53,7 +53,7 @@ $available = $client->invoices::AVAILABLE_INCLUDES;
 
 ## Reading an Include
 
-An included record or list arrives wrapped in `data`, the way a list does, so read through it
+An included record or list is under `data`: `$invoice->receiver_user->data->name`. So read through it
 (`tag_ids` and the computed includes noted below arrive bare):
 
 ```php
@@ -61,7 +61,7 @@ $task = $client->tasks->retrieve('org_task_xxx', [
     'include' => ['organization_task_stage', 'organization_task_participants'],
 ]);
 
-echo $task->organization_task_stage->data->title_lang_map['en'];
+echo $task->organization_task_stage?->data->title_lang_map['en'];
 
 foreach ($task->organization_task_participants->data as $participant) {
     echo $participant->role;
@@ -71,6 +71,9 @@ foreach ($task->organization_task_participants->data as $participant) {
 A single relation that is missing arrives as `null` rather than a wrapper, and so does a list the
 reader may not view (a task's `organization_invoices`, say); an empty list otherwise arrives as an
 empty `data`.
+
+Phases (of schedules and payment plans) and proposal payments carry their `line_items` by themselves: ask for `phases`, and
+read `$phase->line_items->data`.
 
 ## Virtual Includes
 
@@ -83,7 +86,7 @@ $report = $client->reports->retrieve('org_rep_xxx', [
 ]);
 
 // Playbooks: include procedure files
-$playbook = $client->playbooks->retrieve('org_play_xxx', [
+$playbook = $client->playbooks->retrieve('org_playb_xxx', [
     'include' => ['procedure_process_steps_files', 'procedure_files'],
 ]);
 ```
@@ -102,7 +105,7 @@ $playbook = $client->playbooks->retrieve('org_play_xxx', [
 | `invoiceNotificationLogs` | `deleted_by_user`, `organization`, `message_deliveries` |
 | `proposalNotificationLogs` | `deleted_by_user`, `organization`, `proposal`, `message_deliveries` |
 | `reportNotificationLogs` | `deleted_by_user`, `organization`, `report`, `message_deliveries` |
-| `invoiceScheduledReminders` | _(none — rows are projected, not stored)_ |
+| `invoiceScheduledReminders` | _(none: rows are projected, not stored)_ |
 | `receipts` | `organization`, `invoice`, `bank_account`, `sender_user`, `receiver_user`, `deleted_by_user`, `tag_ids`, `taxes`, `contract`, `receipt_prefix`, `bank_transactions`¹, `books`¹, `bank_transactions.connection_entities`¹ |
 | `receipts` (event trails) | `changes`, `actor_organization_user`, `charge_log` |
 | `receiptPrefixes` | `organization`, `receipts`, `deleted_by_user` |
@@ -303,8 +306,8 @@ that kind of record.
 ### Customer Portal
 
 The portal lane offers a narrower set, and the API refuses (`422`) any include a portal route does not
-list. The SDK checks these on `list()` and `retrieve()`, and on `$portal->billingPackages->claim()`
-with the proposal set:
+list. The SDK checks them on every method that takes `include`;
+`$portal->billingPackages->claim()` takes the proposal set:
 
 | Portal service | Includes |
 |---------|----------|
@@ -318,11 +321,18 @@ with the proposal set:
 | `guidelines` | `tag_ids` |
 | `helpdeskConversations` | `messages`, `lifecycle` |
 | `projects` | `deleted_by_user`, `organization`, `tag_ids`, `access`, `available_pipelines` |
+| `profile` | `organization`, `user_role`, `deleted_by_user`, `tag_ids`, `primary_bank_account`, `bank_accounts`, `identity_documents` |
+| `payslips` | `lines` |
+| `networkExchanges` | `organization`, `parsed_data`, `invoice`, `tag_ids` |
+| `billingPackages` | `organization`, `project`, `groups`, `payment_plans`, `subscription_terms`, `contract_templates`, `created_by_user`, `deleted_by_user`, `expired_by_user` |
+| `billingSchedules` | `phases`, `payments`, `sender_user`, `receiver_user`, `subscription_term`, `payments.invoice`, `payments.receipt`, `payments.payslip` |
+| `prospects` | `organization_prospect_stage`, `assigned_organization_user` |
+| `pipelines` | `stages`, `stages.paths` |
+| `prospectActivities` | `performed_by_organization_user`, `organization_prospect_stage_path` |
+| `projectMembers` | `organization_user` |
 
-`payments.line_items` and `report_schema.report_schema_fields` are the nested paths the portal
-accepts. A portal project always carries `access` and `available_pipelines`. Portal `reports` also
-checks the includes on `create()`, `update()` and `acknowledge()`, and `playbooks` and `guidelines`
-on `update()`.
+The names with a dot are the only nested paths the portal accepts. A portal project always carries `access` and
+`available_pipelines`.
 
 ### Global Services
 

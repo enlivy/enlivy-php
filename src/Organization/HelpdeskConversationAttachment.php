@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -20,8 +21,13 @@ use Enlivy\ApiResource;
  * @property bool $is_staged
  * @property string|null $scanned_at
  * @property string|null $quarantined_at
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $conversation
+ * @property (EnlivyObject&object{data: mixed})|null $message
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $uploaded_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $visitor
  */
 class HelpdeskConversationAttachment extends ApiResource
 {

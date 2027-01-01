@@ -6,6 +6,9 @@ namespace Enlivy\Service\ClientPortal;
 
 use Enlivy\Service\AbstractServiceFactory;
 
+/**
+ * @internal
+ */
 class PortalServiceFactory extends AbstractServiceFactory
 {
     protected function getServiceMap(): array

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -16,7 +17,9 @@ use Enlivy\ApiResource;
  * @property string|null $opened_at
  * @property string|null $clicked_at
  * @property string|null $abandoned_at
- * @property string $created_at
+ * @property string|null $created_at
+ * @property (EnlivyObject&object{data: mixed})|null $sent_to_organization_prospect
+ * @property (EnlivyObject&object{data: mixed})|null $sent_to_organization_user
  */
 class EngagementEmailRecipient extends ApiResource
 {

@@ -7,11 +7,9 @@ require __DIR__ . '/../../../vendor/autoload.php';
 use Enlivy\Enums\EventDelivery\TriggerEvent;
 use Enlivy\Exception\InvalidArgumentException;
 use Enlivy\Webhook\WebhookEvent;
-use Enlivy\Webhook\WebhookSignature;
 
 $secret = getenv('ENLIVY_WEBHOOK_SECRET') ?: '';
-$payload = (string) file_get_contents('php://input');
-$signature = (string) ($_SERVER['HTTP_' . strtoupper(WebhookSignature::HEADER_NAME)] ?? '');
+$previousSecret = getenv('ENLIVY_WEBHOOK_PREVIOUS_SECRET') ?: null; // while a secret is rotated
 
 if ($secret === '') {
     http_response_code(500);
@@ -19,16 +17,18 @@ if ($secret === '') {
 }
 
 try {
-    WebhookSignature::verify($payload, $signature, $secret);
+    $event = WebhookEvent::fromRequest(
+        (string) file_get_contents('php://input'),
+        getallheaders(),
+        [$secret, $previousSecret],
+    );
 } catch (InvalidArgumentException) {
     http_response_code(400);
     exit;
 }
 
-$event = WebhookEvent::fromPayload($payload);
-
-match (TriggerEvent::tryFrom((string) $event->type)) {
-    TriggerEvent::CHECKOUT_SESSION_COMPLETED => fulfil($event->data['client_reference_id'], (string) $event->data['id']),
+match (TriggerEvent::tryFrom($event->type)) {
+    TriggerEvent::CHECKOUT_SESSION_COMPLETED => fulfill($event->data['client_reference_id'], (string) $event->data['id']),
     TriggerEvent::CHECKOUT_SESSION_EXPIRED => release($event->data['client_reference_id']),
     default => null,
 };
@@ -36,10 +36,10 @@ match (TriggerEvent::tryFrom((string) $event->type)) {
 http_response_code(204);
 
 /**
- * Completion is reported once, but a delivery can still be retried: make fulfilment idempotent on the
- * session id. This is where a host marks its pending order paid and grants access.
+ * Completion is reported once, but a delivery can still be retried: act once per `$event->eventId ?? $event->id`, or as here
+ * once per session id. This is where a host marks its pending order paid and grants access.
  */
-function fulfil(?string $orderId, string $sessionId): void
+function fulfill(?string $orderId, string $sessionId): void
 {
     error_log("checkout_session.completed {$sessionId} for order {$orderId}");
 }

@@ -13,8 +13,8 @@ use Enlivy\ApiResource;
  * @property string $recipient
  * @property string $reason
  * @property string|null $organization_message_delivery_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  */
 class MessageSuppression extends ApiResource
 {

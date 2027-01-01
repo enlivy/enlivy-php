@@ -11,6 +11,6 @@ class AuthenticationService extends AbstractService
 {
     public function logout(?RequestOptions $opts = null): EnlivyObject
     {
-        return $this->request('GET', '/authentication/logout', null, $opts);
+        return $this->request('GET', '/authentication/logout', null, $opts, isRepeatable: false);
     }
 }

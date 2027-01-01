@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Enlivy\Tests\Unit;
 
+use Enlivy\ApiResponse;
+use Enlivy\EnlivyClient;
 use Enlivy\EnlivyObject;
+use Enlivy\Exception\InvalidArgumentException;
+use Enlivy\Tests\Mock\MockHttpClient;
 use PHPUnit\Framework\TestCase;
 
 final class EnlivyObjectTest extends TestCase
@@ -53,18 +57,41 @@ final class EnlivyObjectTest extends TestCase
         $this->assertSame('line_1', $obj->line_items[0]->id);
     }
 
-    public function testMagicSetTracksUnsavedValues(): void
+    public function testARecordKeptByAnEarlierReleaseIsReadWithoutANotice(): void
     {
-        $obj = EnlivyObject::constructFrom(['id' => 'test']);
+        $said = [];
+        set_error_handler(static function (int $level, string $message) use (&$said): bool {
+            $said[] = $message;
 
-        $obj->name = 'Updated Name';
-        $obj->email = 'updated@example.com';
+            return true;
+        });
+        $callback = ini_set('unserialize_callback_func', self::class . '::refuseAMissingClass');
 
-        $unsaved = $obj->serializeUnsavedValues();
+        try {
+            $kept = 'O:19:"Enlivy\EnlivyObject":3:{s:9:"' . "\0*\0" . 'values";a:1:{s:2:"id";s:4:"test";}s:16:"' . "\0*\0" . 'unsavedValues";O:15:"Enlivy\Util\Set":1:{s:22:"' . "\0Enlivy\Util\Set\0" . 'items";a:1:{s:2:"id";b:1;}}s:15:"' . "\0*\0" . 'lastResponse";N;}';
+            $record = unserialize($kept);
+        } finally {
+            ini_set('unserialize_callback_func', (string) $callback);
+            restore_error_handler();
+        }
 
-        $this->assertArrayHasKey('name', $unsaved);
-        $this->assertArrayHasKey('email', $unsaved);
-        $this->assertArrayNotHasKey('id', $unsaved);
+        $this->assertSame([[], 'test', null], [$said, $record->id, $record->lastResponse()]);
+    }
+
+    public static function refuseAMissingClass(string $class): never
+    {
+        throw new \DomainException("Class not found: {$class}");
+    }
+
+    public function testARecordKeepsItsValuesAndItsAnswerWhenSerialized(): void
+    {
+        $record = EnlivyObject::constructFrom(['id' => 'test', 'sender' => ['id' => 'a']]);
+        $record->name = 'New';
+        $record->setLastResponse(ApiResponse::fromRaw(201, [], '{}'));
+
+        $restored = unserialize(serialize($record));
+
+        $this->assertSame([['id' => 'test', 'sender' => ['id' => 'a'], 'name' => 'New'], 201], [$restored->toArray(), $restored->lastResponse()?->statusCode]);
     }
 
     public function testArrayAccessWorks(): void
@@ -147,5 +174,48 @@ final class EnlivyObjectTest extends TestCase
         $this->assertSame('string', $resource->fields->id->type);
         $this->assertSame('string', $resource->fields->object->type);
         $this->assertTrue($resource->flags->object);
+    }
+
+    public function testAMapIsLoopedOverAndCounted(): void
+    {
+        $product = EnlivyObject::constructFrom(['name_lang_map' => ['en' => 'Hosting', 'ro' => 'Găzduire'], 'price_map' => []]);
+
+        $this->assertSame(['en' => 'Hosting', 'ro' => 'Găzduire'], iterator_to_array($product->name_lang_map));
+        $this->assertCount(2, $product->name_lang_map);
+        $this->assertSame([], $product->price_map);
+        $this->assertCount(2, $product);
+    }
+
+    public function testARecordIsSentAndWrittenAsItWasBeforeItCouldBeLoopedOver(): void
+    {
+        $record = EnlivyObject::constructFrom(['id' => 'org_user_1', 'name_lang_map' => ['en' => 'A'], 'tags' => []]);
+        $http = new MockHttpClient();
+        $client = new EnlivyClient(['api_key' => '1|a', 'organization_id' => 'org_1', 'http_client' => $http]);
+        $json = '{"id":"org_user_1","name_lang_map":{"en":"A"},"tags":[]}';
+
+        $this->assertSame($json, json_encode($record));
+        $client->products->create(['metadata' => $record]);
+        $this->assertSame('{"metadata":' . $json . '}', $http->getLastRequest()['request']->body);
+
+        $upload = ['note_lang_map' => $record->name_lang_map, 'file' => new \CURLStringFile('a', 'a.pdf')];
+        $client->invoices->create($upload);
+        $this->assertSame('A', $http->getLastRequest()['request']->multipart['note_lang_map[en]']);
+    }
+
+    public function testARecordIsNoFilter(): void
+    {
+        $http = new MockHttpClient();
+        $client = new EnlivyClient(['api_key' => '1|a', 'organization_id' => 'org_1', 'http_client' => $http]);
+
+        foreach (['organization_receiver_user_id', 'ids', 'include'] as $filter) {
+            try {
+                $client->invoices->list([$filter => EnlivyObject::constructFrom(['id' => 'org_user_1', 'email' => 'a@example.com'])]);
+                $this->fail("{$filter} was sent.");
+            } catch (InvalidArgumentException $e) {
+                $this->assertSame("\"{$filter}\" holds a value of type Enlivy\EnlivyObject, which cannot be sent in a query. Pass a string, a number, a boolean or an array of them.", $e->getMessage());
+            }
+        }
+
+        $this->assertSame(0, $http->getRequestCount());
     }
 }

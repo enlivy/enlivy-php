@@ -75,7 +75,7 @@ final class HasFiltersTest extends TestCase
         ]);
 
         $request = $this->httpClient->getLastRequest();
-        $this->assertSame(10, $request['params']['limit']);
+        $this->assertSame('10', $request['params']['limit']);
     }
 
     /**
@@ -264,6 +264,6 @@ final class HasFiltersTest extends TestCase
         ]);
 
         $request = $this->httpClient->getLastRequest();
-        $this->assertTrue($request['params']['is_downloadable']);
+        $this->assertSame('1', $request['params']['is_downloadable']);
     }
 }

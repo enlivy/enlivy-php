@@ -11,7 +11,7 @@ use Enlivy\ApiResource;
  * @property string|null $organization_engagement_email_id
  * @property string $subject
  * @property array $blocks
- * @property string $sent_at
+ * @property string|null $sent_at
  */
 class ReceivedEngagementEmail extends ApiResource
 {

@@ -26,20 +26,20 @@ the token's scopes and the person's role in that organization.
 use Enlivy\EnlivyClient;
 
 $client = new EnlivyClient([
-    'access_token' => $accessToken, // an OAuth token holding apps:develop
+    'access_token' => 'eat_xxx', // an OAuth token holding apps:develop
     'organization_id' => 'org_xxx',
 ]);
 
 $installation = $client->appInstallations->create([
-    'user_app_id' => 'app_xxx',
-    'user_app_revision_id' => 'app_rev_xxx',
+    'user_app_id' => 'uapp_xxx',
+    'user_app_revision_id' => 'uaprev_xxx',
     'permissions' => [
         'oauth_scopes' => ['accounting:read'],
         'connector_capabilities' => ['links.read', 'links.write'],
         'context_fields' => ['organization_user_id'],
     ],
     'capability_holders' => 'roles',
-    'capability_holder_role_ids' => ['org_role_xxx'],
+    'capability_holder_role_ids' => ['org_userrole_xxx'],
 ]);
 
 echo $installation->status;       // active
@@ -48,22 +48,21 @@ print_r($installation->adds);     // the pages and widgets the installed revisio
 ```
 
 `permissions` is the approved set: each of `oauth_scopes`, `connector_capabilities` and
-`context_fields` is a list (empty when nothing is granted), and the App's required permissions must be
+`context_fields` is a list, and the App's required permissions must be
 in it. `capability_holders` says who holds the App's capabilities: `admins` (the default), `everyone`,
 or `roles` with `capability_holder_role_ids` (`Enums\Apps\CapabilityHolders`); owners and roles with
-full access always hold them. A personal App that takes everything is installed with no `permissions`
-key.
+full access always hold them. `permissions` is always sent, with empty lists where nothing is granted.
 
 ## Asking an organization to install it
 
-Where the developer only belongs, they ask; an admin who manages Apps approves or declines in the
-dashboard. One request waits per App and organization; a new publication moves it to the new revision,
+Where the developer of a `personal` App only belongs, they ask; an admin who manages Apps approves or declines in the
+dashboard. A developer who may install there is refused with `422`, and installs it directly. One request waits per App and organization; a new publication moves it to the new revision,
 and approval installs exactly the revision the request shows.
 
 ```php
 <?php
 
-$request = $client->appInstallRequests->create(['user_app_id' => 'app_xxx']);
+$request = $client->appInstallRequests->create(['user_app_id' => 'uapp_xxx']);
 
 echo $request->status;           // pending
 echo $request->manifest_version; // the revision the organization is asked to install
@@ -74,7 +73,7 @@ What each organization answered is read from the developer's side:
 ```php
 <?php
 
-foreach ($client->userApps->installRequests('usr_xxx', 'app_xxx') as $request) {
+foreach ($client->userApps->installRequests('user_xxx', 'uapp_xxx') as $request) {
     echo "{$request->organization_id}: {$request->status}\n"; // pending, approved, declined, cancelled
     echo $request->organization_app_installation_id ?? '';
 }
@@ -139,7 +138,7 @@ The records an installed App leaves in an organization answer API keys as their 
 | `Apps\WidgetStatuses` | `ready`, `disconnected`, `suspended`, `unavailable` |
 | `Apps\LifecycleEvents` | what an App's webhook is told about its installation: `app.installed`, `app.upgraded`, `app.permissions_changed`, `app.suspended`, `app.resumed`, `app.removed`, `app.switched_off`, `app.switched_on`, `connection.revoked` |
 | `Apps\ProviderAccessRefusals` | why the App's service refused a request: `connection_disconnected`, `connection_revoked`, `installation_suspended`, `installation_removed`, `app_unavailable`, `permission_missing`, `forbidden` |
-| `PageLayout\Pages` | the pages an App widget may sit on: `dashboard`, `user_view`, `helpdesk_overview`, `prospect_overview`, `helpdesk_conversation_view`, `report_view`, `invoice_view`, `app_overview` |
+| `PageLayout\Pages` | the pages an App widget may sit on: `dashboard`, `user_view`, `helpdesk_overview`, `prospect_overview`, `helpdesk_conversation_view`, `report_view`, `invoice_view`, `billing_schedule_view`, `app_overview` |
 
 ## Related
 

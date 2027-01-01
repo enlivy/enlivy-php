@@ -187,6 +187,13 @@ inside one project. An empty `access_project_id` keeps the rights that reach eve
 ```php
 <?php
 
+use Enlivy\EnlivyPortalClient;
+
+$portal = new EnlivyPortalClient([
+    'portal_token' => 'session-uuid-token',
+    'organization_id' => 'org_xxx',
+]);
+
 $fileable = $portal->reportSchemas->list([
     'access_ability' => 'create',
     'access_project_id' => 'org_proj_xxx',

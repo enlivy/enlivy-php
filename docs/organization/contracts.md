@@ -55,10 +55,10 @@ $contract = $client->contracts->create([
     'title' => 'Service Agreement',
     'organization_sender_user_id' => 'org_user_sender_xxx',    // Your company
     'organization_receiver_user_id' => 'org_user_receiver_xxx', // Client
-    'organization_contract_status_id' => 'org_cont_status_draft_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_draft_xxx',
     'category' => 'core',
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 
     // Required for uploaded contracts
     'source' => 'uploaded',
@@ -66,7 +66,7 @@ $contract = $client->contracts->create([
 
     // Optional
     'locale' => 'en', // Defaults to organization locale if omitted
-    'ends_at' => '2027-02-04',
+    'ends_at' => '2027-02-04T00:00:00Z',
     'renewed_at' => null,
 ]);
 
@@ -85,22 +85,22 @@ $contract = $client->contracts->create([
     'sub_title' => 'For Website Redesign Project',
     'organization_sender_user_id' => 'org_user_company_xxx',
     'organization_receiver_user_id' => 'org_user_client_xxx',
-    'organization_contract_status_id' => 'org_cont_status_draft_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_draft_xxx',
     'category' => 'core',
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
 
     // Source
     'source' => 'internal',
 
     // For internal core contracts, prefix is required
-    'organization_contract_prefix_id' => 'org_cont_prefix_xxx',
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
 
-    // Optional layout (template style)
-    'layout' => 'default',
+    // Optional: the layout of the document
+    'layout' => 'template_1',
 
     // Contract dates
-    'ends_at' => '2027-02-04',
+    'ends_at' => '2027-02-04T00:00:00Z',
 
     // Introduction section
     'content_introduction' => 'This Agreement is entered into as of the date last signed below.',
@@ -186,12 +186,12 @@ $contract = $client->contracts->create([
     'title' => 'Consulting Agreement',
     'organization_sender_user_id' => 'org_user_company_xxx',
     'organization_receiver_user_id' => 'org_user_freelancer_xxx',
-    'organization_contract_status_id' => 'org_cont_status_draft_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_draft_xxx',
     'category' => 'core',
     'direction' => 'outbound',
-    'issued_at' => '2026-02-05',
+    'issued_at' => '2026-02-05T00:00:00Z',
     'source' => 'internal',
-    'organization_contract_prefix_id' => 'org_cont_prefix_xxx',
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
 
     'chapters' => [
         [
@@ -244,14 +244,14 @@ $amendment = $client->contracts->create([
     'title' => 'Amendment No. 1 to Service Agreement',
     'organization_sender_user_id' => 'org_user_company_xxx',
     'organization_receiver_user_id' => 'org_user_client_xxx',
-    'organization_contract_status_id' => 'org_cont_status_draft_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_draft_xxx',
 
     // Reference parent contract
-    'organization_contract_id' => 'org_cont_parent_xxx', // Parent must be category: core
+    'organization_contract_id' => 'org_cont_xxx', // a contract of category core
     'category' => 'amendment', // amendment, addenda, or supplement
 
     'direction' => 'outbound',
-    'issued_at' => '2026-06-01',
+    'issued_at' => '2026-06-01T00:00:00Z',
     'source' => 'uploaded',
     'number' => 'AMEND-001',
 
@@ -263,9 +263,7 @@ $amendment = $client->contracts->create([
         ],
     ],
 
-    'parties' => [
-        // Same parties as parent contract
-    ],
+    // 'parties' as on the contract it changes
 ]);
 ```
 
@@ -278,15 +276,15 @@ $contract = $client->contracts->create([
     'title' => 'Executed NDA',
     'organization_sender_user_id' => 'org_user_xxx',
     'organization_receiver_user_id' => 'org_user_yyy',
-    'organization_contract_status_id' => 'org_cont_status_active_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_active_xxx',
     'category' => 'core',
     'direction' => 'inbound',
-    'issued_at' => '2026-01-15',
+    'issued_at' => '2026-01-15T00:00:00Z',
     'source' => 'uploaded',
     'number' => 'NDA-EXT-2026-001',
 
     // Already signed
-    'signed_by_all_parties_at' => '2026-01-20',
+    'signed_by_all_parties_at' => '2026-01-20T00:00:00Z',
 
     // Attach file if needed
     'organization_file_id' => 'org_file_xxx',
@@ -296,11 +294,11 @@ $contract = $client->contracts->create([
 ## Party Identity
 
 How completely a contract needs a party described before it can be issued, set per party via
-`identity_requirement`. The levels are cumulative and follow what the document is *for*:
+`identity_requirement`. The levels are cumulative and follow what the document is for:
 
 | Requirement | Needs |
 |-------------|-------|
-| `contact` | Somewhere to write to — the default |
+| `contact` | Somewhere to write to (the default) |
 | `identity_document` | Also the party's identity document |
 | `civil_registry` | Also the civil-registry data a company registry asks for |
 
@@ -308,23 +306,32 @@ How completely a contract needs a party described before it can be issued, set p
 <?php
 
 $contract = $client->contracts->create([
-    // ...
+    'title' => 'Share Transfer Agreement',
+    'organization_sender_user_id' => 'org_user_company_xxx',
+    'organization_receiver_user_id' => 'org_user_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_draft_xxx',
+    'source' => 'internal',
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
+    'category' => 'core',
+    'direction' => 'outbound',
+    'issued_at' => '2026-02-05T00:00:00Z',
     'parties' => [
         [
             'organization_user_id' => 'org_user_xxx',
             'party_type' => 'individual',
             'party_country_code' => 'RO',
+            'first_name' => 'Ana',
+            'last_name' => 'Popescu',
             'identity_requirement' => 'civil_registry',
             'party_citizenship' => 'RO',
             'birthdate' => '1990-05-15',
             'birthplace' => 'Cluj-Napoca',
-            // ...
         ],
     ],
 ]);
 ```
 
-Which identity fields a level actually means is per-country — the requirement names the tier, and the
+Which identity fields a level actually means is per country: the requirement names the tier, and the
 country supplies the fields. A company party carries no birth data, so `civil_registry` asks the same
 of it as `identity_document` does.
 
@@ -337,7 +344,7 @@ stated one of three ways:
 ```php
 <?php
 
-'identity_documents' => [
+$identityDocuments = [
     // A document of the party's contact, copied as it stands when the party is written
     ['id' => 'org_useridoc_xxx'],
 
@@ -350,9 +357,15 @@ stated one of three ways:
         'expiration_date' => '2030-01-01',
     ],
 
-    // The copy the party already holds, as the contract answered it, sent back unchanged with its id
-    $storedCopy, // e.g. ['id' => 'org_useridoc_yyy', 'kind' => 'identity_card', ...]
-],
+    // Or the copy the party already holds, as the contract answered it, sent back unchanged with its id
+];
+
+$client->contracts->update('org_cont_xxx', [
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
+    'parties' => [
+        ['id' => 'org_cont_part_xxx', 'identity_documents' => $identityDocuments],
+    ],
+]);
 ```
 
 - An `id` alone must be a document of that party's contact, otherwise `422`.
@@ -367,7 +380,7 @@ fields are stored on the customer as `citizenship`, `birthdate` and `birthplace`
 [Users](users.md)), so a party sourced from a customer arrives with them already filled.
 
 A billing package's contract template declares `identity_requirement` in advance, so a document
-generated from it arrives with the tier already set — see
+generated from it arrives with the tier already set: see
 [Billing Packages](billing-packages.md). Values are in
 `Enlivy\Enums\Contract\PartyIdentityRequirements`.
 
@@ -393,7 +406,7 @@ foreach ($contracts as $contract) {
 
 // Active contracts
 $active = $client->contracts->list([
-    'organization_contract_status_id' => 'org_cont_status_active_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_active_xxx',
 ]);
 
 // Contracts for specific party
@@ -413,7 +426,8 @@ $uploadedContracts = $client->contracts->list([
 
 // Contracts expiring soon
 $expiringSoon = $client->contracts->list([
-    'ends_at_to' => date('Y-m-d', strtotime('+30 days')),
+    'ends_at_from' => gmdate('Y-m-d\TH:i:s\Z'),
+    'ends_at_to' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+30 days')),
 ]);
 
 // Contracts still waiting on a signature
@@ -488,13 +502,18 @@ if ($contract->signed_by_all_parties_at) {
 
 ## Updating a Contract
 
+An internal `core` contract takes its `organization_contract_prefix_id` with every update, even one that changes only
+the title. Any other contract must not send it. Either mistake is a `422`. The examples here update an internal `core`
+contract.
+
 ```php
 <?php
 
 $contract = $client->contracts->update('org_cont_xxx', [
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
     'title' => 'Updated Service Agreement',
-    'ends_at' => '2028-02-04',
-    'organization_contract_status_id' => 'org_cont_status_review_xxx',
+    'ends_at' => '2028-02-04T00:00:00Z',
+    'organization_contract_status_id' => 'org_cont_stat_review_xxx',
 ]);
 ```
 
@@ -504,9 +523,10 @@ $contract = $client->contracts->update('org_cont_xxx', [
 <?php
 
 $contract = $client->contracts->update('org_cont_xxx', [
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
     'chapters' => [
         [
-            'id' => 'existing_chapter_id', // Update existing
+            'id' => 'org_cont_chap_xxx', // Update existing
             'content' => '<p>Updated content for this section.</p>',
         ],
         [
@@ -547,13 +567,33 @@ $status = $client->contractStatuses->create([
 ]);
 ```
 
+### Reorder Statuses
+
+```php
+<?php
+
+// Every status of the organization, in the new order
+$statuses = $client->contractStatuses->reorder([
+    'organization_contract_status_ids' => ['org_cont_stat_draft_xxx', 'org_cont_stat_sent_xxx', 'org_cont_stat_active_xxx'],
+]);
+
+foreach ($statuses as $status) {
+    echo "{$status->id}: {$status->order}\n";
+}
+```
+
+Name every status that has a place in the order, each once: a list that leaves one out is a `422`. The
+answer is the list of the statuses; read `order` for their places. It takes the includes of
+`contractStatuses`.
+
 ### Change Contract Status
 
 ```php
 <?php
 
 $contract = $client->contracts->update('org_cont_xxx', [
-    'organization_contract_status_id' => 'org_cont_status_active_xxx',
+    'organization_contract_prefix_id' => 'org_cont_pfx_xxx',
+    'organization_contract_status_id' => 'org_cont_stat_active_xxx',
     'include' => ['contract_status'],
 ]);
 
@@ -562,57 +602,45 @@ echo "New status: {$contract->contract_status->data->title_lang_map['en']}\n";
 
 ## E-Signatures
 
-### Request Signature
+### Request a Signature
+
+A signature belongs to one party of the contract, and a party has one: asking for a second answers `422`. Who
+signs, where they are written to and their place in the order are fields of the [party](#party-fields).
 
 ```php
 <?php
 
-$signature = $client->contractSignatures->create([
-    'organization_contract_id' => 'org_cont_xxx',
-    'organization_user_id' => 'org_user_signer_xxx', // Optional link to org user
-    'signer_name' => 'John Doe',
-    'signer_email' => 'john@example.com',
-    'signer_role' => 'Client Representative',
-    'order' => 1, // Signing order (for sequential signing)
-]);
+use Enlivy\Enums\Contract\SignatureSignSessionConfirmationTypes;
 
-echo "Signature request created: {$signature->id}\n";
-echo "Status: Pending\n";
+$contract = $client->contracts->retrieve('org_cont_xxx', ['include' => ['contract_parties']]);
+
+foreach ($contract->contract_parties->data as $party) {
+    if (!$party->is_signature_required) {
+        continue;
+    }
+
+    $signature = $client->contractSignatures->create([
+        'organization_contract_id' => $contract->id,
+        'organization_contract_party_id' => $party->id,
+        'sign_session_required_confirmations' => [SignatureSignSessionConfirmationTypes::EMAIL->value], // optional
+        'expires_at' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+30 days')), // optional
+    ]);
+
+    echo "{$party->first_name} {$party->last_name}: {$signature->status}\n"; // pending
+}
 ```
 
-### Request Multiple Signatures
-
-```php
-<?php
-
-// Client signature first
-$clientSig = $client->contractSignatures->create([
-    'organization_contract_id' => 'org_cont_xxx',
-    'signer_name' => 'John Doe',
-    'signer_email' => 'john@example.com',
-    'signer_role' => 'Client',
-    'order' => 1,
-]);
-
-// Then company representative
-$companySig = $client->contractSignatures->create([
-    'organization_contract_id' => 'org_cont_xxx',
-    'signer_name' => 'Jane Smith',
-    'signer_email' => 'jane@mycompany.com',
-    'signer_role' => 'Account Manager',
-    'order' => 2,
-]);
-```
+Creating it writes to nobody: [send the invitation](#send-signing-invitation) next.
 
 ### Signing Evidence
 
-Alongside the `evidence_*` blocks, a signature can carry `signature_events_log` — the ordered trail
+Alongside the `evidence_*` blocks, a signature can carry `signature_events_log`: the ordered trail
 of what the signer did while signing, which is what makes the evidence reconstructable later.
 
 Send it as an array of entries:
 
 ```php
-$client->contractSignatures->update('org_cs_xxx', [
+$client->contractSignatures->update('org_cont_sig_xxx', [
     'signature_events_log' => [
         ['event' => 'document_opened', 'event_label' => 'Document opened', 'timestamp' => '2026-08-05T09:14:02.113Z'],
         ['event' => 'terms_scrolled', 'event_label' => 'Scrolled to end', 'timestamp' => '2026-08-05T09:16:41.008Z'],
@@ -622,7 +650,7 @@ $client->contractSignatures->update('org_cs_xxx', [
 ```
 
 `event`, `event_label` and `timestamp` are all required on every entry. If your signing surface
-already writes its own trail, upload it as a file instead — `txt`, `md`, `json` or `csv`.
+already writes its own trail, upload it as a file instead: `txt`, `md`, `json` or `csv`.
 
 ### List Signatures for Contract
 
@@ -634,30 +662,26 @@ $signatures = $client->contractSignatures->list([
 ]);
 
 foreach ($signatures as $sig) {
-    $status = $sig->signed_at ? "Signed on {$sig->signed_at}" : 'Pending';
-    echo "{$sig->signer_name} ({$sig->signer_role}): {$status}\n";
+    echo "{$sig->organization_contract_party_id}: {$sig->status}\n"; // pending, sent, completed, expired or void
 }
 ```
 
 ### Send Signing Invitation
 
-Send an email or SMS invitation to the signer:
+Send an email or SMS invitation to the party, at its `contact_email_address` or `contact_phone_number`. **With neither, the
+call still answers ok and sets `sent`, and nobody is contacted**: check the party first. A signature is sent once, while
+it is `pending`:
 
 ```php
 <?php
 
-// Send via email (default)
+// By email, or by SMS to a party with no email address
 $client->contractSignatures->send('org_cont_sig_xxx');
 
-// Send via specific channel
+// Or name the channel, with a message of your own
 $client->contractSignatures->send('org_cont_sig_xxx', [
     'method' => 'email', // 'email' or 'sms'
     'message' => 'Please sign the attached contract at your earliest convenience.',
-]);
-
-// Let the API auto-detect the best channel (email if available, then SMS)
-$client->contractSignatures->send('org_cont_sig_xxx', [
-    'message' => 'Custom message for the signer.',
 ]);
 ```
 
@@ -668,12 +692,7 @@ $client->contractSignatures->send('org_cont_sig_xxx', [
 
 $signature = $client->contractSignatures->retrieve('org_cont_sig_xxx');
 
-if ($signature->signed_at) {
-    echo "Signed by {$signature->signer_name} on {$signature->signed_at}\n";
-    echo "IP: {$signature->signed_ip}\n";
-} else {
-    echo "Awaiting signature from {$signature->signer_email}\n";
-}
+echo $signature->is_signed ? "Signed\n" : "Not signed yet: {$signature->status}\n";
 ```
 
 ## Downloading Contract PDF
@@ -686,11 +705,6 @@ $pdf = $client->contracts->download('org_cont_xxx');
 
 // Save to file
 file_put_contents('contract.pdf', $pdf);
-
-// Or with signatures overlay
-$pdf = $client->contracts->download('org_cont_xxx', [
-    'include_signatures' => true,
-]);
 ```
 
 ## Contract Prefixes
@@ -700,10 +714,13 @@ $pdf = $client->contracts->download('org_cont_xxx', [
 ```php
 <?php
 
+// The organization's default. Null when none is chosen
+$prefixId = $client->settings->retrieve('default_organization_contract_prefix_id')->data;
+
 $prefixes = $client->contractPrefixes->list();
 
 foreach ($prefixes as $prefix) {
-    echo "{$prefix->name}: {$prefix->alias} (next: {$prefix->next_number})\n";
+    echo "{$prefix->name}: {$prefix->alias} (next: {$prefix->current_number})\n";
 }
 ```
 
@@ -715,14 +732,16 @@ foreach ($prefixes as $prefix) {
 $prefix = $client->contractPrefixes->create([
     'name' => 'NDA Contracts',
     'alias' => 'NDA',
-    'next_number' => 1,
-    'padding' => 4, // NDA-0001
+    'current_number' => 1, // the number the next contract takes
 ]);
 ```
 
+`contracts->create()` takes no default by itself: read it and send it. The defaults of invoices are in
+[Working with Invoice Prefixes](invoices.md#working-with-invoice-prefixes).
+
 ## Contract Connections
 
-Everything that references a contract, in one paginated feed — proposals, invoices, receipts,
+Everything that references a contract, in one paginated feed: proposals, invoices, receipts,
 payslips, billing schedules, scheduled payments and amendment contracts.
 
 Cancelling a contract deliberately leaves those running, so this is what to review before deciding
@@ -733,9 +752,9 @@ what to close by hand:
 
 $connections = $client->contracts->connections('org_cont_xxx');
 
-foreach ($connections->getData() as $connection) {
-    echo "{$connection->entity}  {$connection->title}"
-        . "  {$connection->status}  {$connection->total} {$connection->currency}\n";
+foreach ($connections as $connection) {
+    $record = $connection->item->data; // the invoice, the receipt or the proposal itself, with its own fields
+    echo "{$connection->entity} {$record->id}: {$connection->liveness}\n";
 }
 ```
 
@@ -749,18 +768,16 @@ $invoicesAndReceipts = $client->contracts->connections('org_cont_xxx', [
 ```
 
 Accepted `entity` values: `proposal`, `invoice`, `receipt`, `payslip`, `billing_schedule`,
-`billing_scheduled_payment`, `contract`. Rows are one projection across those tables, so `title`,
-`status`, `total` and `currency` come back null wherever the source has nothing to offer — a
-contract carries no money of its own.
+`billing_scheduled_payment`, `contract`. Each row has the `id` and `entity` of a record that names the contract, its
+`liveness` (`live`, `historical` or `trashed`) and the record under `item`, as its own service answers it: an invoice
+has a `total`, and an amendment has a `title`.
 
 ## Deleting a Contract
 
 ```php
 <?php
 
-$contract = $client->contracts->delete('org_cont_xxx');
-
-echo "Contract deleted at: {$contract->deleted_at}\n";
+$client->contracts->delete('org_cont_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Contract
@@ -768,9 +785,7 @@ echo "Contract deleted at: {$contract->deleted_at}\n";
 ```php
 <?php
 
-$contract = $client->contracts->restore('org_cont_xxx');
-
-echo "Contract restored: {$contract->title}\n";
+$client->contracts->restore('org_cont_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Field Reference
@@ -803,7 +818,7 @@ A contract's body is locked once it has been signed, so that what was agreed can
 was signed. Treat a non-null `content_locked_at` as "edits to the content will be rejected" rather
 than testing signature state yourself.
 
-Each signature records `signed_document_hash` — a digest of the exact document that party signed.
+Each signature records `signed_document_hash`: a digest of the exact document that party signed.
 Two signatures on the same contract carrying different hashes means the content changed between
 them, which is the question the hash exists to answer.
 
@@ -847,23 +862,22 @@ Enlivy::setOrganizationId('org_xxx');
 $client = new EnlivyClient();
 
 try {
-    // 1. Get or create statuses
+    // 1. Find the statuses
     $statuses = $client->contractStatuses->list();
-    $draftStatus = null;
-    $activeStatus = null;
+    $byState = [];
 
     foreach ($statuses as $status) {
-        if ($status->contract_state === 'draft') $draftStatus ??= $status;
-        if ($status->contract_state === 'accepted') $activeStatus ??= $status;
+        $byState[$status->contract_state] ??= $status->id;
     }
+
+    $draftStatusId = $byState['draft'] ?? 'org_cont_stat_draft_xxx';
 
     // 2. Get prefix
     $prefixes = $client->contractPrefixes->list();
     $prefix = $prefixes->data[0] ?? $client->contractPrefixes->create([
         'name' => 'Service Agreements',
         'alias' => 'SA',
-        'next_number' => 1,
-        'padding' => 4,
+        'current_number' => 1,
     ]);
 
     // 3. Create the contract
@@ -871,13 +885,13 @@ try {
         'title' => 'Software Development Agreement',
         'organization_sender_user_id' => 'org_user_company_xxx',
         'organization_receiver_user_id' => 'org_user_client_xxx',
-        'organization_contract_status_id' => $draftStatus->id,
+        'organization_contract_status_id' => $draftStatusId,
         'organization_contract_prefix_id' => $prefix->id,
         'category' => 'core',
         'direction' => 'outbound',
         'source' => 'internal',
-        'issued_at' => date('Y-m-d'),
-        'ends_at' => date('Y-m-d', strtotime('+1 year')),
+        'issued_at' => gmdate('Y-m-d\TH:i:s\Z'),
+        'ends_at' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+1 year')),
 
         'content_introduction' => 'This Agreement is entered into by and between the parties identified below.',
 
@@ -908,6 +922,7 @@ try {
                 'last_name' => 'Name',
                 'organization_name' => 'Our Company SRL',
                 'organization_type' => 'SRL',
+                'contact_email_address' => 'ceo@example.com',
                 'appears_as_party' => true,
                 'is_signature_required' => true,
                 'order' => 1,
@@ -928,59 +943,45 @@ try {
                 'referenced_as_within_document' => 'Client',
             ],
         ],
+        'include' => ['contract_parties'],
     ]);
 
     echo "Contract created: {$contract->id}\n";
     echo "Number: {$contract->number}\n";
 
-    // 4. Request signatures
-    $clientSignature = $client->contractSignatures->create([
-        'organization_contract_id' => $contract->id,
-        'signer_name' => 'Client Representative',
-        'signer_email' => 'client@example.com',
-        'signer_role' => 'Client',
-        'order' => 1,
-    ]);
+    // 4. Read it before anybody is asked to sign
+    file_put_contents("contract-{$contract->number}.pdf", $client->contracts->download($contract->id));
 
-    $ourSignature = $client->contractSignatures->create([
-        'organization_contract_id' => $contract->id,
-        'signer_name' => 'Our CEO',
-        'signer_email' => 'ceo@ourcompany.com',
-        'signer_role' => 'Provider',
-        'order' => 2,
-    ]);
+    // 5. It is right: invite each party to sign
+    foreach ($contract->contract_parties->data as $party) {
+        $signature = $client->contractSignatures->create([
+            'organization_contract_id' => $contract->id,
+            'organization_contract_party_id' => $party->id,
+        ]);
+        $client->contractSignatures->send($signature->id);
+    }
 
     echo "Signature requests sent!\n";
 
-    // 5. Download PDF for review
-    $pdf = $client->contracts->download($contract->id);
-    file_put_contents("contract-{$contract->number}.pdf", $pdf);
-
-    echo "Contract PDF saved\n";
-
-    // 6. Later: Check signature status and activate
-    $signatures = $client->contractSignatures->list([
-        'organization_contract_id' => $contract->id,
-    ]);
-
-    $allSigned = true;
-    foreach ($signatures as $sig) {
-        if (!$sig->signed_at) {
-            $allSigned = false;
-            break;
-        }
-    }
-
-    if ($allSigned) {
-        $contract = $client->contracts->update($contract->id, [
-            'organization_contract_status_id' => $activeStatus->id,
-        ]);
-        echo "Contract is now active!\n";
-    }
-
 } catch (ValidationException $e) {
     echo "Error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
+}
+```
+
+The parties sign in their own time. When the event `contract.all_parties_signed` arrives, or from a job of yours, move
+the contract on. Only a status that waits for signatures and names the status after it does this by itself:
+
+```php
+<?php
+
+$contract = $client->contracts->retrieve('org_cont_xxx');
+
+if ($contract->signed_by_all_parties_at) {
+    $client->contracts->update($contract->id, [
+        'organization_contract_prefix_id' => $contract->organization_contract_prefix_id,
+        'organization_contract_status_id' => 'org_cont_stat_active_xxx',
+    ]);
 }
 ```
 

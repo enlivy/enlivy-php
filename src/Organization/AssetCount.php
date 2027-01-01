@@ -22,10 +22,15 @@ use Enlivy\EnlivyObject;
  * @property string|null $approved_by_user_id
  * @property bool $has_signed_document
  * @property string|null $created_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property EnlivyObject|null $lines
  * @property array|null $book_quantities
+ * @property (EnlivyObject&object{data: mixed})|null $approved_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $holder_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $movements
+ * @property (EnlivyObject&object{data: mixed})|null $organization_asset_place
  */
 class AssetCount extends ApiResource
 {

@@ -29,7 +29,6 @@ A movement's `kind` is read from its two sides:
 
 use Enlivy\EnlivyClient;
 use Enlivy\Enums\Asset\AssetCategories;
-use Enlivy\Enums\Asset\AssetDisposalKinds;
 
 $client = new EnlivyClient([
     'api_key' => '1|your_token',
@@ -49,7 +48,7 @@ $laptop = $client->assets->create([
     'moved_on' => '2027-01-12',
     'quantity' => 1,
     'to_organization_asset_place_id' => $office->id,
-    'organization_invoice_line_item_id' => 'org_inv_li_xxx', // the bill it came on
+    'organization_invoice_line_item_id' => 'org_invli_xxx', // the bill it came on
     'serial_number' => 'C02XK0XXJGH5',
     'inventory_number' => 'IT-014',
 ]);
@@ -60,17 +59,20 @@ $laptop = $client->assets->create([
 ```php
 <?php
 
+use Enlivy\Enums\Asset\AssetDisposalKinds;
+
 $handover = $client->assetMovements->create([
     'moved_on' => '2027-01-13',
-    'from_organization_asset_place_id' => $office->id,
+    'from_organization_asset_place_id' => 'org_assetplace_xxx',
     'to_organization_user_id' => 'org_user_xxx',
     'lines' => [
-        ['organization_asset_id' => $laptop->id, 'quantity' => 1],
+        ['organization_asset_id' => 'org_asset_xxx', 'quantity' => 1],
     ],
 ]);
 
 // Keep the paper the person signed: send the file to an upload link, then name it
 $link = $client->misc->createUploadLink(['model' => 'asset_movement', 'extension' => 'pdf']);
+// send the file to $link->url with $link->method
 $client->assetMovements->acknowledge($handover->id, ['source_file_name' => $link->file_name]);
 
 $pdf = $client->assetMovements->download($handover->id); // the signed paper
@@ -81,7 +83,7 @@ $client->assetMovements->create([
     'from_organization_user_id' => 'org_user_xxx',
     'disposal_kind' => AssetDisposalKinds::SCRAPPED->value,
     'lines' => [
-        ['organization_asset_id' => $laptop->id, 'quantity' => 1],
+        ['organization_asset_id' => 'org_asset_xxx', 'quantity' => 1],
     ],
 ]);
 ```
@@ -106,10 +108,10 @@ disposals.
 <?php
 
 $count = $client->assetCounts->create([
-    'organization_asset_place_id' => $office->id,
+    'organization_asset_place_id' => 'org_assetplace_xxx',
     'counted_on' => '2027-12-31',
     'lines' => [
-        ['organization_asset_id' => $laptop->id, 'counted_quantity' => 1],
+        ['organization_asset_id' => 'org_asset_xxx', 'counted_quantity' => 1],
     ],
 ]);
 
@@ -133,7 +135,7 @@ A type of category `goods_for_resale` makes its lots goods. Sales take them out 
 $january = [
     'issued_at_from' => '2027-01-01',
     'issued_at_to' => '2027-01-31',
-    'organization_asset_place_id' => $office->id,
+    'organization_asset_place_id' => 'org_assetplace_xxx',
 ];
 
 $waiting = $client->assetMovements->pending($january); // sales whose goods no paper took out yet

@@ -131,12 +131,12 @@ curl_setopt_array($ch, [
 $response = json_decode(curl_exec($ch));
 curl_close($ch);
 
-$accessToken = $response->access_token;   // eat_xxx
-$refreshToken = $response->refresh_token; // ert_xxx
-$expiresIn = $response->expires_in;       // 3600 seconds
-
-// Store tokens securely
-saveTokens($accessToken, $refreshToken);
+// Keep them with the user, encrypted
+$tokens = [
+    'access_token' => $response->access_token,   // eat_xxx
+    'refresh_token' => $response->refresh_token, // ert_xxx
+    'expires_in' => $response->expires_in,       // 3600 seconds
+];
 ```
 
 ### 3. Use Access Token
@@ -144,8 +144,10 @@ saveTokens($accessToken, $refreshToken);
 ```php
 <?php
 
+use Enlivy\EnlivyClient;
+
 $client = new EnlivyClient([
-    'access_token' => $accessToken,
+    'access_token' => 'eat_xxx',
     'organization_id' => 'org_xxx',
 ]);
 
@@ -166,18 +168,18 @@ curl_setopt_array($ch, [
         'grant_type' => 'refresh_token',
         'client_id' => 'oac_xxx',
         'client_secret' => 'your_client_secret',
-        'refresh_token' => $refreshToken,
+        'refresh_token' => 'ert_xxx',
     ]),
     CURLOPT_RETURNTRANSFER => true,
 ]);
 $response = json_decode(curl_exec($ch));
 curl_close($ch);
 
-$newAccessToken = $response->access_token;
-$newRefreshToken = $response->refresh_token;
-
-// Update stored tokens
-updateStoredTokens($newAccessToken, $newRefreshToken);
+// Both are new: keep them in place of the old ones
+$tokens = [
+    'access_token' => $response->access_token,
+    'refresh_token' => $response->refresh_token,
+];
 ```
 
 ### Auto-Refresh with SDK
@@ -185,21 +187,29 @@ updateStoredTokens($newAccessToken, $newRefreshToken);
 ```php
 <?php
 
+use Enlivy\EnlivyClient;
+
+$tokens = ['access_token' => 'eat_xxx', 'refresh_token' => 'ert_xxx']; // as you stored them
+
 $client = new EnlivyClient([
-    'access_token' => $accessToken,
-    'refresh_token' => $refreshToken,
+    'access_token' => $tokens['access_token'],
+    'refresh_token' => $tokens['refresh_token'],
     'client_id' => 'oac_xxx',
     'client_secret' => 'your_client_secret',
     'organization_id' => 'org_xxx',
-    'on_token_refresh' => function ($newAccess, $newRefresh) {
-        // Update stored tokens automatically
-        updateStoredTokens($newAccess, $newRefresh);
+    'on_token_refresh' => function (string $accessToken, string $refreshToken) use (&$tokens): void {
+        // Store both here, in place of the old ones
+        $tokens = ['access_token' => $accessToken, 'refresh_token' => $refreshToken];
     },
 ]);
 
 // Client will auto-refresh on 401
 $invoices = $client->invoices->list();
 ```
+
+Set `client_id` and `client_secret` once with `Enlivy::configure()` when many clients share them:
+[Global and Per-Client Credentials](authentication.md#global-and-per-client-credentials). A token that can
+no longer be renewed is a `401` `AuthenticationException`, whose `getRefusalCode()` is `invalid_token`.
 
 A refresh token lapses after 90 days without use. Refreshing rotates it: always store the new
 refresh token. Presenting a refresh token that was already rotated, more than a minute after its
@@ -214,7 +224,7 @@ $ch = curl_init('https://api.enlivy.com/oauth/token/revoke');
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => http_build_query([
-        'token' => $accessToken,
+        'token' => 'eat_xxx',
         'client_id' => 'oac_xxx',
         'client_secret' => 'your_client_secret',
     ]),
@@ -382,16 +392,18 @@ class OAuthCallbackHandler
         // Save to your database
     }
 }
+
+(new OAuthCallbackHandler())->handleCallback($_GET['code'], $_GET['state']);
 ```
 
 ## Security Best Practices
 
-1. **Store secrets securely** - Never expose client secrets in client-side code
-2. **Use HTTPS** - All redirect URIs must use HTTPS
-3. **Validate state** - Always verify the state parameter to prevent CSRF
-4. **Minimal scopes** - Request only the scopes you need
-5. **Rotate tokens** - Use refresh tokens to obtain new access tokens
-6. **Secure storage** - Encrypt tokens at rest in your database
+1. **Store secrets securely**: Never expose client secrets in client-side code
+2. **Use HTTPS**: All redirect URIs must use HTTPS
+3. **Validate state**: Always verify the state parameter to prevent CSRF
+4. **Minimal scopes**: Request only the scopes you need
+5. **Rotate tokens**: Use refresh tokens to obtain new access tokens
+6. **Secure storage**: Encrypt tokens at rest in your database
 
 ## Related
 

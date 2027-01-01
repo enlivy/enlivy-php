@@ -32,6 +32,17 @@ class ContractSignatureNotificationLogService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     organization_contract_id?: string,
+     *     organization_contract_signature_id?: string,
+     *     ids?: string|array<string>,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<ContractSignatureNotificationLog>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -44,11 +55,12 @@ class ContractSignatureNotificationLogService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): ContractSignatureNotificationLog
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
         /** @var ContractSignatureNotificationLog */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 }

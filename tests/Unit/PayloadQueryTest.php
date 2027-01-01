@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Enlivy\Tests\Unit;
 
-use Enlivy\HttpClient\CurlClient;
+use Enlivy\Util\Payload;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,13 +12,11 @@ use PHPUnit\Framework\TestCase;
  * narrows an irreversible purge with `entities`, and a param that never reaches the wire
  * would empty everything instead of the subset asked for.
  */
-final class CurlClientQueryTest extends TestCase
+final class PayloadQueryTest extends TestCase
 {
     private function build(string $method, string $url, ?array $params): string
     {
-        $reflection = new \ReflectionMethod(CurlClient::class, 'appendQuery');
-
-        return (string) $reflection->invoke(null, $method, $url, $params);
+        return Payload::of($method, $url, $params)->request([], 30)->url;
     }
 
     public function testDeleteParamsTravelOnTheQueryString(): void
@@ -78,11 +76,11 @@ final class CurlClientQueryTest extends TestCase
         $this->assertSame([$bare, ['name' => 'a']], $this->moveInclude($bare, ['include' => [], 'name' => 'a']));
     }
 
-    /** @return array{string, array<string, mixed>} */
+    /** @return array{string, array<int|string, mixed>} */
     private function moveInclude(string $url, array $params): array
     {
-        $reflection = new \ReflectionMethod(CurlClient::class, 'moveIncludeToQuery');
+        $request = Payload::of('POST', $url, $params)->request([], 30);
 
-        return $reflection->invoke(null, 'POST', $url, $params);
+        return [$request->url, $request->multipart ?? json_decode((string) $request->body, true)];
     }
 }

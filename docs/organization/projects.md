@@ -6,24 +6,16 @@ Organize work with projects and team members. Projects support multilingual titl
 
 ### Multilingual Support
 
-Projects use `title_lang_map` and `description_lang_map` for multilingual content:
-
-```php
-'title_lang_map' => [
-    'en' => 'Website Redesign Q1 2026',
-    'ro' => 'Redesign Website Q1 2026',
-],
-'description_lang_map' => [
-    'en' => 'Complete redesign of company website',
-    'ro' => 'Redesign complet al website-ului companiei',
-]
-```
+A project's title and description are one text a language, in `title_lang_map` and `description_lang_map`:
+`['en' => 'Website Redesign', 'ro' => 'Redesign Website']`.
 
 ### Locale Configuration
 
 Projects can specify available locales and a default locale:
 - `locale_list`: Array of available locales for the project
 - `locale`: Default/primary locale (must be in locale_list)
+
+Send the two together: each requires the other.
 
 ## Creating a Project
 
@@ -87,7 +79,7 @@ echo "Project created: {$project->id}\n";
 $projects = $client->projects->list();
 
 foreach ($projects as $project) {
-    $title = $project->title_lang_map['en'] ?? array_values($project->title_lang_map)[0] ?? 'Untitled';
+    $title = $project->title_lang_map['en'] ?? array_values(iterator_to_array($project->title_lang_map ?? []))[0] ?? 'Untitled';
     echo "{$project->id}: {$title}\n";
 }
 ```
@@ -138,14 +130,14 @@ echo "Project: {$project->id}\n";
 
 // Display titles in all languages
 echo "Titles:\n";
-foreach ($project->title_lang_map as $lang => $title) {
+foreach ($project->title_lang_map ?? [] as $lang => $title) {
     $isPrimary = ($lang === $project->locale) ? ' (primary)' : '';
     echo "  [{$lang}]: {$title}{$isPrimary}\n";
 }
 
 // Display descriptions
 echo "Descriptions:\n";
-foreach ($project->description_lang_map as $lang => $desc) {
+foreach ($project->description_lang_map ?? [] as $lang => $desc) {
     echo "  [{$lang}]: {$desc}\n";
 }
 
@@ -182,9 +174,7 @@ echo "Updated project: {$project->id}\n";
 <?php
 
 // Soft delete
-$project = $client->projects->delete('org_proj_xxx');
-
-echo "Deleted at: {$project->deleted_at}\n";
+$client->projects->delete('org_proj_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Project
@@ -192,9 +182,7 @@ echo "Deleted at: {$project->deleted_at}\n";
 ```php
 <?php
 
-$project = $client->projects->restore('org_proj_xxx');
-
-echo "Restored: {$project->id}\n";
+$client->projects->restore('org_proj_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Tagging Projects
@@ -202,13 +190,13 @@ echo "Restored: {$project->id}\n";
 ```php
 <?php
 
-// Add existing tags by id or alias (create them with $client->tags)
-$client->projects->addTag('org_proj_xxx', 'priority');
-$client->projects->addTag('org_proj_xxx', 'q1-2026');
+// The id of a tag that exists: see tags.md to find or create one. One the record already has is a 422
+$client->projects->addTag('org_proj_xxx', 'org_tag_xxx');
 
-// Remove tags
-$client->projects->removeTag('org_proj_xxx', 'priority');
+$client->projects->removeTag('org_proj_xxx', 'org_tag_xxx');
 ```
+
+See [Tags](tags.md).
 
 ## Project Members
 
@@ -227,6 +215,8 @@ $member = $client->projectMembers->create('org_proj_xxx', [
 
 echo "Added member: {$member->id}\n";
 ```
+
+Somebody who is a member already is not added twice: the call changes their role to the one you send.
 
 ### List Members
 
@@ -259,6 +249,8 @@ $client->projectMembers->update('org_proj_xxx', 'org_user_xxx', [
 
 $client->projectMembers->delete('org_proj_xxx', 'org_user_xxx');
 ```
+
+The access grants made to that person in this project go with the membership, so adding them again does not bring those back.
 
 ## Portal Access
 
@@ -293,6 +285,9 @@ foreach ($project->resource_bundle_attachments->data ?? [] as $attachment) {
 |-------|------|-------------|
 | `locale` | string | Default locale (must be in locale_list) |
 | `locale_list` | array | Available locales for the project |
+| `branding_name` | string | The name shown in place of the organization's |
+| `branding_logo_organization_file_id`, `branding_icon_organization_file_id` | string | Files with its logo and icon |
+| `default_organization_prospect_stage_id`, `default_inbound_organization_prospect_stage_id` | string | The stage a new prospect starts in |
 
 ### Include Options
 
@@ -343,7 +338,7 @@ try {
         }
     }
 
-    $teamMembers = ['org_user_pm_xxx', 'org_user_dev1_xxx', 'org_user_dev2_xxx'];
+    $teamMembers = ['org_user_manager_xxx', 'org_user_dev1_xxx', 'org_user_dev2_xxx'];
 
     foreach ($teamMembers as $userId) {
         $client->projectMembers->create($project->id, [
@@ -363,16 +358,14 @@ try {
         'abilities' => ['view'],
     ]);
 
-    // 4. Tag project
-    $client->projects->addTag($project->id, 'enterprise');
-    $client->projects->addTag($project->id, '2026');
-    $client->projects->addTag($project->id, 'crm');
+    // 4. Tag project: see tags.md
+    $client->projects->addTag($project->id, 'org_tag_xxx');
 
     echo "Project setup complete!\n";
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

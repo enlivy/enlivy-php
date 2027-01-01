@@ -36,10 +36,15 @@ use Enlivy\EnlivyObject;
  * @property bool $has_filings
  * @property EnlivyObject|null $confirmation
  * @property string|null $created_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property string|null $deleted_by_user_id
+ * @property mixed $corrects
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $filings
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $tax_filing_period
  */
 class TaxReturnFile extends ApiResource
 {

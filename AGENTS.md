@@ -85,6 +85,13 @@ $portal = new \Enlivy\EnlivyPortalClient([
 
 ## Conventions
 
+### Fields
+
+- The fields of `$params` are written by `composer fields` from `tests/Fixtures/contract.json`, the API's public
+  document as the SDK keeps it. Never write them by hand: write prose above them, which the tool keeps.
+- `$params` has no default value where the API always requires a field.
+- Text is built by interpolation (`"{$id}/file"`) or by joining, whichever reads better.
+
 ### Includes & filters
 
 - Include keys are always `snake_case` in `AVAILABLE_INCLUDES` and must match
@@ -121,6 +128,7 @@ class EntityService extends AbstractService
     public const array AVAILABLE_INCLUDES = ['organization'];
     public const array AVAILABLE_FILTERS = ['status'];
 
+    /** @param array{status?: 'open'|'closed', limit?: int, page?: int} $params */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
     {
         $this->validateIncludes($params);
@@ -133,16 +141,17 @@ class EntityService extends AbstractService
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
     // create / update / delete follow the same shape
 }
 ```
 
-Mandatory: every service uses `HasIncludes`; every service with `list()` also
+Mandatory: every value written into a path goes through `$this->segment()`, which refuses an empty
+one and any that would change the path; every service uses `HasIncludes`; every service with `list()` also
 uses `HasFilters`; every non-list method accepting `$params` with possible
 includes calls `$this->validateIncludes($params)`. Optional concern traits:
-`HasRestore`, `HasTagging`, `HasDownload`, `HasImports`, `HasReorder`.
+`HasRestore` (answers a status), `HasRecordRestore`, `HasTagging`, `HasDownload`, `HasImports`, `HasReorder`.
 
 ### Adding a resource/service
 
@@ -153,7 +162,8 @@ includes calls `$this->validateIncludes($params)`. Optional concern traits:
 4. Register it in the relevant service factory.
 5. Add the `@property` line to the client docblock.
 6. Add/extend the matching page in `docs/`.
-7. Run the quality gate.
+7. Run `composer fields`, which writes the fields of each method.
+8. Run the quality gate.
 
 When modifying an existing feature, update the service (includes/filters/
 methods), the resource if fields changed, the matching `docs/*.md`, and remove
@@ -167,7 +177,10 @@ any stale PHPDoc.
 composer test          # PHPUnit — must be green
 composer stan          # PHPStan level 5 — zero errors
 composer qa            # both of the above
+composer fields        # writes the fields of each method; 0 files when they are in step
 ```
+
+When the API changes, `composer contract -- <its OpenAPI document>` reads the document again before `composer fields`.
 
 Maintainers additionally run an internal hygiene check before merge that fails
 on any reference to the upstream API's internals (principle 1). You don't need
@@ -182,7 +195,9 @@ comments minimal.
 | camelCase include keys | SDK allows includes the API rejects |
 | Adding a date-range filter where unsupported | SDK validates a filter the API ignores |
 | Missing `HasIncludes`/`HasFilters` | invalid includes/filters reach the API silently |
+| Fields of `$params` written by hand | the next `composer fields` replaces them |
 | Copying includes/filters between services | wrong contract for the entity |
+| A bare `{$id}` in a path | an id can change which endpoint is called |
 | Provenance/verbose comments | leaks internal info; violates principle 2 |
 | Stale PHPDoc after removing an include/filter | misleading public docs |
 

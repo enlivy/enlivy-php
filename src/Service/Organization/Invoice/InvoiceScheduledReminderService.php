@@ -36,8 +36,15 @@ class InvoiceScheduledReminderService extends AbstractService
     /**
      * `from` defaults to now and `to` to 30 days out, capped at 366. The window
      * is clamped server-side, so read `meta.to` back rather than assuming the
-     * one you asked for was honoured.
+     * one you asked for was honored.
      *
+     * @param array{
+     *     organization_invoice_id?: string,
+     *     from?: string,
+     *     to?: string,
+     *     type?: 'email_reminder_upcoming'|'email_reminder_overdue',
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<EnlivyObject>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection

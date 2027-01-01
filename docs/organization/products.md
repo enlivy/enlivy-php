@@ -6,17 +6,8 @@ Manage your product and service catalog. Products support multi-currency pricing
 
 ### Multi-Currency Pricing
 
-Products use a `price_map` object instead of a single price/currency:
-
-```php
-'price_map' => [
-    'EUR' => 150.00,
-    'USD' => 165.00,
-    'RON' => 750.00,
-]
-```
-
-When a product has multiple currencies, you must specify `primary_currency`.
+A product holds its prices in `price_map`, one a currency: `['EUR' => 150.00, 'USD' => 165.00, 'RON' => 750.00]`.
+A `price_map` of two currencies or more needs `primary_currency` beside it, on an update too.
 
 ### Product Types
 
@@ -26,6 +17,7 @@ When a product has multiple currencies, you must specify `primary_currency`.
 | `digital` | Software, licenses, downloads |
 | `physical` | Physical goods requiring shipping |
 | `bonus` | Complimentary items, discounts |
+| `penalty` | Penalties and fees for breach |
 
 ## Creating Products
 
@@ -64,7 +56,7 @@ $service = $client->products->create([
     'unit_code' => 'HUR',
 
     // Tax configuration - tax treatment derives from the assigned tax class
-    'organization_tax_class_id' => 'org_tax_xxx',
+    'organization_tax_class_id' => 'org_tax_class_xxx',
 
     // Unique identifier (optional)
     'alias' => 'consult-hour',
@@ -95,7 +87,7 @@ $product = $client->products->create([
     // Required when multiple currencies
     'primary_currency' => 'EUR',
 
-    'organization_tax_class_id' => 'org_tax_xxx',
+    'organization_tax_class_id' => 'org_tax_class_xxx',
     'alias' => 'license-annual',
     'is_sold' => true,
 ]);
@@ -114,7 +106,7 @@ $physical = $client->products->create([
     'price_map' => [
         'EUR' => 49.99,
     ],
-    'organization_tax_class_id' => 'org_tax_xxx',
+    'organization_tax_class_id' => 'org_tax_class_xxx',
     'alias' => 'stand-001',
 
     // Product identifiers (barcodes)
@@ -136,7 +128,7 @@ $product = $client->products->create([
     'type' => 'service',
     'name_lang_map' => ['en' => 'IT Consulting Services'],
     'price_map' => ['EUR' => 200.00],
-    'organization_tax_class_id' => 'org_tax_xxx',
+    'organization_tax_class_id' => 'org_tax_class_xxx',
 
     // Billing unit, as a UN/ECE code
     'unit_code' => 'HUR',
@@ -162,7 +154,7 @@ $product = $client->products->create([
     'type' => 'digital',
     'name_lang_map' => ['en' => 'Premium Plan'],
     'price_map' => ['EUR' => 99.00],
-    'organization_tax_class_id' => 'org_tax_xxx',
+    'organization_tax_class_id' => 'org_tax_class_xxx',
 
     // Link to Stripe product IDs
     'stripe_product_id_list' => [
@@ -184,9 +176,9 @@ $product = $client->products->create([
 $products = $client->products->list();
 
 foreach ($products as $product) {
-    $name = $product->name_lang_map['en'] ?? array_values($product->name_lang_map)[0] ?? 'Unnamed';
-    $price = $product->price_map[$product->primary_currency ?? array_keys($product->price_map)[0]] ?? 0;
-    $currency = $product->primary_currency ?? array_keys($product->price_map)[0];
+    $name = $product->name_lang_map['en'] ?? array_values(iterator_to_array($product->name_lang_map ?? []))[0] ?? 'Unnamed';
+    $currency = $product->primary_currency ?? array_key_first(iterator_to_array($product->price_map ?? []));
+    $price = $product->price_map[$currency ?? ''] ?? 0;
 
     echo "{$product->alias}: {$name} - {$price} {$currency}\n";
 }
@@ -197,9 +189,10 @@ foreach ($products as $product) {
 ```php
 <?php
 
-// Filter by type
+// Find services: a search that reads the type alone
 $services = $client->products->list([
-    'type' => 'service',
+    'q' => 'service',
+    'q_in' => ['type'],
 ]);
 
 // Filter by sale status
@@ -241,13 +234,13 @@ echo "Type: {$product->type}\n";
 echo "Alias: {$product->alias}\n";
 
 // Display prices
-foreach ($product->price_map as $currency => $price) {
+foreach ($product->price_map ?? [] as $currency => $price) {
     $marker = ($currency === $product->primary_currency) ? ' (primary)' : '';
     echo "Price: {$price} {$currency}{$marker}\n";
 }
 
 // Display names in all languages
-foreach ($product->name_lang_map as $lang => $name) {
+foreach ($product->name_lang_map ?? [] as $lang => $name) {
     echo "Name [{$lang}]: {$name}\n";
 }
 ```
@@ -259,9 +252,10 @@ foreach ($product->name_lang_map as $lang => $name) {
 
 $product = $client->products->update('org_prod_xxx', [
     'price_map' => [
-        'EUR' => 175.00, // Updated price
+        'EUR' => 175.00,
         'USD' => 190.00,
     ],
+    'primary_currency' => 'EUR',
     'name_lang_map' => [
         'en' => 'Senior Consulting Hour',
         'ro' => 'Ora Consultanta Senior',
@@ -277,9 +271,7 @@ echo "Updated product: {$product->id}\n";
 <?php
 
 // Soft delete
-$product = $client->products->delete('org_prod_xxx');
-
-echo "Deleted at: {$product->deleted_at}\n";
+$client->products->delete('org_prod_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Deleted Product
@@ -287,9 +279,7 @@ echo "Deleted at: {$product->deleted_at}\n";
 ```php
 <?php
 
-$product = $client->products->restore('org_prod_xxx');
-
-echo "Restored product: {$product->id}\n";
+$client->products->restore('org_prod_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Tagging Products
@@ -297,13 +287,13 @@ echo "Restored product: {$product->id}\n";
 ```php
 <?php
 
-// Add existing tags by id or alias (create them with $client->tags)
-$client->products->addTag('org_prod_xxx', 'featured');
-$client->products->addTag('org_prod_xxx', 'bestseller');
+// The id of a tag that exists: see tags.md to find or create one. One the record already has is a 422
+$client->products->addTag('org_prod_xxx', 'org_tag_xxx');
 
-// Remove tags
-$client->products->removeTag('org_prod_xxx', 'featured');
+$client->products->removeTag('org_prod_xxx', 'org_tag_xxx');
 ```
+
+See [Tags](tags.md).
 
 ## Using Products in Invoices
 
@@ -314,6 +304,7 @@ When creating invoices, you can reference products:
 
 $invoice = $client->invoices->create([
     'organization_receiver_user_id' => 'org_user_xxx',
+    'organization_invoice_prefix_id' => 'org_invpfx_xxx',
     'status' => 'draft',
     'currency' => 'EUR',
     'source' => 'internal',
@@ -333,7 +324,7 @@ $invoice = $client->invoices->create([
             'quantity' => 1,
             'price' => 500.00,
             'type' => 'service',
-            'organization_tax_class_id' => 'org_tax_xxx',
+            'organization_tax_class_id' => 'org_tax_class_xxx',
         ],
     ],
 ]);
@@ -345,20 +336,21 @@ $invoice = $client->invoices->create([
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `type` | string | Product type: `service`, `digital`, `physical`, `bonus` |
+| `type` | string | `service`, `digital`, `physical`, `bonus` or `penalty` |
 | `price_map` | object | Currency-price mapping (e.g., `{"EUR": 100.00}`) |
 
 ### Optional Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `alias` | string | Unique identifier (alphanumeric, dashes) |
+| `alias` | string | Unique identifier (letters, digits, dashes, underscores) |
 | `name_lang_map` | object | Name by language (e.g., `{"en": "Name", "ro": "Nume"}`) |
 | `description_lang_map` | object | Description by language |
 | `unit_code` | string | Billing unit as a UN/ECE code (`HUR`, `DAY`, `H87`, …) |
+| `note_lang_map` | object | Note by language |
 | `description` | string | Plain text description |
 | `organization_tax_class_id` | string | Tax class ID (determines the product's tax treatment) |
-| `primary_currency` | string | Primary currency when multiple prices exist |
+| `primary_currency` | string | Required when `price_map` has two currencies or more |
 | `invoice_schema_map` | object | PEPPOL e-invoicing fields |
 | `stripe_product_id_list` | array | Linked Stripe product IDs |
 | `ean_number` | string | EAN barcode number |
@@ -397,8 +389,8 @@ Enlivy::setOrganizationId('org_xxx');
 $client = new EnlivyClient();
 
 try {
-    // 1. Create tax class first (see taxes.md)
-    $taxClass = $client->taxClasses->list(['type' => 'standard'])->data[0];
+    // 1. The tax class of what you sell: see Finding the Tax Class to Use in taxes.md
+    $taxClass = $client->taxClasses->retrieve('org_tax_class_xxx');
 
     // 2. Create service product
     $consulting = $client->products->create([
@@ -431,9 +423,8 @@ try {
         'is_sold' => true,
     ]);
 
-    // 4. Tag products
-    $client->products->addTag($consulting->id, 'featured');
-    $client->products->addTag($consulting->id, 'services');
+    // 4. Tag it: see tags.md
+    $client->products->addTag($consulting->id, 'org_tag_xxx');
 
     echo "Product catalog created successfully!\n";
     echo "Consulting: {$consulting->id}\n";
@@ -441,7 +432,7 @@ try {
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

@@ -31,6 +31,17 @@ class AccountingJournalService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     kind?: 'sales'|'purchases'|'bank'|'cash'|'payroll'|'general'|'opening'|'closing'
+     *         |\Enlivy\Enums\Accounting\JournalKinds,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<AccountingJournal>
      */
     public function list(array $params = [], ?RequestOptions $opts = null): Collection
@@ -43,15 +54,27 @@ class AccountingJournalService extends AbstractService
         return $this->requestCollection('GET', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /** @param array{include?: string|array<value-of<self::AVAILABLE_INCLUDES>>, organization_id?: string|null} $params */
     public function retrieve(string $id, array $params = [], ?RequestOptions $opts = null): AccountingJournal
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingJournal */
-        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('GET', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     code: string,
+     *     name: string,
+     *     kind: 'sales'|'purchases'|'bank'|'cash'|'payroll'|'general'|'opening'|'closing'
+     *         |\Enlivy\Enums\Accounting\JournalKinds,
+     *     number_format?: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(array $params, ?RequestOptions $opts = null): AccountingJournal
     {
         $this->validateIncludes($params);
@@ -61,19 +84,31 @@ class AccountingJournalService extends AbstractService
         return $this->request('POST', $this->orgPath($orgId, self::RESOURCE), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     code?: string,
+     *     name?: string,
+     *     kind?: 'sales'|'purchases'|'bank'|'cash'|'payroll'|'general'|'opening'|'closing'
+     *         |\Enlivy\Enums\Accounting\JournalKinds,
+     *     number_format?: string,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $id, array $params, ?RequestOptions $opts = null): AccountingJournal
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var AccountingJournal */
-        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$id}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, self::RESOURCE . "/{$this->segment($id)}"), $params, $opts, EnlivyObject::class);
     }
 }

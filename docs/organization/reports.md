@@ -13,7 +13,7 @@ Report Schema (defines structure)
     +-- Schema Fields (define inputs)
     |
 Report (instance with filled data)
-    +-- report_map (field values)
+    +-- report_map (the answers, by field id)
 ```
 
 ### Workflow
@@ -55,8 +55,7 @@ $client = new EnlivyClient([
 ]);
 
 $schema = $client->reportSchemas->create([
-    'kind' => 'work_report',
-    'acknowledgement' => 'required',
+    'kind' => 'general',
     'title' => 'Weekly Sales Report',
     'title_lang_map' => ['en' => 'Weekly Sales Report'],
     'description_lang_map' => ['en' => 'Track weekly sales performance'],
@@ -97,59 +96,56 @@ Define fields within a schema.
 <?php
 
 // Text field
-$client->reportSchemaFields->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
-    'name' => 'summary',
-    'label' => 'Summary',
+$summary = $client->reportSchemaFields->create('org_repschema_xxx', [
+    'title' => 'Summary',
     'type' => 'text',
     'is_required' => true,
     'order' => 1,
 ]);
 
 // Number field
-$client->reportSchemaFields->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
-    'name' => 'deals_closed',
-    'label' => 'Deals Closed',
+$dealsClosed = $client->reportSchemaFields->create('org_repschema_xxx', [
+    'title' => 'Deals Closed',
     'type' => 'number',
     'is_required' => true,
     'order' => 2,
 ]);
 
-// Currency field
-$client->reportSchemaFields->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
-    'name' => 'revenue',
-    'label' => 'Total Revenue',
-    'type' => 'currency',
+// Amount of money
+$revenue = $client->reportSchemaFields->create('org_repschema_xxx', [
+    'title' => 'Total Revenue',
+    'type' => 'number_currency',
     'is_required' => true,
     'order' => 3,
-    'options' => ['currency' => 'EUR'],
 ]);
 
 // Date field
-$client->reportSchemaFields->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
-    'name' => 'week_ending',
-    'label' => 'Week Ending',
+$weekEnding = $client->reportSchemaFields->create('org_repschema_xxx', [
+    'title' => 'Week Ending',
     'type' => 'date',
     'is_required' => true,
     'order' => 4,
 ]);
 
-// Select field
-$client->reportSchemaFields->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
-    'name' => 'performance',
-    'label' => 'Performance Rating',
+// Select field: its choices, per language
+$performance = $client->reportSchemaFields->create('org_repschema_xxx', [
+    'title' => 'Performance Rating',
     'type' => 'select',
     'is_required' => false,
     'order' => 5,
-    'options' => [
-        'choices' => ['Excellent', 'Good', 'Average', 'Below Average'],
+    'options_lang_map' => [
+        'en' => [
+            ['key' => 'excellent', 'value' => 'Excellent'],
+            ['key' => 'good', 'value' => 'Good'],
+            ['key' => 'average', 'value' => 'Average'],
+        ],
     ],
 ]);
 ```
+
+The first argument is the schema's id. `title` and `type` are required; `title_lang_map`,
+`description_lang_map` and `instructions_lang_map` hold their texts per language, up to 100 choices fit in a
+language, and `default` presets the answer. A report answers a field under the field's id.
 
 ### Field Types
 
@@ -157,16 +153,24 @@ $client->reportSchemaFields->create([
 |------|-------------|
 | `text` | Single line text |
 | `textarea` | Multi-line text |
+| `editor` | Formatted text |
 | `number` | Numeric value |
-| `currency` | Money amount |
-| `date` | Date picker |
+| `number_currency` | Money amount |
+| `number_percentage` | Percentage |
+| `date` | Date |
 | `datetime` | Date and time |
-| `select` | Dropdown selection |
-| `multiselect` | Multiple selection |
-| `checkbox` | Boolean true/false |
-| `file` | File upload |
+| `select`, `radio` | One of the choices in `options_lang_map` |
+| `checkbox` | Choices from `options_lang_map` |
+| `true_false` | Yes or no |
+| `timesheet`, `timesheet_with_text` | Spans of worked time, added up in the report's `worked_minutes` |
+| `organization_user` | A person of the organization |
+| `organization_user_role` | A role of the organization |
+
+The values are `Enums\Fields`.
 
 ## Creating Reports
+
+`report_map` holds the answers, each under the id of its field. The samples name the fields created above by made-up ids.
 
 ### Basic Report
 
@@ -175,16 +179,16 @@ $client->reportSchemaFields->create([
 
 $report = $client->reports->create([
     // Required fields
-    'organization_report_schema_id' => 'org_schema_xxx',
+    'organization_report_schema_id' => 'org_repschema_xxx',
     'organization_user_id' => 'org_user_xxx', // Who submitted the report
 
-    // Report data (matches schema fields)
+    // The answers, by the id of the field
     'report_map' => [
-        'summary' => 'Strong week with 3 major deals closed.',
-        'deals_closed' => 5,
-        'revenue' => 45000.00,
-        'week_ending' => '2026-02-08',
-        'performance' => 'Excellent',
+        'org_rep_sch_f_summary' => 'Strong week with 3 major deals closed.',
+        'org_rep_sch_f_deals' => 5,
+        'org_rep_sch_f_revenue' => 45000.00,
+        'org_rep_sch_f_week' => '2026-02-08',
+        'org_rep_sch_f_performance' => 'excellent',
     ],
 ]);
 
@@ -197,15 +201,15 @@ echo "Report created: {$report->id}\n";
 <?php
 
 $report = $client->reports->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
+    'organization_report_schema_id' => 'org_repschema_xxx',
     'organization_user_id' => 'org_user_xxx',
     'organization_project_id' => 'org_proj_xxx', // Link to project
 
     'report_map' => [
-        'summary' => 'Project milestone completed ahead of schedule.',
-        'deals_closed' => 2,
-        'revenue' => 30000.00,
-        'week_ending' => '2026-02-08',
+        'org_rep_sch_f_summary' => 'Project milestone completed ahead of schedule.',
+        'org_rep_sch_f_deals' => 2,
+        'org_rep_sch_f_revenue' => 30000.00,
+        'org_rep_sch_f_week' => '2026-02-08',
     ],
 ]);
 ```
@@ -216,7 +220,7 @@ $report = $client->reports->create([
 <?php
 
 $report = $client->reports->create([
-    'organization_report_schema_id' => 'org_repschema_xxx',
+    'organization_report_schema_id' => 'org_repschema_work', // a schema whose kind is work_report
     'organization_user_id' => 'org_user_xxx',
     'period_from' => '2026-10-01',
     'period_to' => '2026-10-15',
@@ -227,7 +231,7 @@ $report = $client->reports->create([
         ['type' => 'contract', 'id' => 'org_cont_xxx'],
     ],
     'report_map' => [
-        'summary' => 'Phase one delivered.',
+        'org_rep_sch_f_work_summary' => 'Phase one delivered.', // a field of that schema
     ],
 ]);
 
@@ -248,7 +252,7 @@ echo "{$report->status}, {$report->worked_minutes} minutes\n";
 <?php
 
 $report = $client->reports->create([
-    'organization_report_schema_id' => 'org_schema_xxx',
+    'organization_report_schema_id' => 'org_repschema_xxx',
     'organization_user_id' => 'org_user_xxx',
 
     // Optional metadata
@@ -256,11 +260,11 @@ $report = $client->reports->create([
     'report_date' => '2026-02-08', // Date of the report (Y-m-d)
 
     'report_map' => [
-        'summary' => 'Weekly performance summary.',
-        'deals_closed' => 4,
-        'revenue' => 38000.00,
-        'week_ending' => '2026-02-08',
-        'performance' => 'Good',
+        'org_rep_sch_f_summary' => 'Weekly performance summary.',
+        'org_rep_sch_f_deals' => 4,
+        'org_rep_sch_f_revenue' => 38000.00,
+        'org_rep_sch_f_week' => '2026-02-08',
+        'org_rep_sch_f_performance' => 'good',
     ],
 ]);
 ```
@@ -287,14 +291,14 @@ foreach ($reports as $report) {
 <?php
 
 $reports = $client->reports->list([
-    'organization_report_schema_id' => 'org_schema_xxx',
+    'organization_report_schema_id' => 'org_repschema_xxx',
     'include' => ['report_schema', 'organization_user'],
 ]);
 
 foreach ($reports as $report) {
     echo "Report by {$report->organization_user?->data->first_name}\n";
-    echo "  Revenue: {$report->report_map['revenue']}\n";
-    echo "  Deals: {$report->report_map['deals_closed']}\n";
+    echo "  Revenue: {$report->report_map['org_rep_sch_f_revenue']}\n";
+    echo "  Deals: {$report->report_map['org_rep_sch_f_deals']}\n";
 }
 ```
 
@@ -355,7 +359,7 @@ opens is what the reader's own portal shows them.
 ```php
 <?php
 
-$report = $client->reports->retrieve('org_report_xxx', [
+$report = $client->reports->retrieve('org_rep_xxx', [
     'include' => ['report_schema', 'organization_user', 'organization_project'],
 ]);
 
@@ -368,7 +372,7 @@ if ($project = $report->organization_project?->data) {
 }
 
 echo "Data:\n";
-foreach ($report->report_map as $field => $value) {
+foreach ($report->report_map ?? [] as $field => $value) {
     echo "  {$field}: {$value}\n";
 }
 ```
@@ -377,7 +381,7 @@ foreach ($report->report_map as $field => $value) {
 
 | Field | Meaning |
 |-------|---------|
-| `status` | `draft` (the author's alone), `submitted` (final for its author), `acknowledged` (final for everyone) |
+| `status` | `draft` (in the portal its author's alone; the back office sees it too), `submitted` (final for its author), `acknowledged` (final for everyone) |
 | `acknowledgement` | The schema's: `none`, `optional` or `required` |
 | `awaiting_acknowledgement` | Submitted for a recipient under a schema that asks for acknowledgement, and not acknowledged yet |
 | `submitted_at`, `acknowledged_at`, `acknowledged_by_organization_user_id` | When it was submitted and acknowledged, and by whom |
@@ -387,6 +391,13 @@ Only the recipient acknowledges, from the customer portal:
 ```php
 <?php
 
+use Enlivy\EnlivyPortalClient;
+
+$portal = new EnlivyPortalClient([
+    'portal_token' => 'session-uuid-token',
+    'organization_id' => 'org_xxx',
+]);
+
 $report = $portal->reports->acknowledge('org_rep_xxx');
 ```
 
@@ -395,18 +406,20 @@ $report = $portal->reports->acknowledge('org_rep_xxx');
 ```php
 <?php
 
-$report = $client->reports->update('org_report_xxx', [
+$report = $client->reports->update('org_rep_xxx', [
     'report_map' => [
-        'summary' => 'Updated summary with additional notes.',
-        'deals_closed' => 6, // Corrected
-        'revenue' => 52000.00, // Updated
-        'week_ending' => '2026-02-08',
-        'performance' => 'Excellent',
+        'org_rep_sch_f_summary' => 'Updated summary with additional notes.',
+        'org_rep_sch_f_deals' => 6, // Corrected
+        'org_rep_sch_f_revenue' => 52000.00, // Updated
+        'org_rep_sch_f_week' => '2026-02-08',
+        'org_rep_sch_f_performance' => 'excellent',
     ],
 ]);
 
 echo "Report updated: {$report->id}\n";
 ```
+
+`report_map` replaces the answers that are there, so send all of them: one you leave out is gone.
 
 The back office may correct any report, acknowledged ones too, move it to another project or author,
 and switch it to another schema of the same kind (send `report_map` with it). A draft is submitted by
@@ -431,9 +444,7 @@ if ($report->author_portal_access['can_edit']) {
 <?php
 
 // Soft delete
-$report = $client->reports->delete('org_report_xxx');
-
-echo "Deleted at: {$report->deleted_at}\n";
+$client->reports->delete('org_rep_xxx'); // answers {"status": "ok"}
 ```
 
 ## Restoring a Report
@@ -441,9 +452,7 @@ echo "Deleted at: {$report->deleted_at}\n";
 ```php
 <?php
 
-$report = $client->reports->restore('org_report_xxx');
-
-echo "Restored: {$report->id}\n";
+$client->reports->restore('org_rep_xxx'); // a status too: read the record with retrieve()
 ```
 
 ## Field Reference
@@ -454,7 +463,7 @@ echo "Restored: {$report->id}\n";
 |-------|------|----------|-------------|
 | `organization_report_schema_id` | string | Yes | Schema ID defining report structure |
 | `organization_user_id` | string | Yes | User who submitted the report |
-| `report_map` | object | No | Field values (matches schema fields) |
+| `report_map` | object | No | The answers, by the id of the field |
 | `organization_project_id` | string | No | Link to project |
 | `locale` | string | No | Report locale |
 | `report_date` | date (Y-m-d) | No | Date of the report |
@@ -502,7 +511,8 @@ $compact = $client->reports->download('org_rep_xxx', ['layout' => 'compact', 'lo
 A submitted report can be emailed to its recipient, or to another address, with up to ten copies. It
 travels as it prints, with its PDF attached. A linked record shows its figures and a link only to a
 receiver whose Customer Portal opens it, and the portal button appears only when the receiver can open
-the report there. A draft is refused.
+the report there. A draft is refused, and so is an organization with no
+[email account connected](invoices.md#is-an-email-account-connected) (409).
 
 ```php
 <?php
@@ -561,6 +571,13 @@ lists every report waiting on anyone the reader can see; add the reader as recip
 ```php
 <?php
 
+use Enlivy\EnlivyPortalClient;
+
+$portal = new EnlivyPortalClient([
+    'portal_token' => 'session-uuid-token',
+    'organization_id' => 'org_xxx',
+]);
+
 $me = $portal->profile->retrieve();
 
 $toAcknowledge = $portal->reports->list([
@@ -579,6 +596,13 @@ reader downloads a report their access opens with `$portal->reports->download($i
 
 ```php
 <?php
+
+use Enlivy\EnlivyPortalClient;
+
+$portal = new EnlivyPortalClient([
+    'portal_token' => 'session-uuid-token',
+    'organization_id' => 'org_xxx',
+]);
 
 $recipients = $portal->projectMembers->reportRecipients('org_proj_xxx');
 
@@ -612,25 +636,22 @@ try {
 
     // 2. Add fields
     $fields = [
-        ['name' => 'month', 'label' => 'Month', 'type' => 'date', 'order' => 1, 'is_required' => true],
-        ['name' => 'new_customers', 'label' => 'New Customers', 'type' => 'number', 'order' => 2, 'is_required' => true],
-        ['name' => 'revenue', 'label' => 'Revenue', 'type' => 'currency', 'order' => 3, 'is_required' => true],
-        ['name' => 'churn_rate', 'label' => 'Churn Rate (%)', 'type' => 'number', 'order' => 4, 'is_required' => true],
-        ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea', 'order' => 5, 'is_required' => false],
+        'month' => ['title' => 'Month', 'type' => 'date', 'order' => 1, 'is_required' => true],
+        'new_customers' => ['title' => 'New Customers', 'type' => 'number', 'order' => 2, 'is_required' => true],
+        'revenue' => ['title' => 'Revenue', 'type' => 'number_currency', 'order' => 3, 'is_required' => true],
+        'churn_rate' => ['title' => 'Churn Rate', 'type' => 'number_percentage', 'order' => 4, 'is_required' => true],
+        'notes' => ['title' => 'Notes', 'type' => 'textarea', 'order' => 5, 'is_required' => false],
     ];
 
-    foreach ($fields as $field) {
-        $client->reportSchemaFields->create([
-            'organization_report_schema_id' => $schema->id,
-            ...$field,
-        ]);
+    $fieldIds = [];
+    foreach ($fields as $key => $field) {
+        $fieldIds[$key] = $client->reportSchemaFields->create($schema->id, $field)->id;
     }
 
     echo "Added " . count($fields) . " fields\n";
 
-    // 3. Get a user to submit the report
-    $users = $client->organizationUsers->list(['limit' => 1]);
-    $user = $users->data[0];
+    // 3. Name whose report it is
+    $user = $client->organizationUsers->retrieve('org_user_xxx');
 
     // 4. Create monthly report
     $report = $client->reports->create([
@@ -638,11 +659,11 @@ try {
         'organization_user_id' => $user->id,
         'report_date' => '2026-01-31',
         'report_map' => [
-            'month' => '2026-01-01',
-            'new_customers' => 47,
-            'revenue' => 125000.00,
-            'churn_rate' => 2.5,
-            'notes' => 'Strong start to the year. Focus on retention.',
+            $fieldIds['month'] => '2026-01-01',
+            $fieldIds['new_customers'] => 47,
+            $fieldIds['revenue'] => 125000.00,
+            $fieldIds['churn_rate'] => 2.5,
+            $fieldIds['notes'] => 'Strong start to the year. Focus on retention.',
         ],
     ]);
 
@@ -656,13 +677,13 @@ try {
     echo "\n--- Report Summary ---\n";
     echo "Schema: {$report->report_schema?->data->title}\n";
     echo "Submitted by: {$report->organization_user?->data->first_name}\n";
-    echo "New Customers: {$report->report_map['new_customers']}\n";
-    echo "Revenue: {$report->report_map['revenue']}\n";
-    echo "Churn Rate: {$report->report_map['churn_rate']}%\n";
+    echo "New Customers: {$report->report_map[$fieldIds['new_customers']]}\n";
+    echo "Revenue: {$report->report_map[$fieldIds['revenue']]}\n";
+    echo "Churn Rate: {$report->report_map[$fieldIds['churn_rate']]}%\n";
 
 } catch (ValidationException $e) {
     echo "Validation error: {$e->getMessage()}\n";
-    print_r($e->getErrors());
+    print_r($e->errors());
 }
 ```
 

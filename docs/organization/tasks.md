@@ -63,9 +63,9 @@ echo "{$task->title}: {$task->status}\n"; // not_started
 ```
 
 `title` is plain text of up to 255 characters and `content` up to 65,000. Each people or link list
-you send — `assignee_organization_user_ids` (up to 10), and `organization_invoice_ids`,
-`organization_prospect_ids` and `related_organization_task_ids` (20 links in all across the three,
-counting links other tasks made to this one) — replaces that list whole on `update()`. A list you
+you send replaces that list whole on `update()`: `assignee_organization_user_ids` (up to 10),
+`organization_invoice_ids`, `organization_prospect_ids` and `related_organization_task_ids` (20 links in all, counting
+links other tasks made to this one), and `organization_file_ids` (20 files of their own). A list you
 leave out is left alone, and an assignee you drop stays on as a follower.
 
 Only people who can see tasks can be assigned or mentioned, and only someone who can open an
@@ -89,7 +89,7 @@ $tasks = $client->tasks->list([
 ]);
 
 foreach ($tasks as $task) {
-    echo "{$task->title} — {$task->status}, due {$task->due_at}\n";
+    echo "{$task->title}: {$task->status}, due {$task->due_at}\n";
 
     foreach ($task->organization_task_participants->data ?? [] as $participant) {
         echo "  {$participant->role}: {$participant->organization_user_id}\n";
@@ -107,7 +107,7 @@ Filters worth knowing:
 | `participant_organization_user_id` | tasks someone is on, in any role |
 | `organization_invoice_id`, `organization_prospect_id`, `related_organization_task_id` | tasks linked to a record |
 | `parent_organization_task_id` / `is_subtask` | subtasks of a task, or only subtasks or only top-level tasks |
-| `unplaced` | open top-level tasks with no stage — the board's first column |
+| `unplaced` | open top-level tasks with no stage: the board's first column |
 | `due_at_from`, `due_at_to`, `completed_at_from` | date windows; `completed_at_from` keeps every task that is not completed |
 
 The reverse view is an include: invoices and prospects take `organization_tasks`.
@@ -187,7 +187,7 @@ $client->tasks->reopen('org_task_xxx', ['organization_task_stage_id' => 'org_tas
 ```
 
 Cards sort by `board_rank`, then newest first for cards nobody has placed; a rank is lowercase
-letters and digits, so a plain string comparison matches the server. Neighbours named out of that
+letters and digits, so a plain string comparison matches the server. Neighbors named out of that
 order, on another stage, or naming the card itself are refused with `422`.
 
 A person may cancel with `no_longer_needed` or `duplicate`; `parent_cancelled` is written by the
@@ -208,12 +208,14 @@ $client->tasks->unlink('org_task_xxx', [
     'organization_taskable_id' => 'org_inv_xxx',
 ]);
 
-$client->tasks->snooze('org_task_xxx', ['until' => '2027-01-11']);
+$client->tasks->snooze('org_task_xxx', ['until' => date('Y-m-d', strtotime('+7 days'))]);
 $client->tasks->unsnooze('org_task_xxx');
 ```
 
-`link()` adds one record and leaves the task's other links as they are. Tags work as on every tagged record:
-`addTag()` and `removeTag()`.
+`link()` adds one record and leaves the task's other links as they are. `snooze()` keeps the task out of your own
+morning email until that day, tomorrow at the earliest and a year at most. Only an assignee can, and neither the status
+nor the due date changes for anybody. [Tags](tags.md) work as on every
+tagged record: `addTag()` and `removeTag()`.
 
 ## Comments and the feed
 
@@ -268,7 +270,7 @@ $history = $client->tasks->eventTrails(['subject_id' => 'org_task_xxx', 'include
 
 The creator, the assignees, whoever assigned them, and anyone mentioned or commenting become
 participants automatically, and `source` says how each first joined. Anyone who can see a task can
-also follow it, or stop — except an assignee, who cannot leave a task they owe but can turn its
+also follow it, or stop, except an assignee, who cannot leave a task they owe but can turn its
 emails off:
 
 ```php
@@ -309,8 +311,8 @@ $stage = $client->taskStages->create([
     'rgba_color_code' => '140, 107, 0, 1',
 ]);
 
-// Every stage, in the new order
-$client->taskStages->reorder([
+// Every stage, in the new order; the answer is the list of the stages, each with its `order`
+$stages = $client->taskStages->reorder([
     'organization_task_stage_ids' => ['org_task_stat_todo', $stage->id, 'org_task_stat_done'],
 ]);
 
@@ -329,8 +331,8 @@ with a status envelope, not the stage.
 
 ## Related
 
-- [Projects](projects.md) — tasks can belong to a project
-- [Reports](reports.md) — reports a task asks for
-- [Invoices](invoices.md) and [Prospects](prospects.md) — link tasks to the records they are about
-- [Event Trails](event-trails.md) — the history the feed draws on
-- [Enums](../enums.md) — `Enums\Task\*`
+- [Projects](projects.md): tasks can belong to a project
+- [Reports](reports.md): reports a task asks for
+- [Invoices](invoices.md) and [Prospects](prospects.md): link tasks to the records they are about
+- [Event Trails](event-trails.md): the history the feed draws on
+- [Enums](../enums.md): `Enums\Task\*`

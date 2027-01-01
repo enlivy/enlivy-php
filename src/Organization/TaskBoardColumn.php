@@ -8,12 +8,11 @@ use Enlivy\ApiResource;
 use Enlivy\EnlivyObject;
 
 /**
- * @property string $object
  * @property string|null $organization_task_stage_id
  * @property int $total_count
  * @property bool $has_more
- * @property EnlivyObject|null $organization_task_stage
- * @property EnlivyObject $tasks
+ * @property (EnlivyObject&object{data: mixed})|null $organization_task_stage
+ * @property (EnlivyObject&object{data: mixed})|null $tasks
  */
 class TaskBoardColumn extends ApiResource
 {

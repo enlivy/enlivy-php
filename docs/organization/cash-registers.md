@@ -16,7 +16,7 @@ $client = new EnlivyClient([
 $register = $client->cashRegisters->create([
     'name' => 'Front desk',
     'fiscal_serial_number' => 'DB4200012345',
-    'organization_bank_account_id' => 'org_bank_acc_xxx', // a bank account of type cash
+    'organization_bank_account_id' => 'org_bankacc_xxx', // a bank account of type cash
 ]);
 
 $report = $client->cashRegisterZReports->create([

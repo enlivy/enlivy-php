@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Enlivy\Exception;
 
+use Enlivy\Util\RetryAfter;
+
 class RateLimitException extends ApiException
 {
+    /**
+     * The seconds to wait before asking again.
+     */
     public function retryAfter(): ?int
     {
-        foreach ($this->headers as $key => $value) {
-            if (strtolower((string) $key) === 'retry-after') {
-                return (int) (is_array($value) ? $value[0] : $value);
-            }
-        }
-
-        return null;
+        return RetryAfter::seconds($this->headers);
     }
 }

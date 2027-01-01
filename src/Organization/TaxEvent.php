@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $direction
  * @property string $source_type
@@ -16,20 +16,20 @@ use Enlivy\ApiResource;
  * @property string|null $source_line_id
  * @property string $tax_point_date
  * @property string|null $document_date
- * @property string|null $country_code
+ * @property string $country_code
  * @property string|null $scheme
- * @property string|null $regime
+ * @property string $regime
  * @property bool $is_reverse_charge
  * @property bool $is_self_assessed
  * @property string|null $category
- * @property float|null $rate
- * @property float $base_amount
- * @property float $tax_amount
- * @property string|null $currency
+ * @property string|null $rate
+ * @property string $base_amount
+ * @property string $tax_amount
+ * @property string $currency
  * @property string|null $source_currency
- * @property float|null $source_base_amount
- * @property float|null $source_tax_amount
- * @property float|null $applied_exchange_rate
+ * @property string|null $source_base_amount
+ * @property string|null $source_tax_amount
+ * @property string|null $applied_exchange_rate
  * @property string|null $applied_exchange_rate_provider
  * @property string|null $counterparty_name
  * @property string|null $counterparty_country_code
@@ -38,8 +38,8 @@ use Enlivy\ApiResource;
  * @property bool|null $counterparty_is_business
  * @property bool|null $counterparty_is_vat_registered
  * @property string|null $supply_type
- * @property float|null $deduction_rate
- * @property int|null $transaction_count
+ * @property string|null $deduction_rate
+ * @property int $transaction_count
  * @property string|null $organization_tax_filing_jurisdiction_id
  * @property string|null $organization_tax_type_id
  * @property string|null $organization_tax_filing_period_id
@@ -54,10 +54,14 @@ use Enlivy\ApiResource;
  * @property string|null $organization_bank_transaction_id
  * @property string|null $organization_bank_transactions_connection_entity_id
  * @property string|null $revenue_type
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property string|null $deleted_by_user_id
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $tax_filing_jurisdiction
+ * @property (EnlivyObject&object{data: mixed})|null $tax_filing_period
+ * @property (EnlivyObject&object{data: mixed})|null $tax_type
  */
 class TaxEvent extends ApiResource
 {

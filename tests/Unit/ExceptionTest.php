@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Enlivy\Tests\Unit;
 
+use Enlivy\ApiResponse;
+use Enlivy\Exception\ApiConnectionException;
 use Enlivy\Exception\ApiException;
 use Enlivy\Exception\AuthenticationException;
 use Enlivy\Exception\ForbiddenException;
@@ -175,5 +177,16 @@ final class ExceptionTest extends TestCase
         $this->assertSame(402, $exception->getStatusCode());
         $this->assertSame('tenant_feature_required', $exception->getRefusalCode());
         $this->assertSame(['required_pack' => 'reports'], $exception->getFacts());
+    }
+
+    public function testItNamesTheRequestToQuoteToSupport(): void
+    {
+        $stated = ApiException::factory(500, null, ['x-request-id' => ' 01kabc ']);
+        $unexpected = ApiException::unexpectedAnswer('it is a page', new ApiResponse(200, ['X-Request-Id' => '01kdef'], '<html>'));
+
+        $this->assertSame(['01kabc', '01kabc'], [$stated->requestReference, $stated->getRequestReference()]);
+        $this->assertSame('01kdef', $unexpected->requestReference);
+        $this->assertNull(ApiException::factory(500, null, ['X-Request-Id' => ''])->requestReference);
+        $this->assertNull((new ApiConnectionException('The connection was lost.'))->requestReference);
     }
 }

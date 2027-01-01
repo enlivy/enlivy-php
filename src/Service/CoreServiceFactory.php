@@ -143,6 +143,9 @@ use Enlivy\Service\Organization\UserRoleAbilityService;
 use Enlivy\Service\Organization\UserRoleService;
 use Enlivy\Service\Organization\UserService as OrganizationUserService;
 
+/**
+ * @internal
+ */
 class CoreServiceFactory extends AbstractServiceFactory
 {
     protected function getServiceMap(): array

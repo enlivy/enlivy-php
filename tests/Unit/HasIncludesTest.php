@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Tests\Unit;
 
 use Enlivy\EnlivyClient;
+use Enlivy\Enums\Organization\EntityManifest;
 use Enlivy\Exception\InvalidArgumentException;
 use Enlivy\Tests\Mock\MockHttpClient;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +81,100 @@ final class HasIncludesTest extends TestCase
         $this->client->prospects->list([
             'include' => ['organization', 'bad_one'],
         ]);
+    }
+
+    public function testAnIncludeInAnyFormIsValidatedAndSentOnAReadAndAWrite(): void
+    {
+        $text = static fn(string $text): \Stringable => new class ($text) implements \Stringable {
+            public function __construct(private readonly string $text) {}
+
+            public function __toString(): string
+            {
+                return $this->text;
+            }
+        };
+
+        foreach ([
+            'line_items,taxes' => static fn() => [
+                new \ArrayObject(['line_items', 'taxes']),
+                (static fn(): \Generator => yield from ['line_items', 'taxes'])(),
+                [$text('line_items'), 'taxes'],
+                $text('line_items,taxes'),
+            ],
+            'contract' => static fn() => [EntityManifest::from('contract'), [EntityManifest::from('contract')], new \ArrayObject([EntityManifest::from('contract')])],
+        ] as $sent => $forms) {
+            foreach ([
+                fn(mixed $include) => $this->client->invoices->list(['include' => $include]),
+                fn(mixed $include) => $this->client->invoices->retrieve('org_inv_1', ['include' => $include]),
+                fn(mixed $include) => $this->client->invoices->create(['include' => $include]),
+                fn(mixed $include) => $this->client->invoices->update('org_inv_1', ['include' => $include]),
+                fn(mixed $include) => $this->client->invoices->delete('org_inv_1', ['include' => $include]),
+            ] as $call) {
+                foreach ($forms() as $include) {
+                    $call($include);
+                    $this->assertSame($sent, $this->httpClient->getLastRequest()['params']['include']);
+                }
+            }
+        }
+    }
+
+    public function testAnIncludeIsMadeSendableOnAWriteThatValidatesNone(): void
+    {
+        foreach (['POST', 'PUT', 'PATCH'] as $method) {
+            $this->client->getRequestor()->request($method, '/x', ['include' => new \ArrayObject([EntityManifest::from('contract')]), 'a' => 1]);
+
+            $this->assertSame(['include' => 'contract', 'a' => 1], $this->httpClient->getLastRequest()['params']);
+        }
+    }
+
+    public function testAnIncludeNoQueryCanCarryIsRefused(): void
+    {
+        foreach ([new \DateTimeImmutable(), static fn() => 1, new \ArrayObject(['nonexistent']), 5, true] as $include) {
+            foreach ([
+                fn() => $this->client->invoices->retrieve('org_inv_1', ['include' => $include]),
+                fn() => $this->client->invoices->create(['include' => $include]),
+            ] as $call) {
+                try {
+                    $call();
+                    $this->fail(get_debug_type($include) . ' was sent.');
+                } catch (InvalidArgumentException $e) {
+                    $this->assertStringContainsString('nclude', $e->getMessage());
+                    $this->assertSame(0, $this->httpClient->getRequestCount());
+                }
+            }
+        }
+    }
+
+    public function testAnIncludeWhoseListHoldsNoTextIsRefused(): void
+    {
+        foreach (['null' => [null, 'line_items'], 'array' => [['line_items']], 'int' => new \ArrayObject([5]), 'bool' => ['line_items', true]] as $type => $include) {
+            foreach ([
+                fn() => $this->client->invoices->list(['include' => $include]),
+                fn() => $this->client->invoices->create(['include' => $include]),
+            ] as $call) {
+                try {
+                    $call();
+                    $this->fail("{$type} was sent.");
+                } catch (InvalidArgumentException $e) {
+                    $this->assertStringContainsString("\"include\" holds a value of type {$type} in its list.", $e->getMessage());
+                    $this->assertSame(0, $this->httpClient->getRequestCount());
+                }
+            }
+        }
+    }
+
+    public function testAFalseInTheListOfIncludesIsLeftOutAsAnEmptyTextIs(): void
+    {
+        foreach ([['line_items', false], ['', false, 'line_items'], new \ArrayObject([false, 'line_items'])] as $include) {
+            foreach ([
+                fn() => $this->client->invoices->list(['include' => $include]),
+                fn() => $this->client->invoices->retrieve('org_inv_1', ['include' => $include]),
+                fn() => $this->client->invoices->create(['include' => $include]),
+            ] as $call) {
+                $call();
+                $this->assertSame('line_items', $this->httpClient->getLastRequest()['params']['include']);
+            }
+        }
     }
 
     public function testNoIncludeParamPassesSilently(): void

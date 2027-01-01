@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Enlivy;
 
+use Enlivy\Exception\ApiException;
+
 /**
  * Base class for all Enlivy API resources.
  *
@@ -16,6 +18,29 @@ abstract class ApiResource extends EnlivyObject
      * Override in subclasses to enable automatic type mapping.
      */
     public const ?string OBJECT_NAME = null;
+
+    /**
+     * @internal
+     *
+     * @throws ApiException When the answer holds no record
+     */
+    public static function fromAnswer(mixed $record, ?ApiResponse $response = null): static
+    {
+        if (!is_array($record)) {
+            throw ApiException::unexpectedAnswer('a record was asked for and it holds none', $response);
+        }
+
+        $id = $record['id'] ?? null;
+
+        if ($id !== null && !is_string($id)) {
+            throw ApiException::unexpectedAnswer('the id of a record is not a string', $response);
+        }
+
+        $resource = new static($id);
+        $resource->refreshFrom($record);
+
+        return $resource;
+    }
 
     public function isDeleted(): bool
     {

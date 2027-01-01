@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Enlivy;
 
 use Enlivy\Auth\ClientPortalAuth;
+use Enlivy\Exception\ApiException;
 use Enlivy\Exception\InvalidArgumentException;
 use Enlivy\HttpClient\CurlClient;
 use Enlivy\HttpClient\HttpClientInterface;
 use Enlivy\Service\ClientPortal\PortalServiceFactory;
+use Enlivy\Util\RequestOptions;
+use Enlivy\Util\Settings;
 
 /**
  * Client for the Enlivy Customer Portal API.
@@ -57,26 +60,37 @@ class EnlivyPortalClient implements EnlivyClientInterface
 
     /**
      * @param array{
-     *     portal_token?: string,
+     *     portal_token?: string|null,
      *     organization_id?: string,
      *     api_base?: string,
      *     http_client?: HttpClientInterface,
      *     max_retries?: int,
      *     timeout?: int,
+     *     api_version?: string,
+     *     max_retry_after?: int,
      * } $config
+     *
+     * @throws InvalidArgumentException When a setting is unknown or malformed, or there is no portal token
      */
-    public function __construct(array $config = [])
+    public function __construct(#[\SensitiveParameter] array $config = [])
     {
-        $portalToken = $config['portal_token'] ?? Enlivy::getPortalToken();
+        Settings::assertKnown($config, Settings::PORTAL_CLIENT);
+
+        $portalToken = array_key_exists('portal_token', $config) ? $config['portal_token'] : Enlivy::getPortalToken();
 
         if (empty($portalToken)) {
             throw new InvalidArgumentException(
-                'You must provide "portal_token" in the client configuration or via Enlivy::setPortalToken().',
+                'You must provide "portal_token" in the client configuration or via Enlivy::setPortalToken().'
+                . (array_key_exists('portal_token', $config) && Enlivy::getPortalToken() ? ' A credential named in the configuration counts as given, also as null: leave the key out to use the one set globally.' : ''),
             );
         }
 
         $this->apiBase = rtrim($config['api_base'] ?? Enlivy::getApiBase(), '/');
+        Enlivy::assertApiBase($this->apiBase);
         $this->organizationId = $config['organization_id'] ?? Enlivy::getOrganizationId();
+
+        $apiVersion = $config['api_version'] ?? Enlivy::getApiVersion();
+        Enlivy::assertApiVersion($apiVersion);
 
         $httpClient = $config['http_client'] ?? new CurlClient();
         $authHandler = new ClientPortalAuth($portalToken);
@@ -87,6 +101,8 @@ class EnlivyPortalClient implements EnlivyClientInterface
             apiBase: $this->apiBase,
             maxRetries: $config['max_retries'] ?? Enlivy::getMaxNetworkRetries(),
             timeout: $config['timeout'] ?? Enlivy::getTimeout(),
+            apiVersion: $apiVersion,
+            maxRetryAfter: $config['max_retry_after'] ?? Enlivy::getMaxRetryAfter(),
         );
 
         $this->serviceFactory = new PortalServiceFactory($this);
@@ -97,6 +113,24 @@ class EnlivyPortalClient implements EnlivyClientInterface
         return $this->serviceFactory->getService($name);
     }
 
+    /**
+     * Calls an operation, or gives one a parameter, that the SDK does not cover yet. Credentials, version, retries and
+     * exceptions are those of every call. The path is the whole one after the API's address, the organization included, so
+     * `RequestOptions(organizationId:)` has no effect on it. It answers JSON alone: a file or a page throws `ApiException`.
+     *
+     * @param array<int|string, mixed> $params
+     *
+     * @throws InvalidArgumentException When the path could reach another host, or another path than the one written
+     * @throws ApiException When the answer is a failure, a redirect, or not JSON
+     */
+    public function rawRequest(string $method, string $path, #[\SensitiveParameter] array $params = [], ?RequestOptions $opts = null): ApiResponse
+    {
+        return $this->requestor->rawRequest($method, $path, $params, $opts);
+    }
+
+    /**
+     * @internal
+     */
     public function getRequestor(): ApiRequestor
     {
         return $this->requestor;

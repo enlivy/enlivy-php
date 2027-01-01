@@ -8,7 +8,6 @@ use Enlivy\ApiResource;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $organization_user_role_id
  * @property string $ability

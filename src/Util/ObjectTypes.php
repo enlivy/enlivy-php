@@ -158,6 +158,8 @@ use Enlivy\UserAppRevision;
  * Maps API object types to their corresponding PHP classes.
  *
  * This enables automatic hydration of API responses into typed objects.
+ *
+ * @internal
  */
 final class ObjectTypes
 {

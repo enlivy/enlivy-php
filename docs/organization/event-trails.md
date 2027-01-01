@@ -1,13 +1,13 @@
 # Event Trails
 
-An **event trail** is the read-only audit history of a record — who changed it,
+An **event trail** is the read-only audit history of a record: who changed it,
 when, from where, and exactly which fields moved. Trails are available for
 **invoices**, **receipts**, **billing schedules**, **organization users**, **tasks**,
 **bank transactions**, **tax filing periods**, and the books, assets, cash registers and engagement.
 
 Each trail entry has an `event_type` (what happened), an `origin` (where it came
-from), an optional acting organization user, and — when you request the `changes`
-include — the field-level before/after values.
+from), an optional acting organization user, and, when you request the `changes`
+include, the field-level before/after values.
 
 ## Listing a record type's trail
 
@@ -46,7 +46,7 @@ and on the services of [Accounting](accounting.md), [Assets](assets.md),
 <?php
 
 $trail = $client->billingSchedules->eventTrails([
-    'subject_id'  => 'org_bsch_xxx',           // a specific record
+    'subject_id'  => 'org_bill_sch_xxx',           // a specific record
     'event_type'  => ['charged', 'charge_failed'],
     'origin'      => ['cron'],
     'occurred_from' => '2026-06-01',
@@ -59,6 +59,7 @@ $trail = $client->billingSchedules->eventTrails([
 | `subject_id` | Limit to a single record |
 | `event_type` | One or more `EventTrail\EventType` values |
 | `origin` | One or more `EventTrail\Origin` values |
+| `actor_organization_user_id` | Who did it |
 | `occurred_from` / `occurred_to` | Time window on `occurred_at` |
 
 ## Inspecting field-level changes
@@ -66,7 +67,7 @@ $trail = $client->billingSchedules->eventTrails([
 ```php
 <?php
 
-$entry = $client->invoices->retrieveEventTrail('org_evt_trl_xxx', [
+$entry = $client->invoices->retrieveEventTrail('org_evt_xxx', [
     'include' => 'changes',
 ]);
 
@@ -74,7 +75,7 @@ foreach ($entry->changes->data as $change) {
     foreach ($change['changed_fields'] as $field) {
         $old = $change['old_values'][$field] ?? null;
         $new = $change['new_values'][$field] ?? null;
-        echo "{$field}: {$old} → {$new}\n";
+        echo "{$field}: {$old} to {$new}\n";
     }
 }
 ```
@@ -112,5 +113,5 @@ Available includes: `changes`, `actor_organization_user`, `charge_log`.
 
 ## Related
 
-- [Event Destinations](event-destinations.md) — deliver these events to a webhook or Slack
+- [Event Destinations](event-destinations.md): deliver these events to a webhook or Slack
 - [Invoices](invoices.md), [Receipts](receipts.md)

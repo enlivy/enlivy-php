@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -35,8 +36,14 @@ use Enlivy\ApiResource;
  * @property bool $has_signed_document
  * @property string|null $organization_asset_count_id
  * @property string|null $created_by_user_id
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $created_by_user
+ * @property (EnlivyObject&object{data: mixed})|null $from_organization_asset_place
+ * @property (EnlivyObject&object{data: mixed})|null $from_organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $lines
+ * @property (EnlivyObject&object{data: mixed})|null $to_organization_asset_place
+ * @property (EnlivyObject&object{data: mixed})|null $to_organization_user
  */
 class AssetMovement extends ApiResource
 {

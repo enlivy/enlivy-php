@@ -34,6 +34,14 @@ class HelpdeskConversationParticipantService extends AbstractService
     public const array AVAILABLE_FILTERS = [];
 
     /**
+     * @param array{
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<HelpdeskConversationParticipant>
      */
     public function list(string $conversationId, array $params = [], ?RequestOptions $opts = null): Collection
@@ -43,31 +51,49 @@ class HelpdeskConversationParticipantService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var Collection<HelpdeskConversationParticipant> */
-        return $this->requestCollection('GET', $this->orgPath($orgId, "helpdesk/conversations/{$conversationId}/participants"), $params, $opts);
+        return $this->requestCollection('GET', $this->orgPath($orgId, "helpdesk/conversations/{$this->segment($conversationId)}/participants"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     email: string,
+     *     name?: string|null,
+     *     notifications_enabled?: bool,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function create(string $conversationId, array $params, ?RequestOptions $opts = null): HelpdeskConversationParticipant
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var HelpdeskConversationParticipant */
-        return $this->request('POST', $this->orgPath($orgId, "helpdesk/conversations/{$conversationId}/participants"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, "helpdesk/conversations/{$this->segment($conversationId)}/participants"), $params, $opts);
     }
 
+    /**
+     * @param array{
+     *     name?: string|null,
+     *     notifications_enabled?: bool,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
+     */
     public function update(string $conversationId, string $participantId, array $params, ?RequestOptions $opts = null): HelpdeskConversationParticipant
     {
         $this->validateIncludes($params);
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var HelpdeskConversationParticipant */
-        return $this->request('PUT', $this->orgPath($orgId, "helpdesk/conversations/{$conversationId}/participants/{$participantId}"), $params, $opts);
+        return $this->request('PUT', $this->orgPath($orgId, "helpdesk/conversations/{$this->segment($conversationId)}/participants/{$this->segment($participantId)}"), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function delete(string $conversationId, string $participantId, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, "helpdesk/conversations/{$conversationId}/participants/{$participantId}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, "helpdesk/conversations/{$this->segment($conversationId)}/participants/{$this->segment($participantId)}"), $params, $opts, EnlivyObject::class);
     }
 }

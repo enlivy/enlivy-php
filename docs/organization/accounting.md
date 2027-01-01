@@ -4,8 +4,8 @@ Keep an organization's books: fiscal years, accounts, journals, entries, months 
 and the documents an accountant prints from them. Enlivy proposes entries from the documents it holds;
 a person posts them, and only the named accountant closes a month.
 
-Reading the books and keeping them as files needs no pack. Every other write needs the Accounting pack:
-without it the answer is `402` `tenant_feature_required`, see [Errors](../errors.md).
+Reading the books and keeping them as files needs no pack. Every other write needs the Accounting pack,
+sold to organizations in Romania: without it the answer is `402` `tenant_feature_required`, see [Errors](../errors.md).
 
 ## Services
 
@@ -64,7 +64,7 @@ $client->accountingPostingRules->create([
 // Who closes the months. Only the organization's owner may name themself.
 $client->accountants->create([
     'user_id' => 'user_xxx',
-    'professional_body' => 'ceccar', // frontend->all() lists each country's
+    'professional_body' => 'ceccar', // one of the country's, which frontend->all() lists, or other, or none
     'professional_number' => '12345',
     'effective_from' => '2027-01-01',
 ]);
@@ -108,7 +108,8 @@ $client->accountingPeriods->close($month->id);            // as the named accoun
 `worklist()` answers what `prepare()` does and writes nothing. `postEntries()`, `proposeEntries()` and
 `proposeClosingEntries()` are the same steps one at a time.
 
-Closing numbers the posted entries and signs them. The latest closed month opens again with
+Closing numbers the posted entries and signs them. It is refused with `409` `ledger_refused` while an entry is only proposed
+or an earlier month is open. The latest closed month opens again with
 `reopen($id, ['reason' => '…'])`, by the accountant alone.
 
 ## Entries
@@ -144,7 +145,10 @@ $client->accountingEntries->post($entry->id);
 $client->accountingEntries->unpost($entry->id); // while its month is open
 
 // After the month closed, a mistake is reversed by a new entry
-$reversal = $client->accountingEntries->reverse($entry->id, ['reason' => 'Posted twice']);
+$reversal = $client->accountingEntries->reverse($entry->id, [
+    'reason' => 'Posted twice',
+    'entry_date' => '2027-02-05', // a day of an open month; left out it is the entry's own, refused once that month closed
+]);
 ```
 
 The lines sent on `update()` replace the entry's.
@@ -180,10 +184,10 @@ $body = [
     ],
 ];
 
-$preview = $client->accountingOpeningImports->preview($year->id, $body); // writes nothing
+$preview = $client->accountingOpeningImports->preview('org_acctfy_xxx', $body); // writes nothing
 
 if ($preview->is_ready) {
-    $import = $client->accountingOpeningImports->create($year->id, $body + ['preview_hash' => $preview->preview_hash]);
+    $import = $client->accountingOpeningImports->create('org_acctfy_xxx', $body + ['preview_hash' => $preview->preview_hash]);
 }
 ```
 
@@ -239,16 +243,16 @@ $pdf = $client->accountingBookFiles->download($file->id);
 ```php
 <?php
 
-$client->accountingFiscalYears->proposeProfitTaxAdjustments($year->id);
+$client->accountingFiscalYears->proposeProfitTaxAdjustments('org_acctfy_xxx');
 $client->accountingProfitTaxAdjustments->approve('org_accttaxadj_xxx');
 $client->accountingProfitTaxAdjustments->dismiss('org_accttaxadj_yyy', ['dismissal_reason' => 'Counted by hand in another row']);
 
-$base = $client->accountingFiscalYears->profitTaxBase($year->id, ['on' => '2027-12-31']);
+$base = $client->accountingFiscalYears->profitTaxBase('org_acctfy_xxx', ['on' => '2027-12-31']);
 
 // Figures of the annual statements only a person can state
-$client->accountingFiscalYears->updateStatementFacts($year->id, [
+$client->accountingFiscalYears->updateStatementFacts('org_acctfy_xxx', [
     'facts' => [
-        ['statement_row' => 'F30_0192', 'statement_column' => 'value', 'value' => '12'],
+        ['statement_row' => 'F30_020', 'statement_column' => 'current', 'value' => 12], // employees at the year's end
     ],
 ]);
 ```

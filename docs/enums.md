@@ -5,7 +5,7 @@ fixed value sets the API accepts and returns. Use them for type-safe request
 building and response validation instead of hard-coded strings.
 
 > Human-readable labels, colors and translations are **not** part of these
-> enums — they are locale-dependent and change at runtime. Fetch them from the
+> enums: they are locale-dependent and change at runtime. Fetch them from the
 > frontend bootstrap endpoint via `$client->frontend`.
 
 ## Usage
@@ -22,12 +22,14 @@ $client->invoices->update('org_inv_xxx', [
 ]);
 
 // Validate untrusted input
+$incoming = $_GET['status'] ?? 'paid';
+
 if (! Statuses::isValid($incoming)) {
     throw new \InvalidArgumentException("Unknown invoice status: {$incoming}");
 }
 
-// Resolve a response value back to a case (null-safe)
-$status = Statuses::tryFrom($invoice->status);
+// Resolve a response value back to a case: null for one this release does not know
+$status = Statuses::tryFrom($client->invoices->retrieve('org_inv_xxx')->status);
 
 // Enumerate
 PaymentProvider::values();   // ['stripe', 'paypal']
@@ -44,10 +46,10 @@ PHP enum methods:
 |--------|---------|
 | `values()` | `list<string>` of backing values |
 | `names()` | `list<string>` of case names |
-| `isValid(string $v)` | `bool` — is `$v` a valid backing value |
-| `from()` / `tryFrom()` / `cases()` | native PHP enum behaviour |
+| `isValid(string $v)` | `bool`: is `$v` a valid backing value |
+| `from()` / `tryFrom()` / `cases()` | native PHP enum behavior |
 
-## Organisation
+## Organization
 
 Enums are grouped by domain, e.g. `Enlivy\Enums\Invoice\Statuses`,
 `Enlivy\Enums\Payment\PaymentProvider`,
@@ -126,7 +128,7 @@ set. A selection relevant to recently added features:
 | `BillingPackage\ProrationPolicy` | `none`, `prorate_immediately`, `prorate_next_invoice` |
 | `BillingSchedule\PhaseFrequency` | `weekly`, `biweekly`, `monthly`, `every_3_months`, `every_6_months`, `yearly` |
 | `BillingSchedule\Statuses` | `pending`, `active`, `payment_method_required`, `payment_failed`, `paused`, `awaiting_payment`, `completed`, `cancelled` |
-| `BillingSchedule\MigrationBlockers` | what keeps a schedule from moving to Enlivy, see [Moving a Schedule to Enlivy](organization/billing-packages.md#moving-a-schedule-to-enlivy) |
+| `BillingSchedule\MigrationBlockers` | what keeps a schedule from moving to Enlivy, see [Moving a Schedule to Enlivy](organization/billing-schedules.md#moving-a-schedule-to-enlivy) |
 | `BillingSchedule\InvoiceIssueTrigger` | `on_generation`, `on_payment` |
 | `Payment\RefundStatus` | `succeeded`, `failed`, `pending` |
 | `Payment\AttentionIssue` | the `issue` in a `needs_attention` event-trail entry's metadata: `double_payment`, `amount_mismatch`, `checkout_not_settled`, `proforma_part_paid`, `payment_on_cancelled_proforma`, `subscription_active_after_migration`, `charged_by_provider_after_migration`, `migration_not_finished`, `provider_unavailable_after_migration`, `billing_cycles_skipped`, `billing_stopped_payment_method_required`, `billing_stopped_payment_failed`, `billing_stopped_pack_inactive`, `billing_stopped_no_invoice_prefix` |
@@ -179,13 +181,13 @@ set. A selection relevant to recently added features:
 > it.
 
 > `Helpdesk\InboundEmailCategories` groups the interpretations into what a person
-> needs to know — whether mail was held, became a ticket, or why it is not work.
+> needs to know: whether mail was held, became a ticket, or why it is not work.
 > A category is read off the interpretation, so the two never disagree: filter on
 > `category` for the coarse view or `interpretation` for a single verdict
 > (`unclassified` is mail with no interpretation).
 
 > `BlockedIdentifier\Sources::ALL` is a filter directive on the list endpoint,
-> not a value a stored row carries — a row is always `organization` or `platform`.
+> not a value a stored row carries: a row is always `organization` or `platform`.
 
 > `Import\StopReasons` describes why a [data import](organization/data-imports.md)
 > stopped short of the end of its file. Only `file_unreadable` cannot be resumed;
@@ -201,7 +203,7 @@ set. A selection relevant to recently added features:
 > `unbalanced` while it is not.
 
 > `Proposal\Stages` is where a proposal sits across itself, its contracts and
-> their parties — `status` only records what the row was last set to, so two
+> their parties: `status` only records what the row was last set to, so two
 > accepted proposals can report different stages. `closed`, `rejected` and
 > `expired` are terminal. `Proposal\StageActors` names whose move it is;
 > `several` covers both a step either side may take and one that more than one
@@ -402,4 +404,4 @@ The payroll lane ships enums under `Enlivy\Enums\Employment\`,
 
 These mirror the API contract and may gain cases as the API evolves. Always
 handle unknown values defensively (`tryFrom()` returns `null` rather than
-throwing) — a newer API may return a case an older SDK build does not know.
+throwing): a newer API may return a case an older SDK build does not know.

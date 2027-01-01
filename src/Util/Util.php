@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Enlivy\Util;
 
+/**
+ * @internal
+ */
 final class Util
 {
     /**

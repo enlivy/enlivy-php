@@ -51,7 +51,7 @@ tests/Integration/
 └── View/                       # Read-only tests (list + retrieve)
     ├── InvoiceTest.php         # Invoices, prefixes
     ├── UserTest.php            # Organization users, roles
-    ├── ProspectTest.php        # Prospects, statuses, activities
+    ├── ProspectTest.php        # Prospects, stages, activities
     ├── ContractTest.php        # Contracts, prefixes, statuses
     ├── ProductTest.php         # Products
     ├── TaxTest.php             # Tax classes, rates, types
@@ -62,7 +62,7 @@ tests/Integration/
     ├── ContentTest.php         # Guidelines, playbooks, files
     ├── ProposalTest.php        # Proposals, billing packages, notification logs
     ├── EventDestinationTest.php # Event destinations, tags
-    └── TaskTest.php            # Tasks, task statuses
+    └── TaskTest.php            # Tasks, task stages
 ```
 
 ### Running Specific Tests
@@ -121,12 +121,12 @@ class MyTest extends IntegrationTestCase
 ./vendor/bin/phpunit -c phpunit.integration.xml
 
 # Static analysis
-./vendor/bin/phpstan analyse
+composer stan
 
 # All checks
 composer install && \
 ./vendor/bin/phpunit && \
-./vendor/bin/phpstan analyse
+composer stan
 ```
 
 ## Continuous Integration
@@ -148,7 +148,7 @@ jobs:
           php-version: '8.3'
       - run: composer install
       - run: ./vendor/bin/phpunit
-      - run: ./vendor/bin/phpstan analyse
+      - run: composer stan
 
   integration-tests:
     runs-on: ubuntu-latest
@@ -182,19 +182,18 @@ class MyServiceTest extends TestCase
 {
     public function testSomething(): void
     {
-        $mockHttp = new MockHttpClient([
-            'id' => 'org_inv_xxx',
-            'total' => 1000,
-        ]);
+        $mockHttp = new MockHttpClient();
+        $mockHttp->addResponse(200, ['data' => ['id' => 'org_inv_xxx', 'total' => 1000]]);
 
         $client = new EnlivyClient([
             'api_key' => 'test',
+            'organization_id' => 'org_xxx',
             'http_client' => $mockHttp,
         ]);
 
         $invoice = $client->invoices->retrieve('org_inv_xxx');
 
-        $this->assertEquals('org_inv_xxx', $invoice->id);
+        $this->assertSame('org_inv_xxx', $invoice->id);
     }
 }
 ```
@@ -225,7 +224,7 @@ class MyIntegrationTest extends IntegrationTestCase
 
     public function testRetrieveItem(): void
     {
-        $items = $this->getClient()->invoices->list(['per_page' => 1]);
+        $items = $this->getClient()->invoices->list(['limit' => 1]);
 
         if (count($items->data) === 0) {
             $this->markTestSkipped('No invoices available for testing');
@@ -272,7 +271,7 @@ export ENLIVY_ORGANIZATION_ID="org_xxx"
 Use HTTP instead of HTTPS for local development:
 
 ```env
-ENLIVY_API_BASE="https://api.enlivy.com"
+ENLIVY_API_BASE="http://localhost:8000"
 ```
 
 ### Tests fail with "Invalid include parameter"

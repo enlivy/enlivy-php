@@ -5,19 +5,22 @@ declare(strict_types=1);
 namespace Enlivy;
 
 use Enlivy\Util\ObjectTypes;
-use Enlivy\Util\Set;
 use Enlivy\Util\Util;
 
-class EnlivyObject implements \ArrayAccess, \JsonSerializable
+/**
+ * A record, or a map inside one such as `name_lang_map`. It is read by property or by key, looped over and counted as
+ * the values it holds. A map with nothing in it arrives as an empty array.
+ *
+ * @implements \ArrayAccess<int|string, mixed>
+ * @implements \IteratorAggregate<int|string, mixed>
+ */
+class EnlivyObject implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSerializable
 {
     protected array $values = [];
-    protected Set $unsavedValues;
     protected ?ApiResponse $lastResponse = null;
 
     final public function __construct(?string $id = null)
     {
-        $this->unsavedValues = new Set();
-
         if ($id !== null) {
             $this->values['id'] = $id;
         }
@@ -26,6 +29,8 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
     /**
      * If the data contains an 'object' field that maps to a known resource type,
      * the appropriate typed class will be instantiated instead of EnlivyObject.
+     *
+     * @internal
      *
      * @return static|self
      */
@@ -53,32 +58,36 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
         return $obj;
     }
 
+    /**
+     * @internal
+     */
     public function refreshFrom(array $data): void
     {
         $this->values = [];
-        $this->unsavedValues = new Set();
 
         foreach ($data as $key => $value) {
             $this->values[$key] = self::convertValue($value);
         }
     }
 
-    private static function convertValue(mixed $value): mixed
+    /** A nested record comes through `constructFrom`, which reads its `object` field. */
+    protected static function convertValue(mixed $value): mixed
     {
-        if (is_array($value)) {
-            if (Util::isAssociativeArray($value)) {
-                // Always use EnlivyObject::constructFrom for nested values
-                // to enable proper type mapping based on 'object' field
-                return EnlivyObject::constructFrom($value);
-            }
-
-            return array_map(
-                static fn(mixed $item): mixed => is_array($item) ? EnlivyObject::constructFrom($item) : $item,
-                $value,
-            );
+        if (!is_array($value)) {
+            return $value;
         }
 
-        return $value;
+        if (Util::isAssociativeArray($value)) {
+            return EnlivyObject::constructFrom($value);
+        }
+
+        $items = [];
+
+        foreach ($value as $key => $item) {
+            $items[$key] = is_array($item) ? EnlivyObject::constructFrom($item) : $item;
+        }
+
+        return $items;
     }
 
     public function __get(string $name): mixed
@@ -89,7 +98,6 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
     public function __set(string $name, mixed $value): void
     {
         $this->values[$name] = $value;
-        $this->unsavedValues->add($name);
     }
 
     public function __isset(string $name): bool
@@ -100,7 +108,6 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
     public function __unset(string $name): void
     {
         unset($this->values[$name]);
-        $this->unsavedValues->remove($name);
     }
 
     public function toArray(): array
@@ -108,31 +115,19 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
         $result = [];
 
         foreach ($this->values as $key => $value) {
-            $result[$key] = match (true) {
-                $value instanceof self => $value->toArray(),
-                is_array($value) => array_map(
-                    static fn(mixed $item): mixed => $item instanceof self ? $item->toArray() : $item,
-                    $value,
-                ),
-                default => $value,
-            };
+            $result[$key] = is_array($value) ? array_map(self::plain(...), $value) : self::plain($value);
         }
 
         return $result;
     }
 
-    public function serializeUnsavedValues(): array
+    private static function plain(mixed $value): mixed
     {
-        $result = [];
-
-        foreach ($this->unsavedValues->toArray() as $key) {
-            if (isset($this->values[$key])) {
-                $value = $this->values[$key];
-                $result[$key] = $value instanceof self ? $value->toArray() : $value;
-            }
+        if ($value instanceof self) {
+            return $value->toArray();
         }
 
-        return $result;
+        return $value;
     }
 
     public function jsonSerialize(): array
@@ -150,9 +145,32 @@ class EnlivyObject implements \ArrayAccess, \JsonSerializable
         return $this->lastResponse;
     }
 
+    /**
+     * @internal
+     */
     public function setLastResponse(ApiResponse $response): void
     {
         $this->lastResponse = $response;
+    }
+
+    /** A record kept in a cache by an earlier release holds a property this one no longer has. */
+    public function __unserialize(array $data): void
+    {
+        $this->values = $data["\0*\0values"] ?? [];
+        $this->lastResponse = $data["\0*\0lastResponse"] ?? null;
+    }
+
+    /**
+     * @return \Traversable<int|string, mixed>
+     */
+    public function getIterator(): \Traversable
+    {
+        return new \ArrayIterator($this->values);
+    }
+
+    public function count(): int
+    {
+        return count($this->values);
     }
 
     // ArrayAccess

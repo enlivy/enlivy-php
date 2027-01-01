@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Enlivy;
 
+use Enlivy\Exception\ApiException;
+use Enlivy\Exception\InvalidArgumentException;
 use Enlivy\Util\RequestOptions;
 
 /**
@@ -25,8 +27,10 @@ use Enlivy\Util\RequestOptions;
  * }
  *
  * @template T of EnlivyObject
+ * @property list<T> $data
+ * @property EnlivyObject|null $meta
  */
-class Collection extends EnlivyObject implements \Countable, \IteratorAggregate
+class Collection extends EnlivyObject
 {
     private ?ApiRequestor $requestor = null;
 
@@ -41,9 +45,13 @@ class Collection extends EnlivyObject implements \Countable, \IteratorAggregate
     /** @var class-string<EnlivyObject>|null */
     private ?string $requestItemClass = null;
 
+    private bool $hasLostItsClient = false;
+
     /**
      * Remember how this page was fetched so autoPagingIterator() can request
      * the following pages.
+     *
+     * @internal
      *
      * @param class-string<EnlivyObject>|null $itemClass
      */
@@ -75,12 +83,23 @@ class Collection extends EnlivyObject implements \Countable, \IteratorAggregate
                 yield $item;
             }
 
-            if ($this->requestor === null || !$page->hasMore()) {
+            if (!$page->hasMore()) {
+                return;
+            }
+
+            if ($this->hasLostItsClient) {
+                throw new InvalidArgumentException(
+                    'This list was unserialized, which does not keep its client. List it again from a client to read the pages after this one.',
+                );
+            }
+
+            if ($this->requestor === null) {
                 return;
             }
 
             $params = $this->requestParams ?? [];
-            $params['page'] = $page->getCurrentPage() + 1;
+            $pageRead = $page->getCurrentPage();
+            $params['page'] = $pageRead + 1;
 
             /** @var Collection<T> $page */
             $page = $this->requestor->requestCollection(
@@ -90,53 +109,77 @@ class Collection extends EnlivyObject implements \Countable, \IteratorAggregate
                 $this->requestOpts,
                 $this->requestItemClass,
             );
+
+            if ($page->getPagination() !== null && $page->getCurrentPage() <= $pageRead) {
+                throw ApiException::unexpectedAnswer('the next page was asked for and it answered one already read');
+            }
+        }
+    }
+
+    public function __serialize(): array
+    {
+        return [
+            'values' => $this->values,
+            'last_response' => $this->lastResponse,
+        ];
+    }
+
+    public function __unserialize(#[\SensitiveParameter] array $data): void
+    {
+        // A list serialized by an earlier release names its properties as PHP mangles them
+        $this->values = $data['values'] ?? $data["\0*\0values"] ?? [];
+        $this->lastResponse = $data['last_response'] ?? null;
+        $this->hasLostItsClient = true;
+    }
+
+    /**
+     * @internal
+     *
+     * @template TItem of EnlivyObject
+     * @param array<string, mixed> $data The raw API response
+     * @param class-string<TItem>|null $itemClass The class to use for items in the data array
+     */
+    public function refreshFromWithClass(array $data, ?string $itemClass = null, ?ApiResponse $response = null): void
+    {
+        $holdsNoList = isset($data['data']) ? !is_array($data['data']) : ($response !== null && $response->json !== null);
+
+        if ($holdsNoList) {
+            throw ApiException::unexpectedAnswer('a list was asked for and it holds none', $response);
+        }
+
+        $this->values = [];
+
+        foreach ($data as $key => $value) {
+            $holdsRecords = $key === 'data' && is_array($value);
+
+            $this->values[$key] = $holdsRecords && $itemClass !== null
+                ? array_map(static fn(mixed $item): EnlivyObject => self::record($item, $itemClass, $response), $value)
+                : self::convertValue($value);
         }
     }
 
     /**
      * @template TItem of EnlivyObject
-     * @param array<string, mixed> $data The raw API response
-     * @param class-string<TItem>|null $itemClass The class to use for items in the data array
+     * @param class-string<TItem> $itemClass
      */
-    public function refreshFromWithClass(array $data, ?string $itemClass = null): void
+    private static function record(mixed $item, string $itemClass, ?ApiResponse $response): EnlivyObject
     {
-        $this->values = [];
-        $this->unsavedValues = new \Enlivy\Util\Set();
-
-        foreach ($data as $key => $value) {
-            if ($key === 'data' && is_array($value) && $itemClass !== null) {
-                // Hydrate each item in data array with the specified class
-                $this->values[$key] = array_map(
-                    static function (mixed $item) use ($itemClass): EnlivyObject {
-                        if (is_array($item)) {
-                            $obj = new $itemClass($item['id'] ?? null);
-                            $obj->refreshFrom($item);
-                            return $obj;
-                        }
-                        return $item instanceof EnlivyObject ? $item : EnlivyObject::constructFrom((array) $item);
-                    },
-                    $value,
-                );
-            } else {
-                $this->values[$key] = self::convertValueStatic($value);
-            }
-        }
-    }
-
-    private static function convertValueStatic(mixed $value): mixed
-    {
-        if (is_array($value)) {
-            if (\Enlivy\Util\Util::isAssociativeArray($value)) {
-                return EnlivyObject::constructFrom($value);
-            }
-
-            return array_map(
-                static fn(mixed $item): mixed => is_array($item) ? EnlivyObject::constructFrom($item) : $item,
-                $value,
-            );
+        if ($item instanceof EnlivyObject) {
+            return $item;
         }
 
-        return $value;
+        if (!is_array($item)) {
+            throw ApiException::unexpectedAnswer('a list of records was asked for and a row holds none', $response);
+        }
+
+        if (is_subclass_of($itemClass, ApiResource::class)) {
+            return $itemClass::fromAnswer($item, $response);
+        }
+
+        $record = new $itemClass(is_string($item['id'] ?? null) ? $item['id'] : null);
+        $record->refreshFrom($item);
+
+        return $record;
     }
 
     /**
@@ -190,28 +233,32 @@ class Collection extends EnlivyObject implements \Countable, \IteratorAggregate
     {
         $pagination = $this->getPagination();
 
-        return $pagination !== null ? (int) ($pagination['total'] ?? 0) : count($this->getData());
+        if ($pagination === null) {
+            return $this->count();
+        }
+
+        return (int) ($pagination['total'] ?? 0);
     }
 
     public function getCurrentPage(): int
     {
-        $pagination = $this->getPagination();
-
-        return $pagination !== null ? (int) ($pagination['current_page'] ?? 1) : 1;
+        return (int) ($this->getPagination()['current_page'] ?? 1);
     }
 
     public function getPerPage(): int
     {
         $pagination = $this->getPagination();
 
-        return $pagination !== null ? (int) ($pagination['per_page'] ?? 25) : count($this->getData());
+        if ($pagination === null) {
+            return $this->count();
+        }
+
+        return (int) ($pagination['per_page'] ?? 25);
     }
 
     public function getTotalPages(): int
     {
-        $pagination = $this->getPagination();
-
-        return $pagination !== null ? (int) ($pagination['total_pages'] ?? 1) : 1;
+        return (int) ($this->getPagination()['total_pages'] ?? 1);
     }
 
     public function count(): int

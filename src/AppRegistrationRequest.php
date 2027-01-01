@@ -9,17 +9,16 @@ namespace Enlivy;
  * once; every other answer carries none.
  *
  * @property string $id
- * @property string $object
  * @property string $status
  * @property string $user_id
  * @property string $organization_id
  * @property string|null $requested_by_oauth_client_id
- * @property array $manifest
+ * @property EnlivyObject|array $manifest
  * @property string|null $manifest_version
- * @property array $documents
+ * @property EnlivyObject|array $documents
  * @property array $redirect_uris
- * @property array $permissions
- * @property array $declared_permissions
+ * @property EnlivyObject|array $permissions
+ * @property EnlivyObject|array $declared_permissions
  * @property string $recipient_key
  * @property string $approval_url
  * @property string|null $user_app_id

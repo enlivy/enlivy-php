@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
@@ -18,11 +19,14 @@ use Enlivy\ApiResource;
  * @property bool $is_present
  * @property bool $away_reassign_enabled
  * @property int|null $max_active_conversations
- * @property array|null $notification_preferences
- * @property array $effective_notification_preferences
- * @property array|null $schedule
- * @property string $created_at
- * @property string $updated_at
+ * @property EnlivyObject|array|null $notification_preferences
+ * @property EnlivyObject|array{} $effective_notification_preferences
+ * @property EnlivyObject|array{}|null $schedule
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property (EnlivyObject&object{data: mixed})|null $organization
+ * @property (EnlivyObject&object{data: mixed})|null $organization_user
+ * @property (EnlivyObject&object{data: mixed})|null $owned_inboxes
  */
 class HelpdeskTeammate extends ApiResource
 {

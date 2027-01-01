@@ -32,6 +32,17 @@ class ResourceBundleAttachmentService extends AbstractService
     ];
 
     /**
+     * @param array{
+     *     ids?: string|array<string>,
+     *     organization_project_id?: string,
+     *     include_meta?: 'navigation'|array<'navigation'>,
+     *     limit?: int,
+     *     page?: int,
+     *     order_by?: string,
+     *     order?: 'asc'|'desc',
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      * @return Collection<ResourceBundleAttachment>
      */
     public function list(string $bundleId, array $params = [], ?RequestOptions $opts = null): Collection
@@ -41,12 +52,18 @@ class ResourceBundleAttachmentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var Collection<ResourceBundleAttachment> */
-        return $this->requestCollection('GET', $this->orgPath($orgId, "resource-bundles/{$bundleId}/attachments"), $params, $opts);
+        return $this->requestCollection('GET', $this->orgPath($orgId, "resource-bundles/{$this->segment($bundleId)}/attachments"), $params, $opts);
     }
 
     /**
      * `organization_project_id` is required and may be null, which applies the bundle to the whole
      * organization. Attaching where the bundle already applies returns that attachment.
+     *
+     * @param array{
+     *     organization_project_id: string|null,
+     *     include?: string|array<value-of<self::AVAILABLE_INCLUDES>>,
+     *     organization_id?: string|null,
+     * } $params
      */
     public function create(string $bundleId, array $params, ?RequestOptions $opts = null): ResourceBundleAttachment
     {
@@ -54,13 +71,14 @@ class ResourceBundleAttachmentService extends AbstractService
         $orgId = $this->resolveOrganizationId($params, $opts);
 
         /** @var ResourceBundleAttachment */
-        return $this->request('POST', $this->orgPath($orgId, "resource-bundles/{$bundleId}/attachments"), $params, $opts);
+        return $this->request('POST', $this->orgPath($orgId, "resource-bundles/{$this->segment($bundleId)}/attachments"), $params, $opts);
     }
 
+    /** @param array{organization_id?: string|null} $params */
     public function delete(string $bundleId, string $attachmentId, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
         $orgId = $this->resolveOrganizationId($params, $opts);
 
-        return $this->request('DELETE', $this->orgPath($orgId, "resource-bundles/{$bundleId}/attachments/{$attachmentId}"), $params, $opts, EnlivyObject::class);
+        return $this->request('DELETE', $this->orgPath($orgId, "resource-bundles/{$this->segment($bundleId)}/attachments/{$this->segment($attachmentId)}"), $params, $opts, EnlivyObject::class);
     }
 }

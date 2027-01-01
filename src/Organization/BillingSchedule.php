@@ -9,21 +9,20 @@ use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string|null $organization_billing_package_id
  * @property string|null $organization_billing_package_subscription_term_id
- * @property string|null $organization_sender_user_id
+ * @property string $organization_sender_user_id
  * @property string|null $organization_receiver_user_id
  * @property string|null $organization_contract_id
  * @property string|null $organization_bank_account_id
- * @property array|null $name_lang_map
- * @property array|null $note_lang_map
+ * @property EnlivyObject|array{}|null $name_lang_map
+ * @property EnlivyObject|array{}|null $note_lang_map
  * @property string $direction
  * @property string $status
  * @property string|null $payment_method
- * @property string $invoice_issue_trigger
- * @property string $currency
+ * @property string|null $invoice_issue_trigger
+ * @property string|null $currency
  * @property float|null $total
  * @property float|null $paid_total
  * @property string|null $next_payment_create_at
@@ -34,19 +33,29 @@ use Enlivy\EnlivyObject;
  * @property string|null $organization_user_payment_method_id
  * @property string|null $payment_provider_billing_reference
  * @property string|null $management_type
- * @property bool $is_email_notifications_active
- * @property bool $customer_can_reconfigure
- * @property bool $customer_can_cancel
- * @property bool $customer_can_pause
+ * @property bool|null $is_email_notifications_active
+ * @property bool|null $customer_can_reconfigure
+ * @property bool|null $customer_can_cancel
+ * @property bool|null $customer_can_pause
  * @property string|null $email_notifications_to
  * @property array|null $email_notifications_cc
- * @property EnlivyObject $effective_email_notifications_preferences
+ * @property EnlivyObject|null $effective_email_notifications_preferences
  * @property EnlivyObject|null $email_notifications_preferences
  * @property int|null $proforma_days_before
- * @property string $renewal_policy
- * @property string $created_at
- * @property string $updated_at
+ * @property string|null $renewal_policy
+ * @property string|null $created_at
+ * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property (EnlivyObject&object{data: mixed})|null $billing_package
+ * @property (EnlivyObject&object{data: mixed})|null $contract
+ * @property (EnlivyObject&object{data: mixed})|null $deleted_by_user
+ * @property (EnlivyObject&object{payment_at: mixed, currency: mixed, sub_total: mixed, tax_total: mixed, total: mixed})|null $next_payment
+ * @property (EnlivyObject&object{data: mixed})|null $organization_user_payment_method
+ * @property (EnlivyObject&object{data: mixed})|null $payments
+ * @property (EnlivyObject&object{data: mixed})|null $phases
+ * @property (EnlivyObject&object{data: mixed})|null $receiver_user
+ * @property (EnlivyObject&object{data: mixed})|null $sender_user
+ * @property (EnlivyObject&object{data: mixed})|null $subscription_term
  */
 class BillingSchedule extends ApiResource
 {

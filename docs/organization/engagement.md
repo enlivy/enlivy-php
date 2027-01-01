@@ -52,7 +52,7 @@ $email = $client->engagementEmails->create([
     'kind' => EmailKinds::ONE_OFF->value,
     'name' => 'January news',
     'document' => $document,
-    'organization_engagement_list_ids' => [$list->id],
+    'organization_engagement_list_ids' => ['org_englist_xxx'],
 ]);
 
 $client->engagementEmails->testSend($email->id); // to your own address
@@ -75,7 +75,7 @@ A sequence sends evergreen emails one after another to whoever enters its list. 
 
 $sequence = $client->engagementSequences->create([
     'name' => 'Welcome',
-    'organization_engagement_list_id' => $list->id,
+    'organization_engagement_list_id' => 'org_englist_xxx',
     'stops_on_reply' => true,
     'steps' => [
         ['organization_engagement_email_id' => 'org_engemail_welcome', 'wait_minutes' => 0],
@@ -98,7 +98,7 @@ $client->engagementOptOuts->create(['email' => 'ana@example.com']); // from ever
 
 $client->engagementOptOuts->create([
     'email' => 'ana@example.com',
-    'organization_engagement_list_id' => $list->id, // from this list only
+    'organization_engagement_list_id' => 'org_englist_xxx', // from this list only
 ]);
 ```
 

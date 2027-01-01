@@ -3,8 +3,8 @@
 Put a support chat on your own application and have it know who the customer is,
 without ever putting an API key in the browser.
 
-This guide covers the identity half. Managing the desk itself — inboxes,
-conversations, teammates — is [Helpdesk](organization/helpdesk.md).
+This guide covers the identity half. Managing the desk itself (inboxes,
+conversations, teammates) is [Helpdesk](organization/helpdesk.md).
 
 ## The model: a session, not a signature
 
@@ -14,10 +14,10 @@ anyone's address, so the desk shows the name but cannot stand behind it.
 The usual fix elsewhere is to have your server sign the email with a shared
 secret and send the signature along. Enlivy does **not** do that, on purpose. A
 signature proves your server wrote the address; it says nothing about what that
-person is entitled to see. Honouring one would mean the desk grants access on
+person is entitled to see. Honoring one would mean the desk grants access on
 your say-so, and a leaked or misused secret would mint access to anything.
 
-Instead, identity in the chat is a **customer portal session** — the same
+Instead, identity in the chat is a **customer portal session**, the same
 short-lived, permissioned session that already governs what a customer may read
 in the portal. Your backend creates one for the customer it has already
 authenticated, and the widget presents it. The desk then marks that visitor
@@ -41,7 +41,7 @@ token that is scoped to one customer and expires.
 
 ## Minting the session
 
-Use `magic_authentication` — your application has already authenticated this
+Use `magic_authentication`: your application has already authenticated this
 person, so a second verification code would ask them to prove what you have
 just proven.
 
@@ -56,7 +56,7 @@ $client = new EnlivyClient([
 ]);
 
 $session = $client->userClientPortalSessions->create([
-    'name' => 'Support chat for ' . $customer->email,
+    'name' => 'Support chat for jane@example.com',
     'organization_user_id' => 'org_user_xxx',
 
     'authentication_method' => 'magic_authentication',
@@ -70,7 +70,7 @@ echo $session->expires_at;
 ```
 
 Identify the customer by `organization_user_id` when you store it, or by
-`email` when you do not — the address must already belong to an organization
+`email` when you do not; the address must already belong to an organization
 user, so this is a lookup, not a way to invent one.
 
 ## How long the token should live
@@ -87,8 +87,8 @@ than the page load:
 
 | | why |
 |---|---|
-| **24 hours — the floor** | a working day must never straddle an expiry; somebody who opens your app in the morning still has a working chat after lunch |
-| **72 hours — the recommendation** | the gap between two visits to the same page is usually a weekend, and Monday should still know who they are |
+| **24 hours, the floor** | a working day must never straddle an expiry; somebody who opens your app in the morning still has a working chat after lunch |
+| **72 hours, the recommendation** | the gap between two visits to the same page is usually a weekend, and Monday should still know who they are |
 
 An expired token is **worse than sending none at all**. Identify carries the
 name and email on the same call that carries the token, so a dead token fails
@@ -116,7 +116,7 @@ rather than let the next identify fail.
 
 If you load the Enlivy widget bundle, it takes the customer's name and email
 from its own configuration and the visitor becomes **identified but not
-verified** — the desk shows who they say they are, with no claim from us that
+verified**: the desk shows who they say they are, with no claim from us that
 it checked. Forwarding a session token through the bundle is not yet wired; use
 your own front end when verification matters.
 
@@ -146,6 +146,6 @@ person without a session drops the verification with it.
 
 ## Related
 
-- [Customer Portal](organization/customer-portal.md) — sessions, permissions, authentication methods
-- [Helpdesk](organization/helpdesk.md) — inboxes, conversations, teammates
-- [Authentication](authentication.md) — API keys and OAuth
+- [Customer Portal](organization/customer-portal.md): sessions, permissions, authentication methods
+- [Helpdesk](organization/helpdesk.md): inboxes, conversations, teammates
+- [Authentication](authentication.md): API keys and OAuth

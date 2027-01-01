@@ -47,7 +47,7 @@ final class CheckoutSessionServiceTest extends TestCase
                 'status' => 'open',
                 'payment_status' => 'unpaid',
                 'mode' => 'payment',
-                'priced_total' => '121.000000',
+                'priced_total' => 121,
             ],
             'meta' => ['client_token' => 'tok_once'],
         ]);

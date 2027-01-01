@@ -6,6 +6,9 @@ namespace Enlivy\Service\Concern;
 
 use Enlivy\Exception\InvalidArgumentException;
 
+/**
+ * @internal
+ */
 trait HasFilters
 {
     /**
@@ -36,16 +39,20 @@ trait HasFilters
     ];
 
     /**
-     * Validate filter parameters against AVAILABLE_FILTERS.
+     * Validate filter parameters against AVAILABLE_FILTERS, or against $available for an endpoint that takes a different set.
      *
      * Allows all global filters (q, ids, page, per_page, etc.) automatically.
      * Only resource-specific filters need to be declared in AVAILABLE_FILTERS.
      *
+     * @param array<string, mixed> $params
+     * @param list<string>|null $available
+     *
      * @throws InvalidArgumentException If any filter parameter is not recognized.
      */
-    protected function validateFilters(array $params): void
+    protected function validateFilters(array $params, ?array $available = null): void
     {
-        $availableFilters = static::AVAILABLE_FILTERS;
+        // @phpstan-ignore classConstant.notFound (a service that always passes $available has none)
+        $availableFilters = $available ?? static::AVAILABLE_FILTERS;
 
         $allowed = array_merge(
             self::GLOBAL_FILTERS,

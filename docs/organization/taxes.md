@@ -1,7 +1,7 @@
 # Taxes
 
-Configure tax classes, rates, and types for tax calculation on invoices, and —
-with the compliance engine — track a tax subledger, jurisdiction registrations,
+Configure tax classes, rates, and types for tax calculation on invoices, and,
+with the compliance engine, track a tax subledger, jurisdiction registrations,
 and filing periods. Supports EU VAT, location-based rates, and PEPPOL
 e-invoicing compliance.
 
@@ -14,26 +14,25 @@ Tax Type (e.g. "VAT", "Sales Tax")
     |
 Tax Class (e.g. "Standard", "Reduced", "Zero"; carries a tax category)
     |
-Tax Rate (e.g. 19% with specific rules and locations)
+Tax Rate (e.g. 21% with specific rules and locations)
 ```
 
 ### Compliance engine
 
 On top of configuration, the SDK exposes the tax-compliance surface:
 
-- **Tax registrations** — how you are registered in each country/subdivision
+- **Tax registrations**: how you are registered in each country/subdivision
   (VAT, OSS/IOSS, small-business schemes).
-- **Tax events** — the tax subledger: one row per tax-relevant supply, input or
+- **Tax events**: the tax subledger: one row per tax-relevant supply, input or
   output, feeding the filing figures.
-- **Tax filing periods** — per-jurisdiction periods with computed vs declared
+- **Tax filing periods**: per-jurisdiction periods with computed vs declared
   figures, plus the payments recorded against them.
-- **Tax monitors** — registration/nexus threshold snapshots.
+- **Tax monitors**: registration/nexus threshold snapshots.
 
 ### EU VAT support
 
-Tax rates support EU VAT properties including the EU VAT class (standard,
-reduced, super-reduced, zero), VAT exemption with PEPPOL VATEX codes, and
-business-entity / EU-VAT-registration conditions.
+A tax rate carries the [EU VAT class](#eu-vat-classes) an e-invoice states (`S`, `AE`, `E` and others), a VAT
+exemption with its VATEX code, and the customers it is for: business or not, with an EU VAT number or not.
 
 ## Tax Classes
 
@@ -67,11 +66,33 @@ $taxClass = $client->taxClasses->create([
         'en' => 'VAT',
     ],
 
-    // Product tax category — drives jurisdiction rate selection (optional)
+    // Product tax category: drives jurisdiction rate selection (optional)
     'tax_category' => ProductTaxCategories::GENERAL_SERVICES->value,
 ]);
 
 echo "Created tax class: {$taxClass->id}\n";
+```
+
+### Finding the Tax Class to Use
+
+An organization has no default class, so choose one once and keep its `id` in your configuration. The list holds your own
+classes and the ones Enlivy gives every organization, named by what you sell: "General services", "General physical
+goods". It takes no filter on the category, so read the `tax_category` of each:
+
+```php
+<?php
+
+use Enlivy\Enums\Tax\ProductTaxCategories;
+
+$services = null;
+foreach ($client->taxClasses->list(['retired' => false])->autoPagingIterator() as $taxClass) {
+    if ($taxClass->tax_category === ProductTaxCategories::GENERAL_SERVICES->value) {
+        $services = $taxClass;
+        break;
+    }
+}
+
+echo $services?->id;
 ```
 
 ### List / Retrieve Tax Classes
@@ -84,7 +105,7 @@ $taxClasses = $client->taxClasses->list([
 ]);
 
 foreach ($taxClasses as $tc) {
-    $name = $tc->name_lang_map['en'] ?? array_values($tc->name_lang_map ?? [])[0] ?? 'Unnamed';
+    $name = $tc->name_lang_map['en'] ?? array_values(iterator_to_array($tc->name_lang_map ?? []))[0] ?? 'Unnamed';
     echo "- {$name} ({$tc->tax_category})\n";
 }
 
@@ -94,7 +115,7 @@ $taxClass = $client->taxClasses->retrieve('org_tax_class_xxx', [
 ```
 
 `retrieve()` resolves any id the list handed out, including the platform-wide defaults the
-organization has not overridden — so a row taken from `list()` can always be read back. The same
+organization has not overridden, so a row taken from `list()` can always be read back. The same
 holds for `taxRates->retrieve()`. Update and delete still resolve only within the organization, so
 a platform row can be read but not edited through them.
 
@@ -110,8 +131,8 @@ locations. Names and display names are localizable.
 
 $taxRate = $client->taxRates->create([
     'organization_tax_class_id' => 'org_tax_class_xxx',
-    'name' => 'Standard VAT 19%',
-    'rate' => 19.00,
+    'name' => 'Standard VAT 21%',
+    'rate' => 21.00,
 
     // Whether EU VAT rules apply to this rate
     'has_eu_vat_properties' => true,
@@ -135,20 +156,20 @@ echo "Created tax rate: {$taxRate->id}\n";
 $taxRate = $client->taxRates->create([
     'organization_tax_class_id' => 'org_tax_class_xxx',
     'name_lang_map' => ['en' => 'Standard VAT'],
-    'rate' => 19.00,
+    'rate' => 21.00,
 
     'has_eu_vat_properties' => true,
-    'eu_vat_class' => 'standard', // standard, reduced, super_reduced, zero
+    'eu_vat_class' => 'S', // Enums\Tax\EuVatClasses, a reduced rate too
 
-    // Conditions
-    'is_business_entity' => false,   // Only applies to non-business customers
-    'is_eu_vat_registered' => false, // Only applies to non-VAT-registered
+    // Who it is for. Leave one out, or send null, and it is for both
+    'is_business_entity' => false,   // customers who are not a business
+    'is_eu_vat_registered' => false, // customers with no EU VAT number
 
     'is_compound' => false,
     'is_inclusive' => false,
 
-    // Priority for rate selection (lower = higher priority)
-    'priority' => 0,
+    // Of two rates that fit, the one with the higher priority is taken
+    'priority' => 10,
 ]);
 ```
 
@@ -159,15 +180,15 @@ $taxRate = $client->taxRates->create([
 
 $exemptRate = $client->taxRates->create([
     'organization_tax_class_id' => 'org_tax_class_xxx',
-    'name' => 'Zero Rate - Export',
+    'name' => 'Export outside the EU',
     'rate' => 0.00,
 
     'has_eu_vat_properties' => true,
-    'eu_vat_class' => 'zero',
+    'eu_vat_class' => 'G',
     'is_vat_exempt' => true,
 
-    // PEPPOL VATEX code (required when is_vat_exempt is true)
-    'vatex_code' => 'vatex-eu-g', // Export outside the EU
+    // Required when is_vat_exempt is true
+    'vatex_code' => 'VATEX-EU-G', // Enums\Tax\PeppolVatexCodes
 
     'is_compound' => false,
     'is_inclusive' => false,
@@ -178,7 +199,8 @@ $exemptRate = $client->taxRates->create([
 
 For location-specific rates (e.g. state/regional taxes), set `has_locations`
 and pass a `locations` collection. Each location is an upsert keyed on `id`
-(omit `id` to create, include it to update, add `_deleted => true` to remove).
+(omit `id` to create, include it to update, add `_deleted => true` to remove). On `create()` a location
+takes no `id`.
 
 ```php
 <?php
@@ -186,10 +208,10 @@ and pass a `locations` collection. Each location is an upsert keyed on `id`
 $taxRate = $client->taxRates->create([
     'organization_tax_class_id' => 'org_tax_class_xxx',
     'name' => 'EU Standard VAT',
-    'rate' => 19.00,
+    'rate' => 21.00,
 
     'has_eu_vat_properties' => true,
-    'eu_vat_class' => 'standard',
+    'eu_vat_class' => 'S',
     'is_compound' => false,
     'is_inclusive' => false,
     'has_locations' => true,
@@ -298,26 +320,29 @@ rejected with a 422: whether the seller was VAT-registered on a given date has t
 and that answer reaches `is_tax_charged` and the exemption code on issued documents.
 
 ```php
+use Enlivy\Enums\Tax\RegistrationSchemes;
+use Enlivy\Enums\Tax\TaxFamilies;
+
 // Close the current window before opening the next one
-$client->taxRegistrations->update($currentId, ['effective_to' => '2026-06-30']);
+$client->taxRegistrations->update('org_tax_reg_xxx', ['effective_to' => '2026-06-30']);
 $client->taxRegistrations->create([
-    'country_code'    => 'RO',
-    'tax_family'      => TaxFamilies::VAT->value,
-    'scheme'          => RegistrationSchemes::VAT_REGISTERED->value,
-    'effective_from'  => '2026-07-01',
-    // ...
+    'country_code' => 'RO',
+    'tax_family' => TaxFamilies::VAT->value,
+    'scheme' => RegistrationSchemes::VAT_REGISTERED->value,
+    'registration_number' => 'RO12345678',
+    'effective_from' => '2026-07-01',
 ]);
 ```
 
 An open-ended window (`effective_to => null`) covers every day from its start, so it collides with
 anything later until you close it. An edit that leaves the window and its country/family alone is
-never blocked by this rule — so an already-tangled timeline can still be corrected.
+never blocked by this rule, so an already-tangled timeline can still be corrected.
 
-A registration belongs to one tax family, and a scheme only means something inside its own —
+A registration belongs to one tax family, and a scheme only means something inside its own:
 `vat_registered` on a payroll row is a 422. `vat` covers the VAT/OSS/IOSS schemes; `income_tax`
 covers `micro_enterprise`, `profit_tax` and `self_employed_income`; `payroll` covers `employer`.
-Declaring an income-tax or payroll standing is what makes the corresponding filing obligations
-appear — `tax_family` defaults to `vat`, so omitting it keeps the pre-existing behaviour.
+Declaring an income-tax or payroll standing is what makes its filing periods appear, where the
+[organization tracks its filing](#tax-filing-periods). `tax_family` defaults to `vat`.
 
 ## Tax Events (subledger)
 
@@ -336,12 +361,12 @@ $event = $client->taxEvents->create([
     'source_type' => TaxEventSourceTypes::MANUAL->value, // create-only
     'tax_point_date' => '2026-07-15',
     'base_amount' => 1000.00,
-    'tax_amount' => 190.00,
+    'tax_amount' => 210.00,
 
     // Optional context
     'country_code' => 'RO',
     'category' => 'S',                 // EU VAT class
-    'rate' => 19.00,
+    'rate' => 21.00,
     'currency' => 'RON',
     'supply_type' => TaxEventSupplyTypes::SERVICES->value,
     'is_reverse_charge' => false,
@@ -353,7 +378,7 @@ $event = $client->taxEvents->create([
 // Filter events
 $events = $client->taxEvents->list([
     'direction' => TaxEventDirections::OUTPUT->value,
-    'organization_tax_filing_period_id' => 'org_tax_filing_period_xxx',
+    'organization_tax_filing_period_id' => 'org_tax_f_per_xxx',
     'tax_point_date_from' => '2026-07-01',
     'tax_point_date_to' => '2026-07-31',
     'include' => ['tax_filing_period', 'tax_type'],
@@ -383,7 +408,15 @@ echo "{$done->document_count} read, {$done->remaining} not reached\n";
 ## Tax Filing Periods
 
 Per-jurisdiction filing periods. Reading them needs no pack; every write on a period, its payments and its
-return files needs the Accounting pack (`402` `tenant_feature_required` without it). Enlivy computes the figures from the subledger;
+return files, the preview included, needs the Accounting pack (`402` `tenant_feature_required` without it).
+
+An organization starts tracking its filing in the dashboard, or with
+`$client->settings->update('tax_assurance_mode', ['value' => 'tracked'])`, which needs the pack too. Enlivy then opens its periods itself, from its tax
+registrations, and the new ones each night: list them before you create one, since a second period of the same days,
+jurisdiction and tax type is refused with `422`. Where the return carries a credit, the next open period follows it until
+you state `credit_applied_from_previous` yourself.
+
+Enlivy computes the figures from the subledger;
 `acceptComputed()` adopts them as the declared figures (only while the period is
 open), and `returnView()` returns the mapped tax-return box figures.
 
@@ -393,7 +426,7 @@ open), and `returnView()` returns the mapped tax-return box figures.
 use Enlivy\Enums\Tax\FilingPeriodStatuses;
 
 $period = $client->taxFilingPeriods->create([
-    'organization_tax_filing_jurisdiction_id' => 'org_tax_filing_jurisdiction_xxx',
+    'organization_tax_filing_jurisdiction_id' => 'org_tax_f_jur_xxx',
     'organization_tax_type_id' => 'org_tax_type_xxx',
     'period_start' => '2026-07-01',
     'period_end' => '2026-07-31',
@@ -403,21 +436,22 @@ $period = $client->taxFilingPeriods->create([
     'status' => FilingPeriodStatuses::OPEN->value,
 ]);
 
-$period = $client->taxFilingPeriods->retrieve('org_tax_filing_period_xxx', [
+$period = $client->taxFilingPeriods->retrieve('org_tax_f_per_xxx', [
     'include' => ['payments', 'tax_registration', 'tax_type'],
 ]);
 
 // Adopt the server-computed figures as declared
-$period = $client->taxFilingPeriods->acceptComputed('org_tax_filing_period_xxx');
+$period = $client->taxFilingPeriods->acceptComputed('org_tax_f_per_xxx');
 
 // The mapped return-box figures (raw payload; pass return_key to pick a return)
-$boxes = $client->taxFilingPeriods->returnView('org_tax_filing_period_xxx');
+$boxes = $client->taxFilingPeriods->returnView('org_tax_f_per_xxx');
 
 // Filter
 $periods = $client->taxFilingPeriods->list([
     'status' => FilingPeriodStatuses::OPEN->value,
-    'organization_tax_filing_jurisdiction_id' => 'org_tax_filing_jurisdiction_xxx',
+    'organization_tax_filing_jurisdiction_id' => 'org_tax_f_jur_xxx',
     'period_start_from' => '2026-01-01',
+    'period_start_to' => '2026-12-31',
     'is_liability_cleared' => false,
 ]);
 ```
@@ -430,7 +464,7 @@ tax authority takes. A person signs and submits it: Enlivy never files.
 ```php
 <?php
 
-$id = 'org_tax_filing_period_xxx';
+$id = 'org_tax_f_per_xxx';
 
 $asked = $client->taxFilingPeriods->returnFileInputs($id); // who signs, the bank account of a refund, …
 $inputs = [];                                              // your answers, by input
@@ -438,10 +472,8 @@ $inputs = [];                                              // your answers, by i
 $preview = $client->taxFilingPeriods->previewReturnFile($id, ['inputs' => $inputs]);
 echo $preview->state; // Tax\ReturnPreviewStates: ready, unconfirmed, incomplete, refused
 
-if ($preview->state === 'refused') {
-    print_r($preview->findings); // fix each one first: writing would answer 409 return_file_refused
-    exit;
-}
+// refused: fix each finding first, writing would answer 409 return_file_refused
+print_r($preview->findings);
 
 // incomplete: documents of the period have no tax on it yet, listed in the preview
 
@@ -480,7 +512,8 @@ $client->taxReturnFiles->proposeChanges('org_tax_rfile_written');
 $client->taxReturnCorrections->approve('org_tax_rcorr_xxx', ['reason' => 'Bill received late']);
 ```
 
-An approved correction is stated by the next return.
+Recording the filing moves its period to `filed`, and `accepted` to `submitted`. Its figures are then fixed (`422`) until the
+filing is retracted. An approved correction is stated by the next return.
 
 ### Check a Return
 
@@ -491,7 +524,7 @@ uploaded.
 ```php
 <?php
 
-$one = $client->taxFilingPeriods->reconciliations('org_tax_filing_period_xxx');
+$one = $client->taxFilingPeriods->reconciliations('org_tax_f_per_xxx');
 
 // Every return that starts in a span, 12 months at most
 $year = $client->taxFilings->reconciliations([
@@ -520,7 +553,7 @@ themselves (`Tax\ReturnInconsistencies`); it is null for a caller who may not vi
 
 ### Filing Period Payments
 
-Payments are nested under a filing period — every method takes the filing-period
+Payments are nested under a filing period: every method takes the filing-period
 id first.
 
 ```php
@@ -528,7 +561,7 @@ id first.
 
 use Enlivy\Enums\Tax\FilingPeriodPaymentTypes;
 
-$payment = $client->taxFilingPeriodPayments->create('org_tax_filing_period_xxx', [
+$payment = $client->taxFilingPeriodPayments->create('org_tax_f_per_xxx', [
     'payment_type' => FilingPeriodPaymentTypes::PAYMENT->value,
     'payment_date' => '2026-08-25',
     'amount' => 190.00,
@@ -536,20 +569,21 @@ $payment = $client->taxFilingPeriodPayments->create('org_tax_filing_period_xxx',
 
     // When payment_method is bank_transfer, a bank account is required
     'payment_method' => 'bank_transfer',
-    'organization_bank_account_id' => 'org_bank_acc_xxx',
+    'organization_bank_account_id' => 'org_bankacc_xxx',
 ]);
 
-$payments = $client->taxFilingPeriodPayments->list('org_tax_filing_period_xxx', [
+$payments = $client->taxFilingPeriodPayments->list('org_tax_f_per_xxx', [
     'status' => 'cleared',
     'payment_date_from' => '2026-08-01',
+    'payment_date_to' => '2026-08-31',
 ]);
 
-$client->taxFilingPeriodPayments->delete('org_tax_filing_period_xxx', $payment->id);
+$client->taxFilingPeriodPayments->delete('org_tax_f_per_xxx', $payment->id);
 ```
 
 ## Will Tax Be Charged?
 
-Determine up front whether a sale to a given recipient will carry tax — useful when
+Determine up front whether a sale to a given recipient will carry tax, useful when
 building a quote or a checkout. Pass an existing recipient by id, or describe one ad-hoc:
 
 ```php
@@ -560,7 +594,7 @@ $result = $client->misc->determineIsTaxCharged([
     'organization_receiver_user_id' => 'org_user_xxx',
 ]);
 
-// Or ad-hoc (any combination; all optional)
+// Or described: without a recipient, `country_code` and `is_business_entity` are required
 $result = $client->misc->determineIsTaxCharged([
     'country_code' => 'DE',
     'is_business_entity' => true,
@@ -569,10 +603,10 @@ $result = $client->misc->determineIsTaxCharged([
 
 $result->is_tax_charged;   // bool
 $result->reason;           // Tax\TaxApplicabilityReasons value, e.g. eu_reverse_charge
-$result->needs_attention;  // bool — the seller's setup may need review (e.g. not registered)
+$result->needs_attention;  // bool: the seller's setup may need review (e.g. not registered)
 ```
 
-`reason` explains the outcome — `domestic`, `eu_reverse_charge`, `eu_consumer`,
+`reason` explains the outcome: `domestic`, `eu_reverse_charge`, `eu_consumer`,
 `eu_business_without_vat_id`, `outside_scope` or `seller_not_registered` (see
 [enums](../enums.md)).
 
@@ -607,11 +641,15 @@ $monitors = $client->misc->taxMonitors();
 
 ## Using Tax Classes in Invoices
 
+A line with no tax class carries no tax, and nothing says so but `tax_total`: see
+[Tax on a Line](invoices.md#tax-on-a-line).
+
 ```php
 <?php
 
 $invoice = $client->invoices->create([
     'organization_receiver_user_id' => 'org_user_xxx',
+    'organization_invoice_prefix_id' => 'org_invpfx_xxx',
     'status' => 'draft',
     'currency' => 'EUR',
     'source' => 'internal',
@@ -624,7 +662,7 @@ $invoice = $client->invoices->create([
             'quantity' => 10,
             'price' => 100.00,
             'type' => 'service',
-            'organization_tax_class_id' => 'org_tax_class_standard', // 19% VAT
+            'organization_tax_class_id' => 'org_tax_class_xxx',
         ],
     ],
 ]);
@@ -640,7 +678,7 @@ echo "Total: {$invoice->total}\n";
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name_lang_map` | object | No | Name by language |
+| `name_lang_map` | object | Yes | Name by language |
 | `description_lang_map` | object | No | Description by language |
 | `display_name` / `display_name_lang_map` | string / object | No | Display name on documents |
 | `tax_category` | string | No | Product tax category (`Enums\Tax\ProductTaxCategories`) |
@@ -653,17 +691,17 @@ echo "Total: {$invoice->total}\n";
 | `name` / `name_lang_map` | string / object | Yes | Rate name |
 | `rate` | numeric | Yes | Tax rate percentage |
 | `has_eu_vat_properties` | boolean | Yes | Whether EU VAT rules apply |
-| `is_compound` | boolean | No | Calculated on subtotal + other taxes |
-| `is_inclusive` | boolean | No | Prices include this tax |
+| `is_compound` | boolean | Yes | Calculated on subtotal + other taxes |
+| `is_inclusive` | boolean | Yes | Prices include this tax |
 | `display_name` / `display_name_lang_map` | string / object | No | Display name on invoices |
-| `eu_vat_class` | string | No | EU VAT class (standard/reduced/super_reduced/zero) |
+| `eu_vat_class` | string | No | See [EU VAT Classes](#eu-vat-classes) |
 | `is_vat_exempt` | boolean | No | VAT exempt supply |
 | `vatex_code` | string | No* | PEPPOL VATEX code (*required if is_vat_exempt) |
-| `is_business_entity` | boolean | No | Only for business entities |
-| `is_eu_vat_registered` | boolean | No | Only for EU VAT registered |
+| `is_business_entity` | boolean | No | `true` businesses, `false` consumers, `null` both |
+| `is_eu_vat_registered` | boolean | No | `true` with an EU VAT number, `false` without, `null` both |
 | `has_locations` | boolean | No | Has location-specific rules |
-| `locations` | array | No | Location rules (`country_code`, `zip_code`) |
-| `priority` | integer | No | Rate selection priority |
+| `locations` | array | No | Location rules (`country_code`, `iso_3166`, `zip_code`) |
+| `priority` | integer | No | The higher one is taken first |
 
 `seller_country_code`, `retired_at`, `stripe_tax_rate_id` and the
 `auto_imported_*` fields are returned on the resource but are system-managed.
@@ -674,7 +712,7 @@ echo "Total: {$invoice->total}\n";
 |-------|------|----------|-------------|
 | `country_code` | string | Yes | Country of registration |
 | `scheme` | string | Yes | Registration scheme (`Enums\Tax\RegistrationSchemes`), valid for the `tax_family` |
-| `tax_family` | string | No | `Enums\Tax\TaxFamilies`; defaults to `vat` |
+| `tax_family` | string | No | `vat` (default), `sales_tax`, `income_tax` or `payroll` |
 | `effective_from` | date | Yes | Effective start date |
 | `subdivision_iso_3166` | string | No | Subdivision code |
 | `registration_number` | string | No | Registration/VAT number |
@@ -723,23 +761,28 @@ echo "Total: {$invoice->total}\n";
 
 | Value | Description |
 |-------|-------------|
-| `standard` | Standard rate (typically 19-25%) |
-| `reduced` | Reduced rate (typically 5-10%) |
-| `super_reduced` | Super-reduced rate (typically 0-5%) |
-| `zero` | Zero rate |
+| `S` | A rate is charged: standard or reduced |
+| `Z` | Zero rated |
+| `E` | Exempt |
+| `AE` | Reverse charge |
+| `K` | Intra-community supply |
+| `G` | Export outside the EU |
+| `O` | Outside the scope of VAT |
+| `L`, `M` | Canary Islands; Ceuta and Melilla |
+| `B` | Split payment, Italy |
 
 ### Common VATEX Codes
 
 | Code | Description |
 |------|-------------|
-| `vatex-eu-ae` | Reverse charge |
-| `vatex-eu-g` | Export outside the EU |
-| `vatex-eu-ic` | Intra-community supply |
-| `vatex-eu-o` | Not subject to VAT |
+| `VATEX-EU-AE` | Reverse charge |
+| `VATEX-EU-G` | Export outside the EU |
+| `VATEX-EU-IC` | Intra-community supply |
+| `VATEX-EU-O` | Not subject to VAT |
 
 ## Related
 
-- [Products](products.md) — assign tax classes to products
-- [Invoices](invoices.md) — tax calculation on invoices
+- [Products](products.md): assign tax classes to products
+- [Invoices](invoices.md): tax calculation on invoices
 - [Accounting](accounting.md): the books a return is written from
-- [Enums](../enums.md) — the full set of tax enums
+- [Enums](../enums.md): the full set of tax enums

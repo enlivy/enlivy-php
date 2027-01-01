@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Enlivy\Organization;
 
 use Enlivy\ApiResource;
+use Enlivy\EnlivyObject;
 
 /**
  * @property string $id
- * @property string $object
  * @property string $organization_id
  * @property string $organization_billing_package_id
- * @property array|null $name_lang_map
- * @property array|null $description_lang_map
+ * @property EnlivyObject|array{}|null $name_lang_map
+ * @property EnlivyObject|array{}|null $description_lang_map
  * @property string $primary_currency
  * @property string $frequency
  * @property string|null $due_date_type

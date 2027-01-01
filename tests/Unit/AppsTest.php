@@ -95,7 +95,7 @@ final class AppsTest extends TestCase
         $this->assertFalse($check->valid);
         $request = $this->http->getLastRequest();
         $this->assertStringEndsWith('/users/usr_1/apps/validate', $request['url']);
-        $this->assertSame('{"manifest":{"format":"enlivy.app-manifest.v1"},"documents":{}}', json_encode($request['params']));
+        $this->assertSame('{"manifest":{"format":"enlivy.app-manifest.v1"},"documents":{}}', $request['request']->body);
 
         $this->http->addResponse(200, ['data' => ['id' => 'app_1', 'key' => 'links', 'revisions' => [['revision' => 1]]]]);
         $app = $this->client->userApps->register('usr_1', ['manifest' => ['key' => 'links', 'version' => '1.0.0'], 'documents' => new \stdClass()]);
@@ -226,7 +226,7 @@ final class AppsTest extends TestCase
     {
         $this->http->addResponse(200, ['pdf' => true]);
         $pdf = $this->client->reports->download('org_rep_1', ['layout' => 'compact', 'locale' => 'ro']);
-        $this->assertIsString($pdf);
+        $this->assertSame('{"pdf":true}', $pdf->contents);
         $request = $this->http->getLastRequest();
         $this->assertStringContainsString('/organizations/org_default/reports/org_rep_1/download', $request['url']);
         $this->assertSame('compact', $request['params']['layout']);

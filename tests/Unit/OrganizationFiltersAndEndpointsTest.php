@@ -53,7 +53,7 @@ final class OrganizationFiltersAndEndpointsTest extends TestCase
 
         $params = $this->httpClient->getLastRequest()['params'];
         foreach ($filters as $key => $value) {
-            $this->assertSame($value, $params[$key]);
+            $this->assertSame((string) $value, $params[$key]);
         }
     }
 
