@@ -19,7 +19,7 @@ use Enlivy\Util\Settings;
  */
 final class Enlivy
 {
-    public const string VERSION = '6.0.0';
+    public const string VERSION = '6.0.1';
 
     /** The version of the API this release was written for, stated on every request. */
     public const string API_VERSION = '2026-12-30';

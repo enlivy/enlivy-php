@@ -89,12 +89,11 @@ class EngagementOptOutService extends AbstractService
      */
     public function delete(string $id, array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        foreach (array_keys($params) as $key) {
-            if (!in_array($key, ['organization_engagement_list_id', 'organization_id'], true)) {
-                throw new InvalidArgumentException(
-                    "engagementOptOuts->delete() takes no \"{$key}\". It takes 'organization_engagement_list_id' and 'organization_id'.",
-                );
-            }
+        $unknown = array_values(array_diff(array_keys($params), ['organization_engagement_list_id', 'organization_id']));
+        if ($unknown !== []) {
+            throw new InvalidArgumentException(
+                "engagementOptOuts->delete() takes no \"{$unknown[0]}\". It takes 'organization_engagement_list_id' and 'organization_id'.",
+            );
         }
 
         $orgId = $this->resolveOrganizationId($params, $opts);

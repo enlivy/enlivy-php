@@ -3,6 +3,14 @@
 All notable changes to `enlivy/enlivy-php` are documented here. This project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [6.0.1] - 2027-01-01
+
+Nothing changes for your code.
+
+### Fixed
+
+- The SDK's own checks pass with the newest PHPStan: `trashedItems->purge()` and `engagementOptOuts->delete()` refuse an unknown key as before, written another way
+
 ## [6.0.0] - 2027-01-01
 
 The API has dated versions, and the SDK states the one it was written for. A webhook is verified and read in one

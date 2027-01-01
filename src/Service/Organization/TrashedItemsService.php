@@ -51,12 +51,11 @@ class TrashedItemsService extends AbstractService
      */
     public function purge(array $params = [], ?RequestOptions $opts = null): EnlivyObject
     {
-        foreach (array_keys($params) as $key) {
-            if (!in_array($key, ['entities', 'organization_id'], true)) {
-                throw new InvalidArgumentException(
-                    "purge() takes no \"{$key}\" and would empty the whole trash. Name what to purge as ['entities' => ['files']].",
-                );
-            }
+        $unknown = array_values(array_diff(array_keys($params), ['entities', 'organization_id']));
+        if ($unknown !== []) {
+            throw new InvalidArgumentException(
+                "purge() takes no \"{$unknown[0]}\" and would empty the whole trash. Name what to purge as ['entities' => ['files']].",
+            );
         }
 
         $orgId = $this->resolveOrganizationId($params, $opts);
